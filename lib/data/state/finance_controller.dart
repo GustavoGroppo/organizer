@@ -350,6 +350,133 @@ class FinanceController extends ChangeNotifier {
     return list;
   }
 
+  double get monthSavingsRate => monthIncome > 0
+      ? ((monthIncome - monthExpenses) / monthIncome) * 100.0
+      : 0.0;
+
+  /// Projeção inteligente de fechamento de despesas no mês atual
+  double get monthProjectedExpenses {
+    final now = DateTime.now();
+    final isCurrentMonth =
+        selectedMonth.year == now.year && selectedMonth.month == now.month;
+    if (!isCurrentMonth) return monthExpenses;
+
+    final daysInMonth =
+        DateTime(selectedMonth.year, selectedMonth.month + 1, 0).day;
+    final elapsedDays = now.day.clamp(1, daysInMonth);
+    final remainingDays = daysInMonth - elapsedDays;
+
+    double realizedOrScheduledFixed = 0;
+    double variableSoFar = 0;
+    double futureScheduled = 0;
+
+    for (final t in monthTransactions) {
+      if (t.type != TransactionType.expense) continue;
+      final dt = DateTime.tryParse(t.dueDate);
+      final day = dt?.day ?? elapsedDays;
+      if (day <= elapsedDays || t.isPaid) {
+        if (t.isRecurring || t.isInstallment) {
+          realizedOrScheduledFixed += t.amount;
+        } else {
+          variableSoFar += t.amount;
+        }
+      } else {
+        futureScheduled += t.amount;
+      }
+    }
+
+    final dailyVariablePace = variableSoFar / elapsedDays;
+    return realizedOrScheduledFixed +
+        variableSoFar +
+        futureScheduled +
+        (dailyVariablePace * remainingDays);
+  }
+
+  /// Fixo/Parcelado vs Variável no mês
+  ({double fixed, double variable}) get monthFixedVsVariable {
+    double fixed = 0;
+    double variable = 0;
+    for (final t in monthTransactions) {
+      if (t.type != TransactionType.expense) continue;
+      if (t.isRecurring || t.isInstallment) {
+        fixed += t.amount;
+      } else {
+        variable += t.amount;
+      }
+    }
+    return (fixed: fixed, variable: variable);
+  }
+
+  /// Meios de pagamento no mês (credit, pix, debit, cash)
+  Map<String, double> get monthExpensesByPaymentMethod {
+    final map = <String, double>{};
+    for (final t in monthTransactions) {
+      if (t.type == TransactionType.expense) {
+        final key = t.paymentMethod;
+        map[key] = (map[key] ?? 0) + t.amount;
+      }
+    }
+    return map;
+  }
+
+  /// Gastos agrupados por dia da semana (1=Seg .. 7=Dom)
+  List<({int weekday, String label, double amount})>
+      get monthExpensesByWeekday {
+    const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    final totals = List<double>.filled(7, 0.0);
+    for (final t in monthTransactions) {
+      if (t.type != TransactionType.expense) continue;
+      final dt = DateTime.tryParse(t.dueDate) ?? DateTime.tryParse(t.date);
+      if (dt != null) {
+        totals[dt.weekday - 1] += t.amount;
+      }
+    }
+    return List.generate(
+      7,
+      (i) => (weekday: i + 1, label: labels[i], amount: totals[i]),
+    );
+  }
+
+  /// Top subcategorias/categorias que mais consomem recursos no mês
+  List<
+      ({
+        String label,
+        String categoryName,
+        String colorHex,
+        double amount,
+        double pctOfExpense,
+      })> get topSubcategoryDrains {
+    final byKey = <String, ({String label, String catName, String color, double sum})>{};
+    for (final t in monthTransactions) {
+      if (t.type != TransactionType.expense) continue;
+      final cat = categoryById(t.categoryId);
+      final sub = subcategoryById(t.subcategoryId);
+      final key = '${t.categoryId}|${t.subcategoryId ?? ""}';
+      final label = sub?.name ?? cat?.name ?? 'Outros';
+      final catName = cat?.name ?? 'Outros';
+      final color = cat?.colorHex ?? '#64748B';
+      final prev = byKey[key];
+      byKey[key] = (
+        label: label,
+        catName: catName,
+        color: color,
+        sum: (prev?.sum ?? 0) + t.amount,
+      );
+    }
+    final total = monthExpenses;
+    final list = byKey.values
+        .map((v) => (
+              label: v.label,
+              categoryName: v.catName,
+              colorHex: v.color,
+              amount: v.sum,
+              pctOfExpense: total > 0 ? (v.sum / total) * 100.0 : 0.0,
+            ))
+        .toList()
+      ..sort((a, b) => b.amount.compareTo(a.amount));
+    return list;
+  }
+
   List<FutureCommitmentPoint> futureCommitmentSeries({int months = 12}) {
     final list = <FutureCommitmentPoint>[];
     final activeFin =
@@ -1157,9 +1284,18 @@ class FinanceController extends ChangeNotifier {
   // ==================== BACKUP & DEMO RESET ====================
 
   Future<void> resetToBlankWithDefaults() async {
+    if (supabaseConfig.isAuthenticated && !isSyncing) {
+      try {
+        await syncNow(silent: true);
+      } catch (_) {}
+    }
     await db.resetToBlankWithDefaults();
     await reloadFromDb();
-    _scheduleAutoSync();
+    if (supabaseConfig.isAuthenticated && !isSyncing) {
+      await syncNow(silent: true);
+    } else {
+      _scheduleAutoSync();
+    }
   }
 
   Future<void> restoreDemoData() async {

@@ -13,6 +13,7 @@ import '../screens/settings_screen.dart';
 import '../screens/transactions_screen.dart';
 import '../widgets/axis_components.dart';
 import '../widgets/csv_import_sheet.dart';
+import '../widgets/manual_sheet.dart';
 import '../widgets/quick_transaction_sheet.dart';
 
 class _NavItem {
@@ -38,13 +39,13 @@ class _AppShellState extends State<AppShell> {
 
   static const _items = <_NavItem>[
     _NavItem(0, 'Visão Geral', 'Início', LucideIcons.layoutDashboard),
-    _NavItem(1, 'Lançamentos & Parcelas', 'Lançamentos', LucideIcons.receipt),
+    _NavItem(1, 'Lançamentos', 'Lançamentos', LucideIcons.receipt),
     _NavItem(2, 'Orçamentos', 'Orçamentos', LucideIcons.target),
-    _NavItem(3, 'Salário CLT & Folha', 'CLT', LucideIcons.briefcase),
-    _NavItem(4, 'Investimentos CDI', 'Caixinhas', LucideIcons.piggyBank),
-    _NavItem(5, 'Dívidas & Consignado', 'Dívidas', LucideIcons.shieldAlert),
-    _NavItem(6, 'Cérebro IA', 'IA', LucideIcons.bot),
-    _NavItem(7, 'Sincronização & Config', 'Config', LucideIcons.settings),
+    _NavItem(3, 'Folha CLT', 'CLT', LucideIcons.briefcase),
+    _NavItem(4, 'Investimentos', 'Caixinhas', LucideIcons.piggyBank),
+    _NavItem(5, 'Dívidas', 'Dívidas', LucideIcons.shieldAlert),
+    _NavItem(6, 'Assistente IA', 'IA', LucideIcons.bot),
+    _NavItem(7, 'Configurações', 'Config', LucideIcons.settings),
   ];
 
   void _navigateTo(int idx) {
@@ -71,6 +72,16 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
+  Future<void> _openManual() async {
+    await showAdaptiveAxisSheet<void>(
+      context: context,
+      maxWidth: 700,
+      child: ManualSheet(
+        onOpenSettings: () => _navigateTo(7),
+      ),
+    );
+  }
+
   void _showMobileMoreSheet() {
     showModalBottomSheet<void>(
       context: context,
@@ -86,7 +97,7 @@ class _AppShellState extends State<AppShell> {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Text(
-                  'Módulos do Cérebro Financeiro',
+                  'Módulos & Ferramentas',
                   style: TextStyle(
                     color: AxisColors.textPrimary,
                     fontSize: 15.5,
@@ -98,7 +109,7 @@ class _AppShellState extends State<AppShell> {
               ListTile(
                 dense: true,
                 leading: const Icon(LucideIcons.briefcase, color: AxisColors.emerald),
-                title: const Text('Salário Bruto CLT, INSS, VR & Convênios'),
+                title: const Text('Folha CLT, 13º & Férias'),
                 onTap: () {
                   Navigator.pop(ctx);
                   _navigateTo(3);
@@ -107,7 +118,7 @@ class _AppShellState extends State<AppShell> {
               ListTile(
                 dense: true,
                 leading: const Icon(LucideIcons.piggyBank, color: AxisColors.teal),
-                title: const Text('Investimentos & Caixinhas (% CDI)'),
+                title: const Text('Investimentos & Caixinhas'),
                 onTap: () {
                   Navigator.pop(ctx);
                   _navigateTo(4);
@@ -116,7 +127,7 @@ class _AppShellState extends State<AppShell> {
               ListTile(
                 dense: true,
                 leading: const Icon(LucideIcons.bot, color: AxisColors.sky),
-                title: const Text('Cérebro IA (DeepSeek / Gemini / OpenRouter)'),
+                title: const Text('Assistente IA Financeiro'),
                 onTap: () {
                   Navigator.pop(ctx);
                   _navigateTo(6);
@@ -133,8 +144,17 @@ class _AppShellState extends State<AppShell> {
               ),
               ListTile(
                 dense: true,
+                leading: const Icon(LucideIcons.bookOpen, color: AxisColors.sky),
+                title: const Text('Manual de Uso & Guia'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _openManual();
+                },
+              ),
+              ListTile(
+                dense: true,
                 leading: const Icon(LucideIcons.settings, color: AxisColors.textSecondary),
-                title: const Text('Sincronização em Nuvem & Backup'),
+                title: const Text('Configurações, Limpeza & Nuvem'),
                 onTap: () {
                   Navigator.pop(ctx);
                   _navigateTo(7);
@@ -278,7 +298,7 @@ class _AppShellState extends State<AppShell> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'Cérebro Financeiro',
+                          'Painel Pessoal',
                           style: TextStyle(
                               color: AxisColors.textMuted, fontSize: 11),
                           overflow: TextOverflow.ellipsis,
@@ -399,6 +419,20 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
             MonthSelectorBar(controller: c),
+            const SizedBox(width: 6),
+            IconButton(
+              onPressed: _openManual,
+              tooltip: 'Manual de Uso',
+              icon: const Icon(LucideIcons.bookOpen, size: 16),
+              style: IconButton.styleFrom(
+                foregroundColor: AxisColors.textSecondary,
+                backgroundColor: AxisColors.surface1,
+                side: const BorderSide(color: AxisColors.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            ),
             if (c.hasAppPin) ...[
               const SizedBox(width: 6),
               IconButton(

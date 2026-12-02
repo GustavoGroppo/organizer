@@ -322,5 +322,32 @@ void main() {
 
       await db.close();
     });
+
+    test('preserves sync tombstones on reset and computes telemetry metrics', () async {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      final db = AppDatabase(customPath: inMemoryDatabasePath);
+      final controller = FinanceController(database: db);
+      await controller.initialize();
+
+      // Demo seed is populated: verify new telemetry metrics
+      expect(controller.monthFixedVsVariable.fixed, greaterThanOrEqualTo(0));
+      expect(controller.monthExpensesByWeekday.length, 7);
+      expect(controller.monthProjectedExpenses, greaterThan(0));
+      expect(controller.topSubcategoryDrains, isNotEmpty);
+
+      final initialRawTxCount = (await db.readAllRaw('axis_transactions')).length;
+      expect(initialRawTxCount, greaterThan(0));
+
+      await controller.resetToBlankWithDefaults();
+      expect(controller.transactions, isEmpty);
+
+      // Tombstones remain with deleted_at set so Supabase sync deletes cloud copies
+      final afterRaw = await db.readAllRaw('axis_transactions');
+      expect(afterRaw.length, initialRawTxCount);
+      expect(afterRaw.every((row) => row['deleted_at'] != null), isTrue);
+
+      await db.close();
+    });
   });
 }

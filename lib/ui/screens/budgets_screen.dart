@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme/app_theme.dart';
@@ -297,6 +298,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         ),
         const SizedBox(height: 16),
 
+        if (monthBudgets.isNotEmpty) ...[
+          _buildBudgetComparisonCard(c, monthBudgets, expByCat),
+          const SizedBox(height: 16),
+        ],
+
         if (monthBudgets.isEmpty)
           AxisEmptyState(
             icon: LucideIcons.target,
@@ -415,6 +421,147 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
           }),
         const SizedBox(height: 40),
       ],
+    );
+  }
+
+  Widget _buildBudgetComparisonCard(
+    FinanceController c,
+    List<BudgetModel> monthBudgets,
+    Map<String, double> expByCat,
+  ) {
+    final items = monthBudgets.take(8).toList();
+    double maxY = 500;
+    final rows = <({String label, double limit, double spent})>[];
+    for (final b in items) {
+      final cat = c.categoryById(b.categoryId);
+      final sub = c.subcategoryById(b.subcategoryId);
+      final spent = b.subcategoryId == null
+          ? (expByCat[b.categoryId] ?? 0.0)
+          : (c.monthExpensesBySubcategory(b.categoryId)[b.subcategoryId!] ?? 0.0);
+      final rawLabel = sub?.name ?? cat?.name ?? 'Cat.';
+      final shortLabel =
+          rawLabel.length > 9 ? '${rawLabel.substring(0, 8)}…' : rawLabel;
+      rows.add((label: shortLabel, limit: b.limitAmount, spent: spent));
+      maxY = math.max(maxY, math.max(b.limitAmount, spent));
+    }
+    maxY *= 1.18;
+
+    return AxisCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const AxisSectionHeader(
+            title: 'Orçado vs Realizado (Comparativo)',
+            subtitle: 'Teto definido (cinza) contra gasto real por meta',
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 205,
+            child: BarChart(
+              BarChartData(
+                maxY: maxY,
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (_) => const FlLine(
+                    color: AxisColors.border,
+                    strokeWidth: 0.7,
+                    dashArray: [3, 4],
+                  ),
+                ),
+                borderData: FlBorderData(show: false),
+                barTouchData: BarTouchData(
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (_) => AxisColors.surface2,
+                    getTooltipItem: (group, _, rod, rodIndex) {
+                      final r = rows[group.x.toInt()];
+                      final kind = rodIndex == 0 ? 'Orçado' : 'Gasto Real';
+                      return BarTooltipItem(
+                        '${r.label}\n$kind: ${AxisFormat.brl(rod.toY)}',
+                        const TextStyle(
+                          color: AxisColors.textPrimary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                titlesData: FlTitlesData(
+                  topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 50,
+                      getTitlesWidget: (v, _) => Text(
+                        AxisFormat.brlCompact(v),
+                        style: const TextStyle(
+                          color: AxisColors.textMuted,
+                          fontSize: 10,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (v, _) {
+                        final idx = v.toInt();
+                        if (idx < 0 || idx >= rows.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            rows[idx].label,
+                            style: const TextStyle(
+                              color: AxisColors.textSecondary,
+                              fontSize: 10,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                barGroups: List.generate(rows.length, (i) {
+                  final r = rows[i];
+                  final ratio = r.limit > 0 ? r.spent / r.limit : 0.0;
+                  final actualColor = ratio >= 1.0
+                      ? AxisColors.rose
+                      : ratio >= 0.75
+                          ? AxisColors.amber
+                          : AxisColors.emerald;
+                  return BarChartGroupData(
+                    x: i,
+                    barsSpace: 3,
+                    barRods: [
+                      BarChartRodData(
+                        toY: r.limit,
+                        width: 10,
+                        color: AxisColors.textMuted.withValues(alpha: 0.4),
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(2)),
+                      ),
+                      BarChartRodData(
+                        toY: r.spent,
+                        width: 10,
+                        color: actualColor,
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(2)),
+                      ),
+                    ],
+                  );
+                }),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/state/finance_controller.dart';
 import '../widgets/axis_components.dart';
 import '../widgets/category_manager_dialog.dart';
+import '../widgets/manual_sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
   final FinanceController controller;
@@ -468,24 +469,42 @@ create extension if not exists "pgcrypto";
         ),
         const SizedBox(height: 16),
 
-        // Card Personalização & Backup
+        // Card Dados, Limpeza & Manual
         AxisCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Personalização, Backup & Dados',
+                'Dados, Limpeza & Manual',
                 style: TextStyle(
                   color: AxisColors.textPrimary,
                   fontSize: 15.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              const SizedBox(height: 6),
+              Text(
+                sb.isAuthenticated
+                    ? 'A limpeza abaixo zera seus dados neste aparelho e envia a remoção para o Supabase, mantendo categorias e subcategorias.'
+                    : 'Zere os dados de exemplo para começar sua base real mantendo categorias e subcategorias.',
+                style: const TextStyle(
+                    color: AxisColors.textSecondary, fontSize: 12.5),
+              ),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
                 children: [
+                  OutlinedButton.icon(
+                    onPressed: () => showAdaptiveAxisSheet(
+                      context: context,
+                      maxWidth: 700,
+                      child: const ManualSheet(),
+                    ),
+                    icon: const Icon(LucideIcons.bookOpen,
+                        size: 15, color: AxisColors.sky),
+                    label: const Text('Manual de Uso & Guia'),
+                  ),
                   OutlinedButton.icon(
                     onPressed: () => showAdaptiveAxisSheet(
                       context: context,
@@ -510,9 +529,11 @@ create extension if not exists "pgcrypto";
                       final ok = await showDialog<bool>(
                         context: context,
                         builder: (ctx) => AlertDialog(
-                          title: const Text('Zerar todos os dados financeiros?'),
-                          content: const Text(
-                            'Remove lançamentos, orçamentos, investimentos, dívidas e folha atual, mantendo categorias padrão.',
+                          title: const Text('Limpar todos os dados?'),
+                          content: Text(
+                            sb.isAuthenticated
+                                ? 'Apaga lançamentos, orçamentos, investimentos, dívidas e zera a folha CLT localmente e no Supabase. Suas categorias serão mantidas.'
+                                : 'Remove lançamentos, orçamentos, investimentos, dívidas e zera a folha CLT, mantendo suas categorias.',
                           ),
                           actions: [
                             TextButton(
@@ -528,12 +549,27 @@ create extension if not exists "pgcrypto";
                       );
                       if (ok == true) {
                         await c.resetToBlankWithDefaults();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                sb.isAuthenticated
+                                    ? 'Dados limpos localmente e no Supabase!'
+                                    : 'Todos os dados foram zerados!',
+                              ),
+                            ),
+                          );
+                        }
                       }
                     },
                     icon: const Icon(LucideIcons.trash2,
                         size: 15, color: AxisColors.rose),
-                    label: const Text('Zerar e Começar do Zero',
-                        style: TextStyle(color: AxisColors.rose)),
+                    label: Text(
+                      sb.isAuthenticated
+                          ? 'Limpar Todos os Dados (Local + Nuvem)'
+                          : 'Limpar Todos os Dados',
+                      style: const TextStyle(color: AxisColors.rose),
+                    ),
                   ),
                   TextButton.icon(
                     onPressed: () async {

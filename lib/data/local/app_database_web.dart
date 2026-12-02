@@ -114,28 +114,39 @@ class AppDatabase {
   Future<void> resetToBlankWithDefaults() async {
     final prefs = await _ensureReady();
     final now = DateTime.now().toUtc().toIso8601String();
-    _cache['axis_transactions'] = {};
-    _cache['axis_budgets'] = {};
-    _cache['axis_investments'] = {};
-    _cache['axis_debts'] = {};
+    for (final t in [
+      'axis_transactions',
+      'axis_budgets',
+      'axis_investments',
+      'axis_debts',
+    ]) {
+      final map = _cache[t] ?? {};
+      for (final row in map.values) {
+        if (row['deleted_at'] == null) {
+          row['deleted_at'] = now;
+          row['updated_at'] = now;
+        }
+      }
+      await _persistTable(t);
+    }
+
+    final payMap = _cache['axis_payroll_profiles'] ?? {};
+    for (final entry in payMap.entries) {
+      if (entry.key != 'payroll_main' && entry.value['deleted_at'] == null) {
+        entry.value['deleted_at'] = now;
+        entry.value['updated_at'] = now;
+      }
+    }
     final blankPay = PayrollProfileModel(
       id: 'payroll_main',
       title: 'Salário CLT Principal',
       grossSalary: 0,
       updatedAt: now,
     );
-    _cache['axis_payroll_profiles'] = {
-      blankPay.id: blankPay.toMap(forSqlite: false),
-    };
-    for (final t in [
-      'axis_transactions',
-      'axis_budgets',
-      'axis_investments',
-      'axis_debts',
-      'axis_payroll_profiles',
-    ]) {
-      await _persistTable(t);
-    }
+    payMap[blankPay.id] = blankPay.toMap(forSqlite: false);
+    _cache['axis_payroll_profiles'] = payMap;
+    await _persistTable('axis_payroll_profiles');
+
     await prefs.setBool(_demoKey, false);
   }
 

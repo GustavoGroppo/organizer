@@ -35,20 +35,27 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
 
     expect(find.text('Áxis Finance'), findsOneWidget);
-    expect(find.text('Saldo Líquido do Mês'), findsOneWidget);
+    expect(find.text('SALDO LÍQUIDO'), findsOneWidget);
 
     for (final tabLabel in [
-      'Lançamentos & Parcelas',
+      'Lançamentos',
       'Orçamentos',
-      'Salário CLT & Folha',
-      'Investimentos CDI',
-      'Dívidas & Consignado',
-      'Cérebro IA',
-      'Sincronização & Config',
+      'Folha CLT',
+      'Investimentos',
+      'Dívidas',
+      'Assistente IA',
+      'Configurações',
     ]) {
       await tester.tap(find.text(tabLabel).first);
       await tester.pumpAndSettle(const Duration(milliseconds: 150));
     }
+
+    // Abre o Manual pelo botão do cabeçalho
+    await tester.tap(find.byTooltip('Manual de Uso'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 150));
+    expect(find.text('Manual Rápido — Áxis Finance'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle(const Duration(milliseconds: 150));
 
     // Mobile Android viewport (390x844) testando TODAS as abas + Modais
     await tester.tap(find.text('Visão Geral').first);
@@ -62,12 +69,12 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 150));
     }
 
-    // Abre menu "Mais" no mobile e entra em Salário CLT, Caixinhas CDI, IA e Config
+    // Abre menu "Mais" no mobile e entra em CLT, Investimentos, IA e Config
     for (final moreDest in [
-      'Salário Bruto CLT, INSS, VR & Convênios',
-      'Investimentos & Caixinhas (% CDI)',
-      'Cérebro IA (DeepSeek / Gemini / OpenRouter)',
-      'Sincronização em Nuvem & Backup',
+      'Folha CLT, 13º & Férias',
+      'Investimentos & Caixinhas',
+      'Assistente IA Financeiro',
+      'Configurações, Limpeza & Nuvem',
     ]) {
       await tester.tap(find.text('Mais').last);
       await tester.pumpAndSettle(const Duration(milliseconds: 150));

@@ -316,17 +316,30 @@ class AppDatabase {
     );
   }
 
-  /// Zera todos os lançamentos, orçamentos, investimentos, dívidas e folha de exemplo
-  /// mantendo as categorias, subcategorias e contas padrão prontas para uso imediato!
+  /// Zera todos os lançamentos, orçamentos, investimentos, dívidas e folha
+  /// usando tombstone (deleted_at + updated_at) para propagar limpeza ao Supabase,
+  /// mantendo categorias, subcategorias e contas prontas para uso imediato.
   Future<void> resetToBlankWithDefaults() async {
     final db = await database;
     final now = DateTime.now().toUtc().toIso8601String();
     await db.transaction((txn) async {
-      await txn.delete('axis_transactions');
-      await txn.delete('axis_budgets');
-      await txn.delete('axis_investments');
-      await txn.delete('axis_debts');
-      await txn.delete('axis_payroll_profiles');
+      for (final table in [
+        'axis_transactions',
+        'axis_budgets',
+        'axis_investments',
+        'axis_debts',
+      ]) {
+        await txn.update(
+          table,
+          {'deleted_at': now, 'updated_at': now},
+          where: 'deleted_at IS NULL',
+        );
+      }
+      await txn.update(
+        'axis_payroll_profiles',
+        {'deleted_at': now, 'updated_at': now},
+        where: "id != 'payroll_main' AND deleted_at IS NULL",
+      );
 
       await txn.insert(
         'axis_payroll_profiles',

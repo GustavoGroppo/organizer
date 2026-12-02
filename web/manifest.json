@@ -1,12 +1,13 @@
 {
-    "name": "axis_finance",
-    "short_name": "axis_finance",
+    "name": "Áxis Finance — Cérebro Financeiro",
+    "short_name": "Áxis Finance",
     "start_url": ".",
+    "scope": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Axis Finance - Cerebro Financeiro Pessoal",
-    "orientation": "portrait-primary",
+    "background_color": "#0A0D12",
+    "theme_color": "#0A0D12",
+    "description": "Cérebro Financeiro pessoal: despesas, parcelas, orçamentos, CLT, CDI, dívidas, CSV e IA.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

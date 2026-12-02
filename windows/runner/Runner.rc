@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.gustavogroppo" "\0"
-            VALUE "FileDescription", "axis_finance" "\0"
+            VALUE "CompanyName", "GustavoGroppo" "\0"
+            VALUE "FileDescription", "Axis Finance - Cerebro Financeiro" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "axis_finance" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.gustavogroppo. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 GustavoGroppo. All rights reserved." "\0"
             VALUE "OriginalFilename", "axis_finance.exe" "\0"
-            VALUE "ProductName", "axis_finance" "\0"
+            VALUE "ProductName", "Axis Finance" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

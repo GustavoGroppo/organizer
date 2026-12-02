@@ -447,12 +447,14 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     maxY *= 1.18;
 
     return AxisCard(
+      topAccentColor: AxisColors.purple,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AxisSectionHeader(
+          const AxisCenteredHeader(
+            eyebrow: 'CONTROLE DE METAS',
             title: 'Orçado vs Realizado (Comparativo)',
-            subtitle: 'Teto definido (cinza) contra gasto real por meta',
+            subtitle: 'Teto planejado (roxo) contra gasto real (verde OK / vermelho estouro)',
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -543,7 +545,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       BarChartRodData(
                         toY: r.limit,
                         width: 10,
-                        color: AxisColors.textMuted.withValues(alpha: 0.4),
+                        color: AxisColors.purple.withValues(alpha: 0.45),
                         borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(2)),
                       ),

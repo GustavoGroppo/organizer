@@ -241,8 +241,8 @@ class _AppShellState extends State<AppShell> {
                   ? null
                   : FloatingActionButton(
                       onPressed: _openQuickAdd,
-                      backgroundColor: AxisColors.emerald,
-                      foregroundColor: const Color(0xFF041C14),
+                      backgroundColor: AxisColors.purpleGlow,
+                      foregroundColor: Colors.white,
                       tooltip: 'Novo lançamento',
                       child: const Icon(LucideIcons.plus),
                     ),
@@ -270,16 +270,26 @@ class _AppShellState extends State<AppShell> {
               child: Row(
                 children: [
                   Container(
-                    width: 32,
-                    height: 32,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      color: AxisColors.emerald,
-                      borderRadius: BorderRadius.circular(9),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [AxisColors.purple, AxisColors.purpleGlow],
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AxisColors.purple.withValues(alpha: 0.35),
+                          blurRadius: 12,
+                        ),
+                      ],
                     ),
                     child: const Icon(
                       LucideIcons.trendingUp,
                       size: 18,
-                      color: Color(0xFF041C14),
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -298,9 +308,13 @@ class _AppShellState extends State<AppShell> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'Painel Pessoal',
+                          'PAINEL EXECUTIVO',
                           style: TextStyle(
-                              color: AxisColors.textMuted, fontSize: 11),
+                            color: AxisColors.purple,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.9,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -336,9 +350,12 @@ class _AppShellState extends State<AppShell> {
                             horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: selected
-                              ? AxisColors.emeraldSoft
+                              ? AxisColors.purpleSoft
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
+                          border: selected
+                              ? Border.all(color: AxisColors.purpleBorder, width: 0.9)
+                              : null,
                         ),
                         child: Row(
                           children: [
@@ -346,7 +363,7 @@ class _AppShellState extends State<AppShell> {
                               item.icon,
                               size: 17,
                               color: selected
-                                  ? AxisColors.emerald
+                                  ? AxisColors.purple
                                   : AxisColors.textSecondary,
                             ),
                             const SizedBox(width: 11),

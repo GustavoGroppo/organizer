@@ -477,6 +477,90 @@ class FinanceController extends ChangeNotifier {
     return list;
   }
 
+  /// Score Executivo de Saúde Financeira (0..100) + indicadores estruturais
+  ({
+    int score,
+    String status,
+    double savingsRate,
+    double budgetUsagePct,
+    double fixedPct,
+    double emergencyMonths,
+  }) get financialHealthSummary {
+    final savingsRate = monthSavingsRate;
+    final budgetUsagePct = monthTotalBudget > 0
+        ? (monthExpenses / monthTotalBudget) * 100.0
+        : (monthIncome > 0 ? (monthExpenses / monthIncome) * 100.0 : 0.0);
+    final split = monthFixedVsVariable;
+    final expTotal = split.fixed + split.variable;
+    final fixedPct = expTotal > 0 ? (split.fixed / expTotal) * 100.0 : 0.0;
+    final emergencyMonths = monthExpenses > 0
+        ? (totalInvested / monthExpenses)
+        : (totalInvested > 0 ? 6.0 : 0.0);
+
+    int score = 50;
+    if (monthIncome > 0) {
+      if (savingsRate >= 20) {
+        score += 22;
+      } else if (savingsRate >= 10) {
+        score += 14;
+      } else if (savingsRate >= 0) {
+        score += 5;
+      } else {
+        score -= 20;
+      }
+    }
+
+    if (budgetUsagePct > 0) {
+      if (budgetUsagePct <= 85) {
+        score += 14;
+      } else if (budgetUsagePct <= 100) {
+        score += 8;
+      } else {
+        score -= 16;
+      }
+    }
+
+    if (expTotal > 0) {
+      if (fixedPct <= 55) {
+        score += 8;
+      } else if (fixedPct <= 70) {
+        score += 3;
+      } else {
+        score -= 10;
+      }
+    }
+
+    if (emergencyMonths >= 6) {
+      score += 12;
+    } else if (emergencyMonths >= 3) {
+      score += 8;
+    } else if (emergencyMonths >= 1) {
+      score += 4;
+    }
+
+    if (totalAllActiveDebts > 0 && totalAllActiveDebts > totalInvested * 2) {
+      score -= 8;
+    }
+
+    final clamped = score.clamp(0, 100);
+    final status = clamped >= 75
+        ? 'Excelente'
+        : clamped >= 55
+            ? 'Saudável'
+            : clamped >= 35
+                ? 'Atenção'
+                : 'Crítico';
+
+    return (
+      score: clamped,
+      status: status,
+      savingsRate: savingsRate,
+      budgetUsagePct: budgetUsagePct,
+      fixedPct: fixedPct,
+      emergencyMonths: emergencyMonths,
+    );
+  }
+
   List<FutureCommitmentPoint> futureCommitmentSeries({int months = 12}) {
     final list = <FutureCommitmentPoint>[];
     final activeFin =

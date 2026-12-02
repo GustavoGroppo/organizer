@@ -1,51 +1,61 @@
 # Manual Rápido — Áxis Finance
 
-Guia minimalista e objetivo para configurar, preencher no dia a dia e usar os gráficos para melhorar seu orçamento.
+Guia objetivo para limpar dados, subir extratos bancários (CSV), preencher cada módulo e analisar seus indicadores.
 
 ---
 
 ## 1. Como Limpar os Dados (Local + Nuvem Supabase)
 
-1. Vá em **Configurações → Dados, Limpeza & Backup** (ou clique em **Limpar Exemplo** na tela inicial, se visível).
+1. Vá em **Configurações → Dados, Limpeza & Manual** (ou clique em **Limpar Exemplo** no painel inicial).
 2. Clique em **Limpar Todos os Dados (Local + Nuvem)** e confirme.
-3. O sistema marca os registros antigos como excluídos (`deleted_at`) e sincroniza imediatamente com o Supabase — limpando este dispositivo, o Supabase e os demais aparelhos na próxima sincronização, **mantendo suas categorias e subcategorias**.
+3. O sistema marca os registros antigos como excluídos (`deleted_at`) e sincroniza imediatamente com o Supabase — limpando este dispositivo, a nuvem e os demais aparelhos ao sincronizar, **mantendo suas categorias e subcategorias**.
 
 ---
 
-## 2. Roteiro Inicial (5 minutos)
+## 2. Como Subir Dados do Banco e Fatura (CSV)
 
-1. **Folha CLT** (`lib/ui/screens/payroll_screen.dart`):
-   - Preencha **Salário Bruto**, **VR/VA** e **% de desconto do VR**.
-   - Em **Convênio Médico**, preencha o valor unitário, quantidade de **vidas/dependentes** e **coparticipação**. Faça o mesmo no **Convênio Odonto**.
-   - Clique em **Salvar** e em **Lançar Salário Líquido e VR no Mês**.
-   - Use as abas **13º Salário** e **Férias CLT** sempre que quiser simular 1ª/2ª parcelas, abono de 10 dias ou 1/3.
-2. **Investimentos** (`lib/ui/screens/investments_screen.dart`):
-   - Cadastre suas caixinhas/CDBs/LCI escolhendo **`% do CDI`** ou taxa direta **`% ao Mês`**.
-   - Selecione **Dias Úteis (252/ano)** ou **Todos os Dias (365/ano)**.
-3. **Dívidas & Consignado** (`lib/ui/screens/debts_screen.dart`):
-   - Cadastre dívidas negativadas (valor original + proposta de acordo), financiamentos e consignados CLT (descontados automaticamente no holerite).
-4. **Categorias & Orçamentos** (`lib/ui/screens/budgets_screen.dart`):
-   - Clique em **Categorias** para criar ou apagar categorias e subcategorias.
-   - Crie tetos mensais para as categorias que você quer controlar (nos meses seguintes, use **Copiar Mês Anterior**).
+1. **Baixe o arquivo no aplicativo ou internet banking:**
+   - **Nubank:** App/Web → Extrato ou Fatura → Exportar → **CSV**
+   - **Inter / C6 / Itaú / Bradesco / Santander / Mercado Pago:** Extrato ou Fatura → Baixar/Exportar → **`.csv`** *(se vier `.ofx` ou `.xlsx`, salve como CSV no Excel/Google Sheets).*
+2. **Importe no Áxis Finance:**
+   - Clique em **Subir CSV** no menu lateral (PC) ou **Lançamentos → CSV** (Celular).
+   - Escolha o arquivo `.csv`.
+3. **Configure as opções antes de importar:**
+   - Confirme as colunas **Data**, **Descrição** e **Valor** (o sistema já interpreta datas `dd/mm/aaaa` e valores brasileiros `1.234,56`).
+   - **Extrato da conta:** deixe marcada a opção **"Valores negativos são despesas"**.
+   - **Fatura de cartão (valores positivos):** marque **"Tratar tudo como despesa"** e selecione Meio de Pagamento **Crédito**.
+   - Lançamentos já existentes com a mesma assinatura são detectados como duplicados automaticamente.
 
 ---
 
-## 3. Como Interpretar os Gráficos (Painel Analítico)
+## 3. Roteiro Inicial (5 minutos)
 
-| Gráfico | O que responde na prática | Ação recomendada |
-| --- | --- | --- |
-| **Fluxo de Caixa + Saldo (6M)** | Se você está construindo ou queimando caixa mês a mês | Busque manter a linha de saldo positiva e taxa de poupança > 15% |
-| **Burn Rate + Projeção Mensal** | Onde você vai terminar o mês mantendo o ritmo atual | Se a projeção pontilhada passar da meta, trave gastos variáveis ainda na semana |
-| **Rigidez (Fixo vs Variável)** | Quanto da renda já nasce comprometida por fixos e parcelas | Acima de 65% indica alerta para não assumir novos parcelamentos |
-| **Maiores Drenos (Subcategorias)** | Onde exatamente o dinheiro vaza e quanto **-20%** economiza no ano | Ataque primeiro os 2 maiores itens do ranking |
-| **Gastos por Dia da Semana** | Quais dias concentram mais saídas (ex: sexta a domingo) | Defina um teto específico para o fim de semana no Pix/Cartão |
-| **Meios de Pagamento** | Quanto vai no Crédito vs Pix/Débito | Se Crédito dominar +60%, monitore o **Comprometimento Futuro (12M)** |
-| **Orçado vs Realizado (Orçamentos)** | Comparação visual direta entre teto planejado e gasto real | Realoque tetos ou pause gastos na categoria em âmbar/rosa |
+1. **Folha CLT** (`lib/ui/screens/payroll_screen.dart`): Salário Bruto, VR %, Convênio Médico (`unitário × vidas + coparticipação`), Odonto (`unitário × vidas`) + abas **13º Salário** e **Férias CLT**.
+2. **Investimentos** (`lib/ui/screens/investments_screen.dart`): `% do CDI` ou `% ao Mês`, com contagem por **Dias Úteis (`252/ano`)** ou **Todos os Dias (`365/ano`)**.
+3. **Dívidas & Consignado** (`lib/ui/screens/debts_screen.dart`): negativadas com oferta de acordo, financiamentos e consignados CLT (descontados no holerite).
+4. **Categorias & Orçamentos** (`lib/ui/screens/budgets_screen.dart`): gerencie categorias/subcategorias e defina metas mensais.
 
 ---
 
-## 4. Segurança & Sincronização Multi-aparelho
+## 4. Como Ler o Painel Executivo
 
-- **Supabase (PC Trabalho, PC Casa, Celular):** use a mesma *Project URL*, *Anon Key*, seu e-mail e senha nos 3 aparelhos. Após criar sua conta, desative `Allow new users to sign up` em `Authentication → Sign In` no painel do Supabase.
-- **PIN Local no App:** em **Configurações → Segurança & Acesso Privado**, crie um PIN de acesso e trave a tela com o ícone de cadeado no topo sempre que sair do PC.
-- **Migração SQL:** se você já tinha criado as tabelas antes da última atualização, execute os comandos `alter table ... add column if not exists` no final de [supabase_schema.sql](docs/supabase_schema.sql).
+- **Verde:** resultado positivo (sobra, poupança, meta respeitada, economia potencial).
+- **Vermelho:** alerta/prejuízo (saldo negativo, estouro de teto, dívida).
+- **Roxo Neon:** foco de seleção, estrutura tecnológica e tendências.
+
+| Painel | O que analisar |
+| --- | --- |
+| **Fluxo de Caixa (6M)** | Compare Entradas (verde) × Saídas (vermelho) e o Saldo Líquido mensal abaixo do gráfico |
+| **Índice de Saúde (0–100)** | Mede Poupança, Uso do Orçamento, Rigidez Fixa e Meses de Reserva |
+| **Termômetro Diário & Tendência** | Linha roxa (real) vs tracejada (meta) e projeção até o dia 30 (verde = ok, vermelho = estouro) |
+| **Rigidez & Maiores Drenos** | Se Fixos/Parcelados > 65%, evite parcelamentos; corte 20% nos maiores drenos |
+| **Padrão Semanal & Pagamentos** | Descubra em qual dia da semana você gasta mais e quanto vai no Crédito vs Pix |
+| **Orçado vs Realizado** | Comparação direta entre teto definido e gasto real por categoria |
+
+---
+
+## 5. Segurança & Multi-aparelho
+
+- **Supabase:** use a mesma Project URL, Anon Key, seu e-mail e senha nos 3 aparelhos e desative `Allow new users to sign up` após criar sua conta.
+- **PIN Local:** ative em **Configurações → Segurança & Acesso Privado** e trave o app pelo cadeado no topo sempre que sair do PC.
+- **Migração SQL:** se já tinha criado as tabelas no Supabase antes das últimas atualizações, rode o bloco `alter table ... add column if not exists` no final de [supabase_schema.sql](supabase_schema.sql).

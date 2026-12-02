@@ -335,6 +335,8 @@ void main() {
       expect(controller.monthExpensesByWeekday.length, 7);
       expect(controller.monthProjectedExpenses, greaterThan(0));
       expect(controller.topSubcategoryDrains, isNotEmpty);
+      expect(controller.financialHealthSummary.score, inInclusiveRange(0, 100));
+      expect(controller.financialHealthSummary.status, isNotEmpty);
 
       final initialRawTxCount = (await db.readAllRaw('axis_transactions')).length;
       expect(initialRawTxCount, greaterThan(0));

@@ -19,90 +19,104 @@ class _ManualSheetState extends State<ManualSheet> {
   Widget build(BuildContext context) {
     final tabs = [
       ('Início & Limpeza', LucideIcons.play),
+      ('Subir Banco (CSV)', LucideIcons.upload),
       ('Como Preencher', LucideIcons.layers),
       ('Ler Gráficos', LucideIcons.barChart3),
       ('Nuvem & Segurança', LucideIcons.shieldCheck),
     ];
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 680),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(LucideIcons.bookOpen,
-                  size: 18, color: AxisColors.sky),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Manual Rápido — Áxis Finance',
-                      style: TextStyle(
-                        color: AxisColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      'Guia objetivo de preenchimento, limpeza e análise de orçamento',
-                      style: TextStyle(
-                          color: AxisColors.textMuted, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(LucideIcons.x, size: 18),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: List.generate(tabs.length, (i) {
-                final selected = _section == i;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    selected: selected,
-                    label: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          tabs[i].$2,
-                          size: 13,
-                          color: selected
-                              ? AxisColors.textPrimary
-                              : AxisColors.textSecondary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(tabs[i].$1),
-                      ],
-                    ),
-                    onSelected: (_) => setState(() => _section = i),
+      constraints: const BoxConstraints(maxHeight: 690),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: AxisColors.purpleSoft,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AxisColors.purpleBorder),
                   ),
-                );
-              }),
+                  child: const Icon(LucideIcons.bookOpen,
+                      size: 17, color: AxisColors.purple),
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Manual Rápido — Áxis Finance',
+                        style: TextStyle(
+                          color: AxisColors.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        'Guia objetivo para limpar base, importar banco (CSV), preencher e analisar indicadores',
+                        style: TextStyle(
+                            color: AxisColors.textMuted, fontSize: 11.5),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(LucideIcons.x, size: 18),
+                ),
+              ],
             ),
-          ),
-          const Divider(height: 22),
-          Flexible(
-            child: SingleChildScrollView(
-              child: switch (_section) {
-                0 => _buildStartTab(context),
-                1 => _buildFillTab(),
-                2 => _buildChartsTab(),
-                _ => _buildSecurityTab(),
-              },
+            const SizedBox(height: 14),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.generate(tabs.length, (i) {
+                  final selected = _section == i;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      selected: selected,
+                      label: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            tabs[i].$2,
+                            size: 13,
+                            color: selected
+                                ? AxisColors.purple
+                                : AxisColors.textSecondary,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(tabs[i].$1),
+                        ],
+                      ),
+                      onSelected: (_) => setState(() => _section = i),
+                    ),
+                  );
+                }),
+              ),
             ),
-          ),
-        ],
+            const Divider(height: 22),
+            Flexible(
+              child: SingleChildScrollView(
+                child: switch (_section) {
+                  0 => _buildStartTab(context),
+                  1 => _buildBankCsvTab(),
+                  2 => _buildFillTab(),
+                  3 => _buildChartsTab(),
+                  _ => _buildSecurityTab(),
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -115,7 +129,7 @@ class _ManualSheetState extends State<ManualSheet> {
           tag: 'PASSO 1 — LIMPAR EXEMPLO',
           title: 'Como zerar os dados (Local + Supabase)',
           body:
-              '• Se você já sincronizou com o Supabase, use Configurações → "Limpar Todos os Dados (Local + Nuvem)" ou o botão "Zerar Exemplo" no Início.\n'
+              '• Se você já sincronizou com o Supabase, use Configurações → "Limpar Todos os Dados (Local + Nuvem)" ou o botão "Limpar Exemplo" no topo do Início.\n'
               '• O app marca os itens antigos como excluídos e envia a limpeza para o Supabase na hora, mantendo suas categorias e subcategorias intactas.',
           actionLabel:
               widget.onOpenSettings != null ? 'Ir para Configurações' : null,
@@ -128,22 +142,47 @@ class _ManualSheetState extends State<ManualSheet> {
         ),
         const SizedBox(height: 10),
         const _ManualBlock(
-          tag: 'PASSO 2 — BASE DO MÊS',
-          title: 'Ordem ideal de preenchimento (5 min)',
+          tag: 'PASSO 2 — BASE DO MÊS (5 MIN)',
+          title: 'Ordem ideal de preenchimento',
           body:
-              '1. Folha CLT: preencha salário bruto, VR (% de desconto), convênio médico (valor unitário × vidas + coparticipação) e odonto.\n'
-              '2. Lançar Salário no Mês: na própria aba Folha CLT, clique em "Lançar Salário Líquido e VR no Mês".\n'
+              '1. Folha CLT: preencha salário bruto, VR (% de desconto), convênio médico (unitário × vidas + coparticipação) e odonto.\n'
+              '2. Clique em "Lançar Salário Líquido e VR no Mês".\n'
               '3. Dívidas & Investimentos: cadastre saldos em caixinhas (% CDI ou % mês) e dívidas/consignado.\n'
-              '4. Orçamentos: crie metas nas suas principais categorias ou copie o mês anterior em 1 clique.',
+              '4. Extrato do Banco (CSV) + Orçamentos: importe seu extrato/fatura e defina tetos por categoria.',
         ),
-        const SizedBox(height: 10),
-        const _ManualBlock(
-          tag: 'ROTINA DIÁRIA (30 SEG/DIA)',
-          title: 'Como manter tudo atualizado sem esforço',
+      ],
+    );
+  }
+
+  Widget _buildBankCsvTab() {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _ManualBlock(
+          tag: '1. EXPORTAR DO BANCO',
+          title: 'Como baixar o arquivo CSV do seu banco ou cartão',
           body:
-              '• Gastos do dia a dia: use "Lançar (Ctrl+N)" ou "+" no celular.\n'
-              '• Fatura/Extrato do banco: baixe o CSV do banco e suba em "Subir CSV" (o app ignora duplicatas automaticamente).\n'
-              '• Domingo à noite: confira os gráficos de "Projeção de Fechamento" e "Maiores Drenos" para ajustar a próxima semana.',
+              '• Nubank (Conta ou Fatura): acesse o app ou site → Extrato/Fatura → ícone de exportar → escolha formato CSV.\n'
+              '• Banco Inter / C6 / Itaú / Bradesco / Santander / Mercado Pago: entre na área de Extrato ou Fatura do Cartão → Exportar/Baixar → selecione CSV (.csv).\n'
+              '• Se o banco só gerar .xlsx ou .ofx: abra no Excel / Google Planilhas e use "Salvar Como → CSV (separado por vírgulas ou ponto-e-vírgula)".',
+        ),
+        SizedBox(height: 10),
+        _ManualBlock(
+          tag: '2. IMPORTAR NO ÁXIS FINANCE',
+          title: 'Subindo e conferindo as colunas em 3 cliques',
+          body:
+              '1. Clique em "Subir CSV" no menu esquerdo (PC) ou em "Lançamentos → CSV" (Celular).\n'
+              '2. Selecione o arquivo .csv baixado.\n'
+              '3. Confira se Data, Descrição e Valor foram identificados corretamente (o app detecta formatos brasileiros como 02/12/2026 e R\$ 1.234,56 automaticamente).',
+        ),
+        SizedBox(height: 10),
+        _ManualBlock(
+          tag: '3. REGRA DE EXTRATO VS FATURA DE CARTÃO',
+          title: 'Atenção a estas duas caixinhas na importação',
+          body:
+              '• Extrato de Conta Corrente (Pix, boletos, salário): deixe marcada "Valores negativos são despesas" (entradas entram positivo como Receita e saídas com "-" entram como Despesa).\n'
+              '• Fatura de Cartão de Crédito (onde todas as compras vêm positivas): marque "Tratar tudo como despesa" e selecione Meio de Pagamento = Crédito.\n'
+              '• Duplicatas bloqueadas: o app gera uma assinatura por data+descrição+valor — você pode subir o arquivo do mês de novo sem medo de duplicar o que já foi lançado!',
         ),
       ],
     );
@@ -157,8 +196,8 @@ class _ManualSheetState extends State<ManualSheet> {
           tag: 'LANÇAMENTOS & PARCELAS',
           title: 'Compras à vista, recorrentes e parceladas',
           body:
-              '• Tipo Despesa/Receita, Categoria + Subcategoria e Meio de Pagamento (Pix, Crédito, Débito).\n'
-              '• Parceladas: informe o valor da PARCELA, quantidade (ex: 12x) e data do 1º vencimento. O app cria os 12 meses futuros e alimenta o gráfico de Comprometimento 12M.\n'
+              '• Escolha Despesa/Receita, Categoria + Subcategoria e Meio de Pagamento.\n'
+              '• Parceladas: informe o valor da PARCELA, quantidade (ex: 12x) e 1º vencimento para alimentar o Comprometimento 12M.\n'
               '• Fixas mensais (aluguel, internet, streaming): marque "Recorrente".',
         ),
         SizedBox(height: 10),
@@ -166,28 +205,25 @@ class _ManualSheetState extends State<ManualSheet> {
           tag: 'ORÇAMENTOS & CATEGORIAS',
           title: 'Tetos mensais e 50 / 30 / 20',
           body:
-              '• Clique em "Categorias" (em Lançamentos, Orçamentos ou Configurações) para criar ou excluir categorias e subcategorias.\n'
-              '• Defina tetos por categoria inteira ou só por uma subcategoria crítica (ex: Delivery).\n'
-              '• No início de cada mês, use "Copiar Mês Anterior" para replicar suas metas.',
+              '• Botão "Categorias": crie ou apague categorias e subcategorias livremente.\n'
+              '• Defina tetos por categoria ou subcategoria crítica e use "Copiar Mês Anterior" todo mês.',
         ),
         SizedBox(height: 10),
         _ManualBlock(
           tag: 'FOLHA CLT, 13º & FÉRIAS',
           title: 'Holerite completo automático',
           body:
-              '• VR / VA: informe o benefício total e o % descontado em folha.\n'
-              '• Convênio Médico: informe valor unitário por vida, nº de vidas (você + dependentes) e coparticipação.\n'
-              '• Consignado CLT: parcelas ativas da aba Dívidas entram automaticamente na margem de 35% e no holerite.\n'
-              '• Abas "13º Salário" e "Férias CLT": simule 1ª/2ª parcelas, venda de 10 dias (abono isento) e 1/3 constitucional.',
+              '• VR em %, Convênio Médico (unitário × vidas + coparticipação) e Odonto (unitário × vidas).\n'
+              '• Consignado CLT ativo entra direto na margem e no holerite.\n'
+              '• Abas "13º Salário" e "Férias CLT": simulação completa com 1ª/2ª parcelas, abono de 10 dias isento e 1/3.',
         ),
         SizedBox(height: 10),
         _ManualBlock(
           tag: 'INVESTIMENTOS CDI & DÍVIDAS',
           title: 'Caixinhas, Negativadas, Financiamentos e Consignado',
           body:
-              '• Investimentos: alterne entre "% do CDI" (ex: 100%, 110%) ou "% ao Mês" (ex: 1,05%) e escolha contagem por "Dias Úteis (252/ano)" ou "Todos os Dias (365/ano)".\n'
-              '• Dívidas Negativadas: cadastre valor original + oferta de acordo para medir o desconto real.\n'
-              '• Financiamentos/Consignado: use o simulador de amortização extra e compare Avalanche (menor juro total) vs Bola de Neve.',
+              '• Caixinhas: escolha "% do CDI" ou "% ao Mês" e contagem em "Dias Úteis (252/ano)" ou "Todos os Dias (365/ano)".\n'
+              '• Dívidas: compare quitação Avalanche vs Bola de Neve e simule amortização extra.',
         ),
       ],
     );
@@ -198,37 +234,27 @@ class _ManualSheetState extends State<ManualSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _ManualBlock(
-          tag: '1. FLUXO DE CAIXA + SALDO (6 MESES)',
-          title: 'Você está sobrando ou queimando caixa?',
+          tag: 'CORES DO PAINEL EXECUTIVO',
+          title: 'Leitura visual instantânea',
           body:
-              '• Barras mostram Entradas vs Saídas; a linha ciano mostra o Saldo Líquido mensal.\n'
-              '• Meta saudável: manter a taxa de poupança positiva (acima de 15% a 20% da renda).',
+              '• Roxo Neon: estrutura tecnológica, seleção ativa e projeções neutras.\n'
+              '• Verde: resultado positivo (sobra, poupança, meta dentro do teto, economia potencial).\n'
+              '• Vermelho: alerta ou resultado ruim (prejuízo no mês, estouro de orçamento, dívida).',
         ),
         SizedBox(height: 10),
         _ManualBlock(
-          tag: '2. BURN RATE + PROJEÇÃO DE FECHAMENTO',
-          title: 'Descubra ANTES do dia 30 se vai estourar o mês',
+          tag: '1. ÍNDICE DE SAÚDE FINANCEIRA (0 A 100)',
+          title: 'Diagnóstico executivo da empresa pessoal',
           body:
-              '• A linha ciano é seu gasto acumulado até hoje.\n'
-              '• A linha tracejada cinza é o ritmo ideal do orçamento.\n'
-              '• A linha pontilhada âmbar/rosa projeta onde o mês vai fechar mantendo o ritmo atual dos gastos variáveis + contas já agendadas.',
+              '• Combina Taxa de Poupança, Uso do Orçamento, Rigidez de Custos Fixos e Reserva de Emergência em meses.',
         ),
         SizedBox(height: 10),
         _ManualBlock(
-          tag: '3. RIGIDEZ (FIXO VS VARIÁVEL) & TOP DRENOS',
-          title: 'Onde cortar primeiro sem sofrer',
+          tag: '2. FLUXO 6M & BURN RATE + TENDÊNCIA',
+          title: 'Antecipe problemas antes do fechamento',
           body:
-              '• Se "Fixo/Parcelado" passa de 65% da renda, evite novos parcelamentos e foque em quitar parcelas.\n'
-              '• O ranking "Maiores Drenos" mostra as subcategorias que mais levam seu dinheiro e quanto um corte de 20% economizaria no ano.',
-        ),
-        SizedBox(height: 10),
-        _ManualBlock(
-          tag: '4. DIA DA SEMANA, MEIO DE PAGAMENTO & ORÇADO X REAL',
-          title: 'Gatilhos de comportamento',
-          body:
-              '• Barras Seg–Dom revelam se seus gastos explodem no fim de semana.\n'
-              '• Crédito vs Pix mostra dependência de cartão (jogue o próximo mês no Comprometimento 12M).\n'
-              '• Em Orçamentos, o gráfico Orçado vs Realizado aponta de cara quais categorias já passaram da linha.',
+              '• Se a linha de Tendência virar Vermelha, mantendo o ritmo atual você estourará o teto antes do dia 30.\n'
+              '• Olhe o card "Rigidez & Maiores Drenos" para saber onde cortar 20% com maior impacto anual.',
         ),
       ],
     );
@@ -240,19 +266,18 @@ class _ManualSheetState extends State<ManualSheet> {
       children: [
         _ManualBlock(
           tag: 'SUPABASE (MULTI-APARELHO)',
-          title: 'Como funciona nos 3 aparelhos',
+          title: 'Como sincronizar PC do trabalho, casa e celular',
           body:
-              '• Basta entrar com a mesma Project URL, Anon Key, seu e-mail e senha em Configurações no PC do trabalho, PC de casa e Celular.\n'
-              '• Após criar sua conta, desligue "Allow new users to sign up" em Authentication → Sign In no painel do Supabase para impedir novos cadastros externos.',
+              '• Entre com a mesma Project URL, Anon Key, seu e-mail e senha em Configurações nos 3 aparelhos.\n'
+              '• Depois de criar sua conta, desative "Allow new users to sign up" em Authentication → Sign In no painel do Supabase.',
         ),
         SizedBox(height: 10),
         _ManualBlock(
-          tag: 'PRIVACIDADE NA VERCEL & PIN LOCAL',
-          title: 'Camadas de proteção',
+          tag: 'PIN LOCAL & VERCEL',
+          title: 'Privacidade no navegador e PC compartilhado',
           body:
-              '• Quem abre a URL da Vercel sem sua conta Supabase vê apenas o app sem seus dados reais (bloqueados por RLS).\n'
-              '• Ative o "PIN de Acesso" em Configurações para bloquear o app com 1 clique no cadeado do topo ao sair da mesa.\n'
-              '• Para senha antes de carregar a página (grátis): use domínio próprio via Cloudflare Zero Trust Access.',
+              '• Ative o "PIN de Acesso" em Configurações e use o cadeado no topo para travar a tela ao sair.\n'
+              '• Seus dados ficam protegidos por login + RLS no Supabase (quem abre a URL sem senha não vê suas finanças).',
         ),
       ],
     );
@@ -278,6 +303,7 @@ class _ManualBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return AxisCard(
       backgroundColor: AxisColors.surface2,
+      borderColor: AxisColors.borderStrong,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,10 +311,10 @@ class _ManualBlock extends StatelessWidget {
           Text(
             tag,
             style: const TextStyle(
-              color: AxisColors.sky,
+              color: AxisColors.purple,
               fontSize: 10.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
+              letterSpacing: 0.85,
             ),
           ),
           const SizedBox(height: 4),

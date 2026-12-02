@@ -65,6 +65,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  Widget _symmetricPair(bool isWide, Widget left, Widget right) {
+    if (!isWide) {
+      return Column(
+        children: [
+          left,
+          const SizedBox(height: 14),
+          right,
+        ],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: left),
+          const SizedBox(width: 14),
+          Expanded(child: right),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
@@ -99,6 +121,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ? 'Poupança ${c.monthSavingsRate.toStringAsFixed(0)}% • Rec ${AxisFormat.brlCompact(c.monthIncome)}'
             : 'Entradas ${AxisFormat.brlCompact(c.monthIncome)}',
         icon: LucideIcons.wallet,
+        centerAligned: true,
         accentColor:
             c.monthNetBalance >= 0 ? AxisColors.emerald : AxisColors.rose,
         onTap: () => widget.onNavigateTab(1),
@@ -107,9 +130,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         label: 'DESPESAS DO MÊS',
         value: AxisFormat.brl(totalExp),
         subtitle:
-            'Fixas ${fixedPct.toStringAsFixed(0)}% • A pagar ${AxisFormat.brlCompact(c.monthExpensesPending)}',
+            'Fixas ${fixedPct.toStringAsFixed(0)}% • Pendente ${AxisFormat.brlCompact(c.monthExpensesPending)}',
         icon: LucideIcons.receipt,
-        accentColor: AxisColors.rose,
+        centerAligned: true,
+        accentColor: totalExp > budgetTarget && budgetTarget > 0
+            ? AxisColors.rose
+            : AxisColors.purple,
         onTap: () => widget.onNavigateTab(1),
       ),
       AxisKpiTile(
@@ -117,15 +143,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         value: AxisFormat.brl(projectedExp),
         subtitle: budgetTarget > 0
             ? (projOver <= 0
-                ? 'Sobra est. ${AxisFormat.brlCompact(projOver.abs())} vs meta'
+                ? 'Dentro da meta (-${AxisFormat.brlCompact(projOver.abs())})'
                 : 'Risco +${AxisFormat.brlCompact(projOver)} acima da meta')
             : 'Defina metas em Orçamentos',
         icon: LucideIcons.activity,
+        centerAligned: true,
         accentColor: projOver > 0
             ? AxisColors.rose
             : budgetTarget > 0
-                ? AxisColors.sky
-                : AxisColors.textMuted,
+                ? AxisColors.emerald
+                : AxisColors.purple,
         onTap: () => widget.onNavigateTab(2),
       ),
       AxisKpiTile(
@@ -134,128 +161,98 @@ class _DashboardScreenState extends State<DashboardScreen> {
         subtitle:
             'CDI +${AxisFormat.brlCompact(c.totalInvestmentMonthlyNetYield)}/m • Dív ${AxisFormat.brlCompact(c.totalAllActiveDebts)}',
         icon: LucideIcons.trendingUp,
-        accentColor: c.netWorth >= 0 ? AxisColors.teal : AxisColors.amber,
+        centerAligned: true,
+        accentColor:
+            c.netWorth >= 0 ? AxisColors.emerald : AxisColors.rose,
         onTap: () => widget.onNavigateTab(4),
       ),
     ];
 
-    return ListView(
+    return SingleChildScrollView(
       padding: EdgeInsets.all(isWide ? 24 : 16),
-      children: [
-        if (c.isDemoMode)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: AxisCard(
-              backgroundColor: AxisColors.surface2,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  const Icon(LucideIcons.database,
-                      size: 15, color: AxisColors.amber),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Base de exemplo ativa. Limpe quando quiser começar seus lançamentos reais.',
-                      style: TextStyle(
-                          color: AxisColors.textSecondary, fontSize: 12.5),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1360),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (c.isDemoMode)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: AxisCard(
+                    backgroundColor: AxisColors.surface2,
+                    borderColor: AxisColors.purpleBorder,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    child: Row(
+                      children: [
+                        const Icon(LucideIcons.database,
+                            size: 15, color: AxisColors.purple),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text(
+                            'Base de demonstração ativa. Zere para iniciar seus lançamentos reais.',
+                            style: TextStyle(
+                                color: AxisColors.textSecondary,
+                                fontSize: 12.5),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        OutlinedButton.icon(
+                          onPressed: () => _confirmWipeData(c),
+                          icon: const Icon(LucideIcons.trash2, size: 13),
+                          label: const Text('Limpar Exemplo'),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  OutlinedButton.icon(
-                    onPressed: () => _confirmWipeData(c),
-                    icon: const Icon(LucideIcons.trash2, size: 13),
-                    label: const Text('Limpar Exemplo'),
-                  ),
-                ],
+                ),
+
+              // 4 KPIs Executivos Centralizados
+              ResponsiveKpiGrid(
+                desktopColumns: 4,
+                tabletColumns: 2,
+                mobileColumns: 1,
+                children: kpis,
               ),
-            ),
-          ),
+              const SizedBox(height: 14),
 
-        // Linha de KPIs de Telemetria
-        ResponsiveKpiGrid(
-          desktopColumns: 4,
-          tabletColumns: 2,
-          mobileColumns: 1,
-          children: kpis,
-        ),
-        const SizedBox(height: 14),
+              // Linha 1 (Simétrica 50/50): Fluxo 6M  |  Índice de Saúde Financeira
+              _symmetricPair(
+                isWide,
+                _buildCashflowChartCard(c),
+                _buildExecutiveHealthCard(c),
+              ),
+              const SizedBox(height: 14),
 
-        // Linha 1: Fluxo de Caixa 6M + Donut Categorias & Subcategorias
-        if (isWide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 6, child: _buildCashflowChartCard(c)),
-              const SizedBox(width: 14),
-              Expanded(
-                flex: 5,
-                child: _buildCategoryDonutCard(
+              // Linha 2 (Simétrica 50/50): Burn Rate Diário  |  Categorias & Subcategorias
+              _symmetricPair(
+                isWide,
+                _buildDailyBurnDownCard(c),
+                _buildCategoryDonutCard(
                     c, sortedCategories, activeDrillCatId, totalExp),
               ),
+              const SizedBox(height: 14),
+
+              // Linha 3 (Simétrica 50/50): Rigidez & Top Drenos | Padrão Semanal & Pagamentos
+              _symmetricPair(
+                isWide,
+                _buildTopDrainsCard(c),
+                _buildBehaviorCard(c),
+              ),
+              const SizedBox(height: 14),
+
+              // Linha 4 (Simétrica 50/50): Comprometimento 12M | Vencimentos & Posição Executiva
+              _symmetricPair(
+                isWide,
+                _buildFutureCommitmentCard(c),
+                _buildBillsAndPositionCard(c),
+              ),
+              const SizedBox(height: 36),
             ],
-          )
-        else ...[
-          _buildCashflowChartCard(c),
-          const SizedBox(height: 14),
-          _buildCategoryDonutCard(
-              c, sortedCategories, activeDrillCatId, totalExp),
-        ],
-
-        const SizedBox(height: 14),
-
-        // Linha 2: Burn Rate + Projeção Diária  |  Rigidez & Top Drenos
-        if (isWide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 6, child: _buildDailyBurnDownCard(c)),
-              const SizedBox(width: 14),
-              Expanded(flex: 5, child: _buildTopDrainsCard(c)),
-            ],
-          )
-        else ...[
-          _buildDailyBurnDownCard(c),
-          const SizedBox(height: 14),
-          _buildTopDrainsCard(c),
-        ],
-
-        const SizedBox(height: 14),
-
-        // Linha 3: Padrão Semanal & Meios de Pagamento | Comprometimento 12M
-        if (isWide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 5, child: _buildBehaviorCard(c)),
-              const SizedBox(width: 14),
-              Expanded(flex: 6, child: _buildFutureCommitmentCard(c)),
-            ],
-          )
-        else ...[
-          _buildBehaviorCard(c),
-          const SizedBox(height: 14),
-          _buildFutureCommitmentCard(c),
-        ],
-
-        const SizedBox(height: 14),
-
-        // Linha 4: Próximos Vencimentos | Consolidado Patrimonial
-        if (isWide)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(flex: 6, child: _buildUpcomingBillsCard(c)),
-              const SizedBox(width: 14),
-              Expanded(flex: 4, child: _buildPortfolioSummaryCard(c)),
-            ],
-          )
-        else ...[
-          _buildUpcomingBillsCard(c),
-          const SizedBox(height: 14),
-          _buildPortfolioSummaryCard(c),
-        ],
-        const SizedBox(height: 40),
-      ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -269,128 +266,136 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     final avgNet = series.isEmpty
         ? 0.0
-        : series.fold(0.0, (s, p) => s + (p.income - p.expense)) / series.length;
+        : series.fold(0.0, (s, p) => s + (p.income - p.expense)) /
+            series.length;
 
     return AxisCard(
+      topAccentColor: AxisColors.purple,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisSectionHeader(
-            title: 'Fluxo de Caixa — 6 Meses',
+          AxisCenteredHeader(
+            eyebrow: 'PERFORMANCE MENSAL • 6 MESES',
+            title: 'Fluxo de Caixa & Resultado',
             subtitle:
-                'Saldo médio: ${AxisFormat.brl(avgNet, showSign: true)}/mês',
-            trailing: const Wrap(
-              spacing: 10,
+                'Saldo médio mensal: ${AxisFormat.brl(avgNet, showSign: true)}',
+            legend: const Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 14,
               runSpacing: 4,
               children: [
-                _LegendDot(color: AxisColors.emerald, label: 'Entradas'),
-                _LegendDot(color: AxisColors.rose, label: 'Saídas'),
+                _LegendDot(color: AxisColors.emerald, label: 'Entradas (Bom)'),
+                _LegendDot(color: AxisColors.rose, label: 'Saídas (Custo)'),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 210,
-            child: BarChart(
-              BarChartData(
-                maxY: maxY,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (_) => const FlLine(
-                    color: AxisColors.border,
-                    strokeWidth: 0.7,
-                    dashArray: [3, 4],
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                barTouchData: BarTouchData(
-                  touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => AxisColors.surface2,
-                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                      final p = series[group.x.toInt()];
-                      final kind = rodIndex == 0 ? 'Entradas' : 'Saídas';
-                      final net = p.income - p.expense;
-                      return BarTooltipItem(
-                        '${p.label} • $kind\n${AxisFormat.brl(rod.toY)}\nSaldo: ${AxisFormat.brl(net, showSign: true)}',
-                        const TextStyle(
-                          color: AxisColors.textPrimary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 52,
-                      getTitlesWidget: (v, _) => Text(
-                        AxisFormat.brlCompact(v),
-                        style: const TextStyle(
-                          color: AxisColors.textMuted,
-                          fontSize: 10,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: SizedBox(
+              height: 205,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (_) => const FlLine(
+                      color: AxisColors.border,
+                      strokeWidth: 0.7,
+                      dashArray: [3, 4],
                     ),
                   ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      getTitlesWidget: (v, _) {
-                        final idx = v.toInt();
-                        if (idx < 0 || idx >= series.length) {
-                          return const SizedBox.shrink();
-                        }
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text(
-                            series[idx].label,
-                            style: const TextStyle(
-                              color: AxisColors.textSecondary,
-                              fontSize: 10.5,
-                            ),
+                  borderData: FlBorderData(show: false),
+                  barTouchData: BarTouchData(
+                    touchTooltipData: BarTouchTooltipData(
+                      getTooltipColor: (_) => AxisColors.surface3,
+                      getTooltipItem: (group, _, rod, rodIndex) {
+                        final p = series[group.x.toInt()];
+                        final kind = rodIndex == 0 ? 'Entradas' : 'Saídas';
+                        final net = p.income - p.expense;
+                        return BarTooltipItem(
+                          '${p.label} • $kind\n${AxisFormat.brl(rod.toY)}\nResultado: ${AxisFormat.brl(net, showSign: true)}',
+                          TextStyle(
+                            color: rodIndex == 0
+                                ? AxisColors.emerald
+                                : AxisColors.rose,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
                           ),
                         );
                       },
                     ),
                   ),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 50,
+                        getTitlesWidget: (v, _) => Text(
+                          AxisFormat.brlCompact(v),
+                          style: const TextStyle(
+                            color: AxisColors.textMuted,
+                            fontSize: 10,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (v, _) {
+                          final idx = v.toInt();
+                          if (idx < 0 || idx >= series.length) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              series[idx].label,
+                              style: const TextStyle(
+                                color: AxisColors.textSecondary,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  barGroups: List.generate(series.length, (i) {
+                    final p = series[i];
+                    return BarChartGroupData(
+                      x: i,
+                      barsSpace: 4,
+                      barRods: [
+                        BarChartRodData(
+                          toY: p.income,
+                          width: 10,
+                          color: AxisColors.emerald,
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(3)),
+                        ),
+                        BarChartRodData(
+                          toY: p.expense,
+                          width: 10,
+                          color: AxisColors.rose,
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(3)),
+                        ),
+                      ],
+                    );
+                  }),
                 ),
-                barGroups: List.generate(series.length, (i) {
-                  final p = series[i];
-                  return BarChartGroupData(
-                    x: i,
-                    barsSpace: 3,
-                    barRods: [
-                      BarChartRodData(
-                        toY: p.income,
-                        width: 8,
-                        color: AxisColors.emerald,
-                        borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(2)),
-                      ),
-                      BarChartRodData(
-                        toY: p.expense,
-                        width: 8,
-                        color: AxisColors.rose.withValues(alpha: 0.9),
-                        borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(2)),
-                      ),
-                    ],
-                  );
-                }),
               ),
             ),
           ),
-          const Divider(height: 20),
-          // Faixa compacta de resultado líquido por mês
+          const Divider(height: 22),
           Row(
             children: series.map((p) {
               final net = p.income - p.expense;
@@ -403,7 +408,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: const TextStyle(
                           color: AxisColors.textMuted, fontSize: 10),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -411,7 +416,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: TextStyle(
                           color: positive ? AxisColors.emerald : AxisColors.rose,
                           fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -420,6 +425,328 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               );
             }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExecutiveHealthCard(FinanceController c) {
+    final h = c.financialHealthSummary;
+    final scoreColor = h.score >= 70
+        ? AxisColors.emerald
+        : h.score >= 50
+            ? AxisColors.purple
+            : AxisColors.rose;
+
+    final savingsOk = h.savingsRate >= 15;
+    final budgetOk = h.budgetUsagePct <= 100 && h.budgetUsagePct > 0;
+    final fixedOk = h.fixedPct <= 60;
+    final reserveOk = h.emergencyMonths >= 3;
+
+    return AxisCard(
+      topAccentColor: scoreColor,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AxisCenteredHeader(
+            eyebrow: 'TELEMETRIA EXECUTIVA • SCORE BI',
+            title: 'Índice de Saúde Financeira',
+            subtitle: 'Diagnóstico combinado de caixa, orçamento e reserva',
+            legend: AxisStatusPill(
+              label: 'Status: ${h.status.toUpperCase()}',
+              color: scoreColor,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: SizedBox(
+              width: 158,
+              height: 158,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  PieChart(
+                    PieChartData(
+                      startDegreeOffset: 270,
+                      centerSpaceRadius: 56,
+                      sectionsSpace: 0,
+                      sections: [
+                        PieChartSectionData(
+                          value: h.score.toDouble(),
+                          color: scoreColor,
+                          radius: 14,
+                          showTitle: false,
+                        ),
+                        PieChartSectionData(
+                          value: math.max(0.0, 100.0 - h.score),
+                          color: AxisColors.surface3,
+                          radius: 12,
+                          showTitle: false,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${h.score}',
+                        style: TextStyle(
+                          color: scoreColor,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          height: 1.0,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'DE 100 PTS',
+                        style: TextStyle(
+                          color: AxisColors.textMuted,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _HealthMetricBox(
+                    label: 'POUPANÇA MÊS',
+                    value: '${h.savingsRate.toStringAsFixed(0)}%',
+                    hint: savingsOk ? 'Meta >= 15% OK' : 'Abaixo de 15%',
+                    isGood: h.savingsRate >= 10,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _HealthMetricBox(
+                    label: 'USO DO TETO',
+                    value: '${h.budgetUsagePct.toStringAsFixed(0)}%',
+                    hint: budgetOk ? 'Dentro do teto' : 'Acima do limite',
+                    isGood: h.budgetUsagePct <= 100,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _HealthMetricBox(
+                    label: 'CUSTO FIXO',
+                    value: '${h.fixedPct.toStringAsFixed(0)}%',
+                    hint: fixedOk ? 'Estrutura leve' : 'Rigidez alta',
+                    isGood: h.fixedPct <= 65,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _HealthMetricBox(
+                    label: 'RESERVA CDI',
+                    value: '${h.emergencyMonths.toStringAsFixed(1)}m',
+                    hint: reserveOk ? 'Reserva sólida' : 'Meta: 3–6 meses',
+                    isGood: h.emergencyMonths >= 2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDailyBurnDownCard(FinanceController c) {
+    final series = c.dailyBurnDownSeries();
+    final now = DateTime.now();
+    final isCurrentMonth =
+        c.selectedMonth.year == now.year && c.selectedMonth.month == now.month;
+    final daysInMonth = series.length;
+    final currentDay =
+        isCurrentMonth ? now.day.clamp(1, daysInMonth) : daysInMonth;
+
+    final realSpots = series
+        .where((p) => p.day <= currentDay)
+        .map((p) => FlSpot(p.day.toDouble(), p.cumulativeSpent))
+        .toList();
+
+    final projectedEnd = c.monthProjectedExpenses;
+    final currentSpent =
+        realSpots.isNotEmpty ? realSpots.last.y : c.monthExpenses;
+
+    final projectionSpots = isCurrentMonth && currentDay < daysInMonth
+        ? [
+            FlSpot(currentDay.toDouble(), currentSpent),
+            FlSpot(daysInMonth.toDouble(), projectedEnd),
+          ]
+        : <FlSpot>[];
+
+    double maxY = 500;
+    for (final pt in series) {
+      maxY = math.max(maxY, math.max(pt.cumulativeSpent, pt.idealPace));
+    }
+    maxY = math.max(maxY, projectedEnd) * 1.15;
+
+    final idealTotal = series.isNotEmpty ? series.last.idealPace : 0.0;
+    final delta = idealTotal > 0 ? projectedEnd - idealTotal : 0.0;
+    final trendColor = delta > 0 ? AxisColors.rose : AxisColors.emerald;
+
+    return AxisCard(
+      topAccentColor: AxisColors.purple,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AxisCenteredHeader(
+            eyebrow: 'CONTROLE DIÁRIO • BURN RATE',
+            title: 'Ritmo de Gastos & Projeção 30d',
+            subtitle: idealTotal > 0
+                ? (delta <= 0
+                    ? 'Projeção favorável: -${AxisFormat.brl(delta.abs())} abaixo da meta'
+                    : 'Alerta: projeta estourar em +${AxisFormat.brl(delta)}')
+                : 'Acumulado diário de saídas no mês',
+            legend: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                const _LegendDot(color: AxisColors.purple, label: 'Real'),
+                _LegendDot(
+                  color: trendColor,
+                  label: delta > 0 ? 'Tendência (Estouro)' : 'Tendência (OK)',
+                ),
+                const _LegendDot(color: AxisColors.textMuted, label: 'Meta'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: SizedBox(
+              height: 210,
+              child: LineChart(
+                LineChartData(
+                  minY: 0,
+                  maxY: maxY,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (_) => const FlLine(
+                      color: AxisColors.border,
+                      strokeWidth: 0.7,
+                      dashArray: [3, 4],
+                    ),
+                  ),
+                  borderData: FlBorderData(show: false),
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
+                      getTooltipColor: (_) => AxisColors.surface3,
+                      getTooltipItems: (spots) => spots
+                          .map((s) => LineTooltipItem(
+                                'Dia ${s.x.toInt()}: ${AxisFormat.brl(s.y)}',
+                                TextStyle(
+                                  color: s.barIndex == 0
+                                      ? AxisColors.purple
+                                      : s.barIndex == 2
+                                          ? trendColor
+                                          : AxisColors.textSecondary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ))
+                          .toList(),
+                    ),
+                  ),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 50,
+                        getTitlesWidget: (v, _) => Text(
+                          AxisFormat.brlCompact(v),
+                          style: const TextStyle(
+                            color: AxisColors.textMuted,
+                            fontSize: 10,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        interval: 5,
+                        getTitlesWidget: (v, _) => Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            'D${v.toInt()}',
+                            style: const TextStyle(
+                                color: AxisColors.textMuted, fontSize: 10),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: realSpots,
+                      isCurved: false,
+                      color: AxisColors.purple,
+                      barWidth: 2.5,
+                      dotData: const FlDotData(show: false),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            AxisColors.purple.withValues(alpha: 0.22),
+                            AxisColors.purple.withValues(alpha: 0.01),
+                          ],
+                        ),
+                      ),
+                    ),
+                    LineChartBarData(
+                      spots: series
+                          .map((p) => FlSpot(p.day.toDouble(), p.idealPace))
+                          .toList(),
+                      isCurved: false,
+                      color: AxisColors.textMuted,
+                      barWidth: 1.2,
+                      dashArray: [4, 4],
+                      dotData: const FlDotData(show: false),
+                    ),
+                    if (projectionSpots.isNotEmpty)
+                      LineChartBarData(
+                        spots: projectionSpots,
+                        isCurved: false,
+                        color: trendColor,
+                        barWidth: 2.0,
+                        dashArray: [3, 4],
+                        dotData: const FlDotData(show: true),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -438,21 +765,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final sortedSubs = subMap.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final activeCat = c.categoryById(activeCatId);
-    final activeTotal =
-        activeCatId != null ? (c.monthExpensesByCategory[activeCatId] ?? 0.0) : 0.0;
+    final activeTotal = activeCatId != null
+        ? (c.monthExpensesByCategory[activeCatId] ?? 0.0)
+        : 0.0;
 
     return AxisCard(
+      topAccentColor: AxisColors.purple,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AxisSectionHeader(
+          const AxisCenteredHeader(
+            eyebrow: 'ALOCAÇÃO DE RECURSOS',
             title: 'Distribuição por Categoria',
-            subtitle: 'Clique para inspecionar subcategorias',
+            subtitle: 'Selecione uma fatia para detalhar subcategorias',
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           if (sortedCategories.isEmpty)
             SizedBox(
-              height: 200,
+              height: 210,
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -472,170 +802,140 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             )
           else ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 148,
-                  height: 148,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      PieChart(
-                        PieChartData(
-                          centerSpaceRadius: 46,
-                          sectionsSpace: 2,
-                          pieTouchData: PieTouchData(
-                            touchCallback: (event, resp) {
-                              if (!event.isInterestedForInteractions) return;
-                              final idx =
-                                  resp?.touchedSection?.touchedSectionIndex;
-                              if (idx != null &&
-                                  idx >= 0 &&
-                                  idx < sortedCategories.length) {
-                                setState(() {
-                                  _selectedCategoryId =
-                                      sortedCategories[idx].key;
-                                });
-                              }
-                            },
+            Center(
+              child: SizedBox(
+                width: 156,
+                height: 156,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    PieChart(
+                      PieChartData(
+                        centerSpaceRadius: 48,
+                        sectionsSpace: 2,
+                        pieTouchData: PieTouchData(
+                          touchCallback: (event, resp) {
+                            if (!event.isInterestedForInteractions) return;
+                            final idx =
+                                resp?.touchedSection?.touchedSectionIndex;
+                            if (idx != null &&
+                                idx >= 0 &&
+                                idx < sortedCategories.length) {
+                              setState(() {
+                                _selectedCategoryId =
+                                    sortedCategories[idx].key;
+                              });
+                            }
+                          },
+                        ),
+                        sections: List.generate(sortedCategories.length, (i) {
+                          final entry = sortedCategories[i];
+                          final cat = c.categoryById(entry.key);
+                          final color =
+                              AxisColors.fromHex(cat?.colorHex ?? '#A855F7');
+                          final isSelected = entry.key == activeCatId;
+                          return PieChartSectionData(
+                            value: entry.value,
+                            color: color,
+                            radius: isSelected ? 22 : 16,
+                            showTitle: false,
+                          );
+                        }),
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          activeCat?.name ?? 'Total',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AxisColors.textMuted,
+                            fontSize: 10,
                           ),
-                          sections:
-                              List.generate(sortedCategories.length, (i) {
-                            final entry = sortedCategories[i];
-                            final cat = c.categoryById(entry.key);
-                            final color = AxisColors.fromHex(
-                                cat?.colorHex ?? '#94A3B8');
-                            final isSelected = entry.key == activeCatId;
-                            return PieChartSectionData(
-                              value: entry.value,
-                              color: color,
-                              radius: isSelected ? 20 : 14,
-                              showTitle: false,
-                            );
-                          }),
+                        ),
+                        Text(
+                          AxisFormat.brlCompact(activeTotal),
+                          style: const TextStyle(
+                            color: AxisColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Center(
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 6,
+                runSpacing: 6,
+                children: sortedCategories.take(6).map((entry) {
+                  final cat = c.categoryById(entry.key);
+                  final pct =
+                      totalExp > 0 ? (entry.value / totalExp) * 100 : 0.0;
+                  final selected = entry.key == activeCatId;
+                  final color =
+                      AxisColors.fromHex(cat?.colorHex ?? '#A855F7');
+                  return InkWell(
+                    onTap: () =>
+                        setState(() => _selectedCategoryId = entry.key),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? color.withValues(alpha: 0.16)
+                            : AxisColors.surface2,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: selected
+                              ? color.withValues(alpha: 0.65)
+                              : AxisColors.border,
                         ),
                       ),
-                      Column(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            activeCat?.name ?? 'Total',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AxisColors.textMuted,
-                              fontSize: 10,
-                            ),
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                                color: color, shape: BoxShape.circle),
                           ),
+                          const SizedBox(width: 5),
                           Text(
-                            AxisFormat.brlCompact(activeTotal),
-                            style: const TextStyle(
-                              color: AxisColors.textPrimary,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                            '${cat?.name ?? "Outros"} ${pct.toStringAsFixed(0)}%',
+                            style: TextStyle(
+                              color: selected
+                                  ? AxisColors.textPrimary
+                                  : AxisColors.textSecondary,
+                              fontSize: 11,
+                              fontWeight: selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    children: sortedCategories.take(5).map((entry) {
-                      final cat = c.categoryById(entry.key);
-                      final pct =
-                          totalExp > 0 ? (entry.value / totalExp) * 100 : 0.0;
-                      final selected = entry.key == activeCatId;
-                      final color =
-                          AxisColors.fromHex(cat?.colorHex ?? '#94A3B8');
-                      return InkWell(
-                        onTap: () =>
-                            setState(() => _selectedCategoryId = entry.key),
-                        borderRadius: BorderRadius.circular(6),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: selected
-                                ? color.withValues(alpha: 0.12)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                    color: color, shape: BoxShape.circle),
-                              ),
-                              const SizedBox(width: 7),
-                              Expanded(
-                                child: Text(
-                                  cat?.name ?? 'Outros',
-                                  style: TextStyle(
-                                    color: selected
-                                        ? AxisColors.textPrimary
-                                        : AxisColors.textSecondary,
-                                    fontSize: 12,
-                                    fontWeight: selected
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              Text(
-                                '${pct.toStringAsFixed(0)}%',
-                                style: const TextStyle(
-                                  color: AxisColors.textMuted,
-                                  fontSize: 11,
-                                  fontFeatures: [FontFeature.tabularFigures()],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
             if (activeCat != null && sortedSubs.isNotEmpty) ...[
               const Divider(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'DETALHE: ${activeCat.name.toUpperCase()}',
-                      style: const TextStyle(
-                        color: AxisColors.textMuted,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.7,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    AxisFormat.brl(activeTotal),
-                    style: const TextStyle(
-                      color: AxisColors.textSecondary,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ...sortedSubs.take(4).map((se) {
+              ...sortedSubs.take(3).map((se) {
                 final sub = se.key == '_sem_sub'
                     ? null
                     : c.subcategoryById(se.key);
@@ -680,7 +980,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         borderRadius: BorderRadius.circular(3),
                         child: LinearProgressIndicator(
                           value: ratio,
-                          minHeight: 3,
+                          minHeight: 3.5,
                           backgroundColor: AxisColors.surface2,
                           valueColor: AlwaysStoppedAnimation(catColor),
                         ),
@@ -696,171 +996,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildDailyBurnDownCard(FinanceController c) {
-    final series = c.dailyBurnDownSeries();
-    final now = DateTime.now();
-    final isCurrentMonth =
-        c.selectedMonth.year == now.year && c.selectedMonth.month == now.month;
-    final daysInMonth = series.length;
-    final currentDay = isCurrentMonth ? now.day.clamp(1, daysInMonth) : daysInMonth;
-
-    final realSpots = series
-        .where((p) => p.day <= currentDay)
-        .map((p) => FlSpot(p.day.toDouble(), p.cumulativeSpent))
-        .toList();
-
-    final projectedEnd = c.monthProjectedExpenses;
-    final currentSpent =
-        realSpots.isNotEmpty ? realSpots.last.y : c.monthExpenses;
-
-    final projectionSpots = isCurrentMonth && currentDay < daysInMonth
-        ? [
-            FlSpot(currentDay.toDouble(), currentSpent),
-            FlSpot(daysInMonth.toDouble(), projectedEnd),
-          ]
-        : <FlSpot>[];
-
-    double maxY = 500;
-    for (final pt in series) {
-      maxY = math.max(maxY, math.max(pt.cumulativeSpent, pt.idealPace));
-    }
-    maxY = math.max(maxY, projectedEnd) * 1.15;
-
-    final idealTotal = series.isNotEmpty ? series.last.idealPace : 0.0;
-    final delta = idealTotal > 0 ? projectedEnd - idealTotal : 0.0;
-
-    return AxisCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AxisSectionHeader(
-            title: 'Ritmo Diário & Projeção do Mês',
-            subtitle: idealTotal > 0
-                ? (delta <= 0
-                    ? 'Tendência ${AxisFormat.brl(delta.abs())} dentro da meta'
-                    : 'Projeta estourar meta em ${AxisFormat.brl(delta)}')
-                : 'Acumulado diário de saídas',
-            trailing: const Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                _LegendDot(color: AxisColors.sky, label: 'Real'),
-                _LegendDot(color: AxisColors.amber, label: 'Tendência'),
-                _LegendDot(color: AxisColors.textMuted, label: 'Ideal'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 210,
-            child: LineChart(
-              LineChartData(
-                minY: 0,
-                maxY: maxY,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (_) => const FlLine(
-                    color: AxisColors.border,
-                    strokeWidth: 0.7,
-                    dashArray: [3, 4],
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                lineTouchData: LineTouchData(
-                  touchTooltipData: LineTouchTooltipData(
-                    getTooltipColor: (_) => AxisColors.surface2,
-                    getTooltipItems: (spots) => spots
-                        .map((s) => LineTooltipItem(
-                              'Dia ${s.x.toInt()}: ${AxisFormat.brl(s.y)}',
-                              TextStyle(
-                                color: s.barIndex == 0
-                                    ? AxisColors.sky
-                                    : s.barIndex == 2
-                                        ? AxisColors.amber
-                                        : AxisColors.textSecondary,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ))
-                        .toList(),
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 50,
-                      getTitlesWidget: (v, _) => Text(
-                        AxisFormat.brlCompact(v),
-                        style: const TextStyle(
-                          color: AxisColors.textMuted,
-                          fontSize: 10,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      interval: 5,
-                      getTitlesWidget: (v, _) => Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          'D${v.toInt()}',
-                          style: const TextStyle(
-                              color: AxisColors.textMuted, fontSize: 10),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: realSpots,
-                    isCurved: false,
-                    color: AxisColors.sky,
-                    barWidth: 2.2,
-                    dotData: const FlDotData(show: false),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      color: AxisColors.sky.withValues(alpha: 0.1),
-                    ),
-                  ),
-                  LineChartBarData(
-                    spots: series
-                        .map((p) => FlSpot(p.day.toDouble(), p.idealPace))
-                        .toList(),
-                    isCurved: false,
-                    color: AxisColors.textMuted,
-                    barWidth: 1.2,
-                    dashArray: [4, 4],
-                    dotData: const FlDotData(show: false),
-                  ),
-                  if (projectionSpots.isNotEmpty)
-                    LineChartBarData(
-                      spots: projectionSpots,
-                      isCurved: false,
-                      color:
-                          delta > 0 ? AxisColors.rose : AxisColors.amber,
-                      barWidth: 1.8,
-                      dashArray: [3, 4],
-                      dotData: const FlDotData(show: true),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildTopDrainsCard(FinanceController c) {
     final drains = c.topSubcategoryDrains.take(5).toList();
     final split = c.monthFixedVsVariable;
@@ -870,29 +1005,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final highRigidity = fixedPct > 65;
 
     return AxisCard(
+      topAccentColor: highRigidity ? AxisColors.rose : AxisColors.emerald,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisSectionHeader(
+          AxisCenteredHeader(
+            eyebrow: 'EFICIÊNCIA & CORTE DE GASTOS',
             title: 'Rigidez & Maiores Drenos',
-            subtitle: 'Onde cortar para sobrar mais todo mês',
-            trailing: AxisStatusPill(
-              label: '${fixedPct.toStringAsFixed(0)}% fixo',
-              color: highRigidity ? AxisColors.amber : AxisColors.emerald,
+            subtitle: 'Potencial de economia anual reduzindo 20% dos maiores gastos',
+            legend: AxisStatusPill(
+              label: highRigidity
+                  ? 'Fixo alto (${fixedPct.toStringAsFixed(0)}%)'
+                  : 'Rigidez saudável (${fixedPct.toStringAsFixed(0)}%)',
+              color: highRigidity ? AxisColors.rose : AxisColors.emerald,
             ),
           ),
-          const SizedBox(height: 12),
-          // Barra Fixo/Parcelado vs Variável
+          const SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: SizedBox(
-              height: 7,
+              height: 8,
               child: Row(
                 children: [
                   Expanded(
                     flex: math.max(1, fixedPct.round()),
                     child: Container(
-                      color: highRigidity ? AxisColors.amber : AxisColors.sky,
+                      color:
+                          highRigidity ? AxisColors.rose : AxisColors.purple,
                     ),
                   ),
                   Expanded(
@@ -922,8 +1061,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text(
                   'Variável: ${AxisFormat.brlCompact(split.variable)}',
                   style: const TextStyle(
-                    color: AxisColors.textSecondary,
+                    color: AxisColors.emerald,
                     fontSize: 11,
+                    fontWeight: FontWeight.w600,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -944,7 +1084,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           else
             ...drains.map((d) {
               final annualSave20 = d.amount * 0.20 * 12;
-              final barColor = AxisColors.fromHex(d.colorHex);
+              final isHeavy = d.pctOfExpense >= 25;
+              final barColor = isHeavy ? AxisColors.rose : AxisColors.purple;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Column(
@@ -966,20 +1107,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const SizedBox(width: 8),
                         Text(
                           AxisFormat.brl(d.amount),
-                          style: const TextStyle(
-                            color: AxisColors.textPrimary,
+                          style: TextStyle(
+                            color: isHeavy
+                                ? AxisColors.rose
+                                : AxisColors.textPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '${d.pctOfExpense.toStringAsFixed(0)}%',
-                          style: const TextStyle(
-                            color: AxisColors.textMuted,
-                            fontSize: 11,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
@@ -991,8 +1125,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(3),
                             child: LinearProgressIndicator(
-                              value: (d.pctOfExpense / 100).clamp(0.02, 1.0),
-                              minHeight: 3,
+                              value: (d.pctOfExpense / 100).clamp(0.03, 1.0),
+                              minHeight: 3.5,
                               backgroundColor: AxisColors.surface2,
                               valueColor: AlwaysStoppedAnimation(barColor),
                             ),
@@ -1000,10 +1134,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '-20% = ${AxisFormat.brlCompact(annualSave20)}/ano',
+                          '-20% = +${AxisFormat.brlCompact(annualSave20)}/ano',
                           style: const TextStyle(
                             color: AxisColors.emerald,
-                            fontSize: 10,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
                             fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
@@ -1024,7 +1159,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     for (final w in weekdays) {
       maxDay = math.max(maxDay, w.amount);
     }
-    maxDay *= 1.18;
+    maxDay *= 1.2;
 
     final byMethod = c.monthExpensesByPaymentMethod;
     final methodTotal = byMethod.values.fold(0.0, (s, v) => s + v);
@@ -1034,137 +1169,154 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final other = math.max(0.0, methodTotal - credit - pix - debit);
 
     return AxisCard(
+      topAccentColor: AxisColors.purple,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AxisSectionHeader(
-            title: 'Padrão Semanal & Pagamentos',
-            subtitle: 'Dias de maior saída e dependência de crédito',
+          const AxisCenteredHeader(
+            eyebrow: 'COMPORTAMENTO DE CAIXA',
+            title: 'Gastos por Dia da Semana & Pagamentos',
+            subtitle: 'Picos semanais e peso do cartão de crédito',
+            legend: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              children: [
+                _LegendDot(color: AxisColors.purple, label: 'Seg–Qui'),
+                _LegendDot(color: AxisColors.rose, label: 'Sex–Dom'),
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 138,
-            child: BarChart(
-              BarChartData(
-                maxY: maxDay,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (_) => const FlLine(
-                    color: AxisColors.border,
-                    strokeWidth: 0.6,
-                    dashArray: [3, 4],
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                barTouchData: BarTouchData(
-                  touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => AxisColors.surface2,
-                    getTooltipItem: (group, _, rod, _) {
-                      final w = weekdays[group.x.toInt()];
-                      return BarTooltipItem(
-                        '${w.label}: ${AxisFormat.brl(rod.toY)}',
-                        const TextStyle(
-                          color: AxisColors.textPrimary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 44,
-                      getTitlesWidget: (v, _) => Text(
-                        AxisFormat.brlCompact(v),
-                        style: const TextStyle(
-                          color: AxisColors.textMuted,
-                          fontSize: 9.5,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: SizedBox(
+              height: 165,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxDay,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (_) => const FlLine(
+                      color: AxisColors.border,
+                      strokeWidth: 0.7,
+                      dashArray: [3, 4],
                     ),
                   ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      getTitlesWidget: (v, _) {
-                        final idx = v.toInt();
-                        if (idx < 0 || idx >= weekdays.length) {
-                          return const SizedBox.shrink();
-                        }
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 5),
-                          child: Text(
-                            weekdays[idx].label,
-                            style: TextStyle(
-                              color: idx >= 4
-                                  ? AxisColors.amber
-                                  : AxisColors.textMuted,
-                              fontSize: 10,
-                            ),
+                  borderData: FlBorderData(show: false),
+                  barTouchData: BarTouchData(
+                    touchTooltipData: BarTouchTooltipData(
+                      getTooltipColor: (_) => AxisColors.surface3,
+                      getTooltipItem: (group, _, rod, _) {
+                        final w = weekdays[group.x.toInt()];
+                        return BarTooltipItem(
+                          '${w.label}: ${AxisFormat.brl(rod.toY)}',
+                          const TextStyle(
+                            color: AxisColors.textPrimary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
                           ),
                         );
                       },
                     ),
                   ),
-                ),
-                barGroups: List.generate(weekdays.length, (i) {
-                  final w = weekdays[i];
-                  return BarChartGroupData(
-                    x: i,
-                    barRods: [
-                      BarChartRodData(
-                        toY: w.amount,
-                        width: 14,
-                        color: i >= 4 ? AxisColors.amber : AxisColors.sky,
-                        borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(3)),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 48,
+                        getTitlesWidget: (v, _) => Text(
+                          AxisFormat.brlCompact(v),
+                          style: const TextStyle(
+                            color: AxisColors.textMuted,
+                            fontSize: 10,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ),
-                    ],
-                  );
-                }),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (v, _) {
+                          final idx = v.toInt();
+                          if (idx < 0 || idx >= weekdays.length) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text(
+                              weekdays[idx].label,
+                              style: TextStyle(
+                                color: idx >= 4
+                                    ? AxisColors.rose
+                                    : AxisColors.textSecondary,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  barGroups: List.generate(weekdays.length, (i) {
+                    final w = weekdays[i];
+                    return BarChartGroupData(
+                      x: i,
+                      barRods: [
+                        BarChartRodData(
+                          toY: w.amount,
+                          width: 16,
+                          color:
+                              i >= 4 ? AxisColors.rose : AxisColors.purple,
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(3)),
+                        ),
+                      ],
+                    );
+                  }),
+                ),
               ),
             ),
           ),
-          const Divider(height: 20),
-          Wrap(
-            spacing: 12,
-            runSpacing: 6,
-            children: [
-              _PaymentChip(
-                label: 'Crédito',
-                amount: credit,
-                total: methodTotal,
-                color: AxisColors.amber,
-              ),
-              _PaymentChip(
-                label: 'Pix',
-                amount: pix,
-                total: methodTotal,
-                color: AxisColors.emerald,
-              ),
-              _PaymentChip(
-                label: 'Débito',
-                amount: debit,
-                total: methodTotal,
-                color: AxisColors.sky,
-              ),
-              if (other > 0)
+          const Divider(height: 22),
+          Center(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 6,
+              children: [
                 _PaymentChip(
-                  label: 'Outros',
-                  amount: other,
+                  label: 'Crédito',
+                  amount: credit,
                   total: methodTotal,
-                  color: AxisColors.textMuted,
+                  color: AxisColors.rose,
                 ),
-            ],
+                _PaymentChip(
+                  label: 'Pix',
+                  amount: pix,
+                  total: methodTotal,
+                  color: AxisColors.emerald,
+                ),
+                _PaymentChip(
+                  label: 'Débito',
+                  amount: debit,
+                  total: methodTotal,
+                  color: AxisColors.purple,
+                ),
+                if (other > 0)
+                  _PaymentChip(
+                    label: 'Outros',
+                    amount: other,
+                    total: methodTotal,
+                    color: AxisColors.textMuted,
+                  ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1182,121 +1334,129 @@ class _DashboardScreenState extends State<DashboardScreen> {
     maxY *= 1.18;
 
     return AxisCard(
+      topAccentColor: yearTotal > 0 ? AxisColors.rose : AxisColors.emerald,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisSectionHeader(
-            title: 'Comprometimento Futuro (12M)',
-            subtitle: 'Total já travado nos próximos 12 meses: ${AxisFormat.brlCompact(yearTotal)}',
-            trailing: const Wrap(
-              spacing: 8,
+          AxisCenteredHeader(
+            eyebrow: 'PASSIVOS & OBRIGAÇÕES • 12 MESES',
+            title: 'Comprometimento Futuro',
+            subtitle:
+                'Total travado em 12 meses: ${AxisFormat.brl(yearTotal)}',
+            legend: const Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 4,
               children: [
-                _LegendDot(color: AxisColors.amber, label: 'Parc.'),
-                _LegendDot(color: AxisColors.sky, label: 'Financ.'),
-                _LegendDot(color: AxisColors.rose, label: 'Consig.'),
+                _LegendDot(color: AxisColors.purple, label: 'Parcelas'),
+                _LegendDot(color: AxisColors.sky, label: 'Financiamentos'),
+                _LegendDot(color: AxisColors.rose, label: 'Consignado/Acordo'),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 185,
-            child: BarChart(
-              BarChartData(
-                maxY: maxY,
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (_) => const FlLine(
-                    color: AxisColors.border,
-                    strokeWidth: 0.7,
-                    dashArray: [3, 4],
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                barTouchData: BarTouchData(
-                  touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => AxisColors.surface2,
-                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                      final p = series[group.x.toInt()];
-                      return BarTooltipItem(
-                        '${p.label}\nTotal: ${AxisFormat.brl(p.total)}',
-                        const TextStyle(
-                          color: AxisColors.textPrimary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 48,
-                      getTitlesWidget: (v, _) => Text(
-                        AxisFormat.brlCompact(v),
-                        style: const TextStyle(
-                          color: AxisColors.textMuted,
-                          fontSize: 10,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
-                      ),
+          const SizedBox(height: 16),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: SizedBox(
+              height: 205,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY,
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (_) => const FlLine(
+                      color: AxisColors.border,
+                      strokeWidth: 0.7,
+                      dashArray: [3, 4],
                     ),
                   ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      getTitlesWidget: (v, _) {
-                        final idx = v.toInt();
-                        if (idx < 0 || idx >= series.length || idx.isOdd) {
-                          return const SizedBox.shrink();
-                        }
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 5),
-                          child: Text(
-                            series[idx].label,
-                            style: const TextStyle(
-                                color: AxisColors.textMuted, fontSize: 10),
+                  borderData: FlBorderData(show: false),
+                  barTouchData: BarTouchData(
+                    touchTooltipData: BarTouchTooltipData(
+                      getTooltipColor: (_) => AxisColors.surface3,
+                      getTooltipItem: (group, _, __, ___) {
+                        final p = series[group.x.toInt()];
+                        return BarTooltipItem(
+                          '${p.label}\nTotal: ${AxisFormat.brl(p.total)}',
+                          const TextStyle(
+                            color: AxisColors.textPrimary,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
                           ),
                         );
                       },
                     ),
                   ),
-                ),
-                barGroups: List.generate(series.length, (i) {
-                  final p = series[i];
-                  return BarChartGroupData(
-                    x: i,
-                    barRods: [
-                      BarChartRodData(
-                        toY: p.total,
-                        width: 11,
-                        borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(2)),
-                        rodStackItems: [
-                          BarChartRodStackItem(
-                              0, p.installments, AxisColors.amber),
-                          BarChartRodStackItem(
-                              p.installments,
-                              p.installments + p.financing,
-                              AxisColors.sky),
-                          BarChartRodStackItem(
-                              p.installments + p.financing,
-                              p.installments +
-                                  p.financing +
-                                  p.consignado +
-                                  p.agreements,
-                              AxisColors.rose),
-                        ],
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(
+                        sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 48,
+                        getTitlesWidget: (v, _) => Text(
+                          AxisFormat.brlCompact(v),
+                          style: const TextStyle(
+                            color: AxisColors.textMuted,
+                            fontSize: 10,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ),
-                    ],
-                  );
-                }),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        getTitlesWidget: (v, _) {
+                          final idx = v.toInt();
+                          if (idx < 0 || idx >= series.length || idx.isOdd) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text(
+                              series[idx].label,
+                              style: const TextStyle(
+                                  color: AxisColors.textMuted, fontSize: 10),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  barGroups: List.generate(series.length, (i) {
+                    final p = series[i];
+                    return BarChartGroupData(
+                      x: i,
+                      barRods: [
+                        BarChartRodData(
+                          toY: p.total,
+                          width: 12,
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(3)),
+                          rodStackItems: [
+                            BarChartRodStackItem(
+                                0, p.installments, AxisColors.purple),
+                            BarChartRodStackItem(
+                                p.installments,
+                                p.installments + p.financing,
+                                AxisColors.sky),
+                            BarChartRodStackItem(
+                                p.installments + p.financing,
+                                p.installments +
+                                    p.financing +
+                                    p.consignado +
+                                    p.agreements,
+                                AxisColors.rose),
+                          ],
+                        ),
+                      ],
+                    );
+                  }),
+                ),
               ),
             ),
           ),
@@ -1305,27 +1465,72 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildUpcomingBillsCard(FinanceController c) {
-    final bills = c.upcomingDueExpenses.take(6).toList();
+  Widget _buildBillsAndPositionCard(FinanceController c) {
+    final bills = c.upcomingDueExpenses.take(4).toList();
+    final clt = c.cltResult;
     return AxisCard(
+      topAccentColor: AxisColors.purple,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisSectionHeader(
-            title: 'Próximos Vencimentos',
-            subtitle: 'Contas e parcelas em aberto',
-            trailing: TextButton(
-              onPressed: () => widget.onNavigateTab(1),
-              child: const Text('Ver todos'),
-            ),
+          const AxisCenteredHeader(
+            eyebrow: 'OPERAÇÃO & PATRIMÔNIO',
+            title: 'Agenda & Posição Executiva',
+            subtitle: 'Vencimentos próximos e resumo consolidado',
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
+          _SummaryRow(
+            icon: LucideIcons.briefcase,
+            color: AxisColors.emerald,
+            label: 'Pacote CLT (Líq + VR/VA)',
+            value: clt != null
+                ? AxisFormat.brl(clt.totalCompensationPackage)
+                : 'R\$ 0,00',
+            onTap: () => widget.onNavigateTab(3),
+          ),
+          _SummaryRow(
+            icon: LucideIcons.piggyBank,
+            color: AxisColors.emerald,
+            label:
+                'Caixinhas (${c.preferences.cdiAnnualRate.toStringAsFixed(2)}% CDI)',
+            value:
+                '${AxisFormat.brlCompact(c.totalInvested)} (+${AxisFormat.brlCompact(c.totalInvestmentMonthlyNetYield)}/m)',
+            onTap: () => widget.onNavigateTab(4),
+          ),
+          _SummaryRow(
+            icon: LucideIcons.shieldAlert,
+            color: AxisColors.rose,
+            label: 'Dívidas Ativas (Totais)',
+            value: AxisFormat.brl(c.totalAllActiveDebts),
+            onTap: () => widget.onNavigateTab(5),
+          ),
+          const Divider(height: 18),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'PRÓXIMOS VENCIMENTOS',
+                  style: TextStyle(
+                    color: AxisColors.purple,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => widget.onNavigateTab(1),
+                child: const Text('Ver todos'),
+              ),
+            ],
+          ),
           if (bills.isEmpty)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
+              padding: EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 'Nenhuma conta pendente.',
-                style: TextStyle(color: AxisColors.textMuted),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AxisColors.textMuted, fontSize: 12.5),
               ),
             )
           else
@@ -1333,41 +1538,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
               final cat = c.categoryById(tx.categoryId);
               final due = AxisFormat.parseIsoDate(tx.dueDate);
               return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   children: [
                     CategoryIconBadge(
                       iconKey: cat?.iconKey ?? 'receipt',
-                      colorHex: cat?.colorHex ?? '#94A3B8',
-                      size: 32,
+                      colorHex: cat?.colorHex ?? '#A855F7',
+                      size: 30,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  tx.description,
-                                  style: const TextStyle(
-                                    color: AxisColors.textPrimary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 13,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (tx.isInstallment) ...[
-                                const SizedBox(width: 6),
-                                AxisStatusPill(
-                                  label:
-                                      '${tx.installmentNumber}/${tx.installmentTotal}',
-                                  color: AxisColors.amber,
-                                ),
-                              ],
-                            ],
+                          Text(
+                            tx.description,
+                            style: const TextStyle(
+                              color: AxisColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12.5,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                           Text(
                             'Vence ${AxisFormat.dateShort(due)}',
@@ -1375,27 +1566,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               color: tx.isOverdue
                                   ? AxisColors.rose
                                   : AxisColors.textMuted,
-                              fontSize: 11.5,
+                              fontSize: 11,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     Text(
                       AxisFormat.brl(tx.amount),
                       style: const TextStyle(
-                        color: AxisColors.textPrimary,
-                        fontSize: 13,
+                        color: AxisColors.rose,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         fontFeatures: [FontFeature.tabularFigures()],
                       ),
                     ),
-                    const SizedBox(width: 4),
                     IconButton(
                       onPressed: () => c.toggleTransactionPaid(tx),
                       icon: const Icon(LucideIcons.checkCircle2,
-                          size: 17, color: AxisColors.emerald),
+                          size: 16, color: AxisColors.emerald),
                       tooltip: 'Marcar como pago',
                     ),
                   ],
@@ -1406,57 +1596,62 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
+}
 
-  Widget _buildPortfolioSummaryCard(FinanceController c) {
-    final clt = c.cltResult;
-    return AxisCard(
+class _HealthMetricBox extends StatelessWidget {
+  final String label;
+  final String value;
+  final String hint;
+  final bool isGood;
+
+  const _HealthMetricBox({
+    required this.label,
+    required this.value,
+    required this.hint,
+    required this.isGood,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isGood ? AxisColors.emerald : AxisColors.rose;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: AxisColors.surface2,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.9),
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          AxisSectionHeader(
-            title: 'Posição Consolidada',
-            subtitle: 'CLT, investimentos e passivos',
-            trailing: TextButton(
-              onPressed: () => widget.onNavigateTab(6),
-              child: const Text('Assistente IA'),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AxisColors.textMuted,
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.7,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: 12),
-          _SummaryRow(
-            icon: LucideIcons.briefcase,
-            color: AxisColors.emerald,
-            label: 'Salário Líq. + VR/VA',
-            value: clt != null
-                ? AxisFormat.brl(clt.totalCompensationPackage)
-                : 'R\$ 0,00',
-            onTap: () => widget.onNavigateTab(3),
-          ),
-          const Divider(height: 16),
-          _SummaryRow(
-            icon: LucideIcons.piggyBank,
-            color: AxisColors.teal,
-            label: 'Investimentos (${c.preferences.cdiAnnualRate.toStringAsFixed(2)}% CDI)',
-            value:
-                '${AxisFormat.brlCompact(c.totalInvested)} (+${AxisFormat.brlCompact(c.totalInvestmentMonthlyNetYield)}/m)',
-            onTap: () => widget.onNavigateTab(4),
-          ),
-          const Divider(height: 16),
-          _SummaryRow(
-            icon: LucideIcons.shieldAlert,
-            color: AxisColors.rose,
-            label: 'Negativadas (Acordo)',
-            value:
-                '${AxisFormat.brlCompact(c.totalDebtNegativadaFace)} → ${AxisFormat.brlCompact(c.totalDebtNegativadaOffer)}',
-            onTap: () => widget.onNavigateTab(5),
-          ),
-          const Divider(height: 16),
-          _SummaryRow(
-            icon: LucideIcons.landmark,
-            color: AxisColors.sky,
-            label: 'Financiamentos + Consignado',
-            value:
-                AxisFormat.brl(c.totalDebtFinancing + c.totalDebtConsignado),
-            onTap: () => widget.onNavigateTab(5),
+          const SizedBox(height: 2),
+          Text(
+            hint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AxisColors.textSecondary, fontSize: 10.5),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -1483,7 +1678,7 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(color: AxisColors.textSecondary, fontSize: 10.5),
+          style: const TextStyle(color: AxisColors.textSecondary, fontSize: 11),
         ),
       ],
     );
@@ -1549,27 +1744,34 @@ class _SummaryRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(
           children: [
             Icon(icon, size: 15, color: color),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 label,
                 style: const TextStyle(
-                    color: AxisColors.textSecondary, fontSize: 12.5),
+                    color: AxisColors.textSecondary, fontSize: 12),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              value,
-              style: const TextStyle(
-                color: AxisColors.textPrimary,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                fontFeatures: [FontFeature.tabularFigures()],
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 185),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ),
             ),
           ],

@@ -25,19 +25,20 @@ class AxisCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(13);
+    final radius = BorderRadius.circular(12);
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (topAccentColor != null)
           Container(
-            height: 2.5,
+            height: 2,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  topAccentColor!.withValues(alpha: 0.9),
-                  topAccentColor!.withValues(alpha: 0.25),
+                  Colors.transparent,
+                  topAccentColor!.withValues(alpha: 0.75),
+                  Colors.transparent,
                 ],
               ),
             ),
@@ -147,7 +148,7 @@ class AxisKpiTile extends StatelessWidget {
     required this.value,
     this.subtitle,
     required this.icon,
-    this.accentColor = AxisColors.purple,
+    this.accentColor = AxisColors.neonBlue,
     this.centerAligned = false,
     this.onTap,
   });
@@ -168,15 +169,15 @@ class AxisKpiTile extends StatelessWidget {
                 ? MainAxisAlignment.center
                 : MainAxisAlignment.start,
             children: [
-              Icon(icon, size: 14, color: accentColor),
+              Icon(icon, size: 13.5, color: accentColor.withValues(alpha: 0.9)),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   label,
                   style: const TextStyle(
-                    color: AxisColors.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                    color: AxisColors.textMuted,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.65,
                   ),
                   maxLines: 1,
@@ -197,7 +198,7 @@ class AxisKpiTile extends StatelessWidget {
                         accentColor == AxisColors.rose
                     ? accentColor
                     : AxisColors.textPrimary,
-                fontSize: 23,
+                fontSize: 22,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.5,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -211,7 +212,7 @@ class AxisKpiTile extends StatelessWidget {
               textAlign: centerAligned ? TextAlign.center : TextAlign.start,
               style: const TextStyle(
                 color: AxisColors.textMuted,
-                fontSize: 11.5,
+                fontSize: 11,
                 fontFeatures: [FontFeature.tabularFigures()],
               ),
               maxLines: 1,
@@ -239,17 +240,17 @@ class AxisStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.8),
+        border: Border.all(color: color.withValues(alpha: 0.28), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: color),
+            Icon(icon, size: 11.5, color: color),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -328,16 +329,14 @@ class AxisSectionHeader extends StatelessWidget {
   }
 }
 
-/// Cabeçalho executivo centralizado para painéis e gráficos corporativos
+/// Cabeçalho técnico centralizado para gráficos e painéis analíticos
 class AxisCenteredHeader extends StatelessWidget {
-  final String eyebrow;
   final String title;
   final String? subtitle;
   final Widget? legend;
 
   const AxisCenteredHeader({
     super.key,
-    required this.eyebrow,
     required this.title,
     this.subtitle,
     this.legend,
@@ -351,28 +350,26 @@ class AxisCenteredHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
-            eyebrow.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AxisColors.purple,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AxisColors.textPrimary,
-              fontSize: 15.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.15,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Container(
+            width: 28,
+            height: 1.5,
+            decoration: BoxDecoration(
+              color: AxisColors.neonBlue.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: 6),
             Text(
               subtitle!,
               textAlign: TextAlign.center,
@@ -404,7 +401,7 @@ class MonthSelectorBar extends StatelessWidget {
       height: 36,
       decoration: BoxDecoration(
         color: AxisColors.surface2,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: AxisColors.borderStrong),
       ),
       child: Row(
@@ -456,7 +453,7 @@ class SyncStatusBadge extends StatelessWidget {
     final isAuth = controller.supabaseConfig.isAuthenticated;
     final hasErr = controller.syncError != null;
     final color = controller.isSyncing
-        ? AxisColors.purple
+        ? AxisColors.neonBlue
         : hasErr
             ? AxisColors.rose
             : isAuth
@@ -480,7 +477,9 @@ class SyncStatusBadge extends StatelessWidget {
           color: AxisColors.surface2,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: isAuth ? AxisColors.emerald.withValues(alpha: 0.4) : AxisColors.border,
+            color: isAuth
+                ? AxisColors.emerald.withValues(alpha: 0.35)
+                : AxisColors.border,
           ),
         ),
         child: Row(
@@ -538,11 +537,11 @@ class AxisEmptyState extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AxisColors.purpleSoft,
+              color: AxisColors.neonBlueSoft,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AxisColors.purpleBorder),
+              border: Border.all(color: AxisColors.neonBlueBorder),
             ),
-            child: Icon(icon, color: AxisColors.purple, size: 22),
+            child: Icon(icon, color: AxisColors.neonBlue, size: 22),
           ),
           const SizedBox(height: 14),
           Text(
@@ -596,9 +595,9 @@ class CategoryIconBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(size * 0.28),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.26)),
       ),
       child: Icon(
         AxisIcons.resolve(iconKey),

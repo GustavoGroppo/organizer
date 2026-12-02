@@ -135,7 +135,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         centerAligned: true,
         accentColor: totalExp > budgetTarget && budgetTarget > 0
             ? AxisColors.rose
-            : AxisColors.purple,
+            : AxisColors.neonBlue,
         onTap: () => widget.onNavigateTab(1),
       ),
       AxisKpiTile(
@@ -152,7 +152,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ? AxisColors.rose
             : budgetTarget > 0
                 ? AxisColors.emerald
-                : AxisColors.purple,
+                : AxisColors.neonBlue,
         onTap: () => widget.onNavigateTab(2),
       ),
       AxisKpiTile(
@@ -162,8 +162,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             'CDI +${AxisFormat.brlCompact(c.totalInvestmentMonthlyNetYield)}/m • Dív ${AxisFormat.brlCompact(c.totalAllActiveDebts)}',
         icon: LucideIcons.trendingUp,
         centerAligned: true,
-        accentColor:
-            c.netWorth >= 0 ? AxisColors.emerald : AxisColors.rose,
+        accentColor: c.netWorth >= 0 ? AxisColors.emerald : AxisColors.rose,
         onTap: () => widget.onNavigateTab(4),
       ),
     ];
@@ -181,17 +180,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   padding: const EdgeInsets.only(bottom: 14),
                   child: AxisCard(
                     backgroundColor: AxisColors.surface2,
-                    borderColor: AxisColors.purpleBorder,
+                    borderColor: AxisColors.neonBlueBorder,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 10),
                     child: Row(
                       children: [
                         const Icon(LucideIcons.database,
-                            size: 15, color: AxisColors.purple),
+                            size: 15, color: AxisColors.neonBlue),
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
-                            'Base de demonstração ativa. Zere para iniciar seus lançamentos reais.',
+                            'Base de exemplo ativa. Limpe quando quiser começar seus lançamentos reais.',
                             style: TextStyle(
                                 color: AxisColors.textSecondary,
                                 fontSize: 12.5),
@@ -208,7 +207,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
 
-              // 4 KPIs Executivos Centralizados
+              // 4 KPIs Centralizados
               ResponsiveKpiGrid(
                 desktopColumns: 4,
                 tabletColumns: 2,
@@ -217,7 +216,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Linha 1 (Simétrica 50/50): Fluxo 6M  |  Índice de Saúde Financeira
+              // Linha 1 (Simétrica): Fluxo de Caixa (Curvas Área) | Saúde Financeira (0-100)
               _symmetricPair(
                 isWide,
                 _buildCashflowChartCard(c),
@@ -225,7 +224,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Linha 2 (Simétrica 50/50): Burn Rate Diário  |  Categorias & Subcategorias
+              // Linha 2 (Simétrica): Ritmo Diário & Tendência | Distribuição por Categoria
               _symmetricPair(
                 isWide,
                 _buildDailyBurnDownCard(c),
@@ -234,7 +233,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Linha 3 (Simétrica 50/50): Rigidez & Top Drenos | Padrão Semanal & Pagamentos
+              // Linha 3 (Simétrica): Rigidez & Maiores Drenos | Padrão Semanal & Pagamentos
               _symmetricPair(
                 isWide,
                 _buildTopDrainsCard(c),
@@ -242,7 +241,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Linha 4 (Simétrica 50/50): Comprometimento 12M | Vencimentos & Posição Executiva
+              // Linha 4 (Simétrica): Comprometimento 12M | Agenda & Posição
               _symmetricPair(
                 isWide,
                 _buildFutureCommitmentCard(c),
@@ -270,22 +269,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
             series.length;
 
     return AxisCard(
-      topAccentColor: AxisColors.purple,
+      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AxisCenteredHeader(
-            eyebrow: 'PERFORMANCE MENSAL • 6 MESES',
-            title: 'Fluxo de Caixa & Resultado',
+            title: 'Fluxo de Caixa — 6 Meses',
             subtitle:
-                'Saldo médio mensal: ${AxisFormat.brl(avgNet, showSign: true)}',
+                'Saldo médio: ${AxisFormat.brl(avgNet, showSign: true)}/mês',
             legend: const Wrap(
               alignment: WrapAlignment.center,
               spacing: 14,
               runSpacing: 4,
               children: [
-                _LegendDot(color: AxisColors.emerald, label: 'Entradas (Bom)'),
-                _LegendDot(color: AxisColors.rose, label: 'Saídas (Custo)'),
+                _LegendDot(color: AxisColors.emerald, label: 'Entradas'),
+                _LegendDot(color: AxisColors.rose, label: 'Saídas'),
               ],
             ),
           ),
@@ -294,37 +292,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.only(right: 12),
             child: SizedBox(
               height: 205,
-              child: BarChart(
-                BarChartData(
+              child: LineChart(
+                LineChartData(
+                  minY: 0,
                   maxY: maxY,
                   gridData: FlGridData(
                     show: true,
-                    drawVerticalLine: false,
+                    drawVerticalLine: true,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AxisColors.border,
-                      strokeWidth: 0.7,
+                      strokeWidth: 0.5,
                       dashArray: [3, 4],
+                    ),
+                    getDrawingVerticalLine: (_) => const FlLine(
+                      color: AxisColors.surface2,
+                      strokeWidth: 0.5,
                     ),
                   ),
                   borderData: FlBorderData(show: false),
-                  barTouchData: BarTouchData(
-                    touchTooltipData: BarTouchTooltipData(
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
                       getTooltipColor: (_) => AxisColors.surface3,
-                      getTooltipItem: (group, _, rod, rodIndex) {
-                        final p = series[group.x.toInt()];
-                        final kind = rodIndex == 0 ? 'Entradas' : 'Saídas';
-                        final net = p.income - p.expense;
-                        return BarTooltipItem(
-                          '${p.label} • $kind\n${AxisFormat.brl(rod.toY)}\nResultado: ${AxisFormat.brl(net, showSign: true)}',
+                      getTooltipItems: (spots) => spots.map((s) {
+                        final idx = s.x.toInt().clamp(0, series.length - 1);
+                        final p = series[idx];
+                        final isInc = s.barIndex == 0;
+                        return LineTooltipItem(
+                          '${p.label} • ${isInc ? "Entradas" : "Saídas"}\n${AxisFormat.brl(s.y)}',
                           TextStyle(
-                            color: rodIndex == 0
-                                ? AxisColors.emerald
-                                : AxisColors.rose,
-                            fontSize: 11.5,
+                            color:
+                                isInc ? AxisColors.emerald : AxisColors.rose,
+                            fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
                         );
-                      },
+                      }).toList(),
                     ),
                   ),
                   titlesData: FlTitlesData(
@@ -349,6 +351,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
+                        interval: 1,
                         getTitlesWidget: (v, _) {
                           final idx = v.toInt();
                           if (idx < 0 || idx >= series.length) {
@@ -368,29 +371,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                   ),
-                  barGroups: List.generate(series.length, (i) {
-                    final p = series[i];
-                    return BarChartGroupData(
-                      x: i,
-                      barsSpace: 4,
-                      barRods: [
-                        BarChartRodData(
-                          toY: p.income,
-                          width: 10,
-                          color: AxisColors.emerald,
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(3)),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: List.generate(
+                        series.length,
+                        (i) => FlSpot(i.toDouble(), series[i].income),
+                      ),
+                      isCurved: true,
+                      curveSmoothness: 0.22,
+                      color: AxisColors.emerald,
+                      barWidth: 2,
+                      dotData: const FlDotData(show: true),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            AxisColors.emerald.withValues(alpha: 0.14),
+                            AxisColors.emerald.withValues(alpha: 0.0),
+                          ],
                         ),
-                        BarChartRodData(
-                          toY: p.expense,
-                          width: 10,
-                          color: AxisColors.rose,
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(3)),
+                      ),
+                    ),
+                    LineChartBarData(
+                      spots: List.generate(
+                        series.length,
+                        (i) => FlSpot(i.toDouble(), series[i].expense),
+                      ),
+                      isCurved: true,
+                      curveSmoothness: 0.22,
+                      color: AxisColors.rose,
+                      barWidth: 2,
+                      dotData: const FlDotData(show: true),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            AxisColors.rose.withValues(alpha: 0.12),
+                            AxisColors.rose.withValues(alpha: 0.0),
+                          ],
                         ),
-                      ],
-                    );
-                  }),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -416,7 +442,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: TextStyle(
                           color: positive ? AxisColors.emerald : AxisColors.rose,
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -436,7 +462,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final scoreColor = h.score >= 70
         ? AxisColors.emerald
         : h.score >= 50
-            ? AxisColors.purple
+            ? AxisColors.neonBlue
             : AxisColors.rose;
 
     final savingsOk = h.savingsRate >= 15;
@@ -450,38 +476,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AxisCenteredHeader(
-            eyebrow: 'TELEMETRIA EXECUTIVA • SCORE BI',
             title: 'Índice de Saúde Financeira',
-            subtitle: 'Diagnóstico combinado de caixa, orçamento e reserva',
+            subtitle: 'Equilíbrio de caixa, orçamento e reserva',
             legend: AxisStatusPill(
-              label: 'Status: ${h.status.toUpperCase()}',
+              label: 'Nível: ${h.status}',
               color: scoreColor,
             ),
           ),
           const SizedBox(height: 16),
           Center(
             child: SizedBox(
-              width: 158,
-              height: 158,
+              width: 150,
+              height: 150,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   PieChart(
                     PieChartData(
                       startDegreeOffset: 270,
-                      centerSpaceRadius: 56,
+                      centerSpaceRadius: 58,
                       sectionsSpace: 0,
                       sections: [
                         PieChartSectionData(
                           value: h.score.toDouble(),
                           color: scoreColor,
-                          radius: 14,
+                          radius: 9,
                           showTitle: false,
                         ),
                         PieChartSectionData(
                           value: math.max(0.0, 100.0 - h.score),
                           color: AxisColors.surface3,
-                          radius: 12,
+                          radius: 7,
                           showTitle: false,
                         ),
                       ],
@@ -494,20 +519,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         '${h.score}',
                         style: TextStyle(
                           color: scoreColor,
-                          fontSize: 32,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
                           height: 1.0,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       const Text(
-                        'DE 100 PTS',
+                        'DE 100',
                         style: TextStyle(
                           color: AxisColors.textMuted,
                           fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.9,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.8,
                         ),
                       ),
                     ],
@@ -525,7 +550,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: _HealthMetricBox(
                     label: 'POUPANÇA MÊS',
                     value: '${h.savingsRate.toStringAsFixed(0)}%',
-                    hint: savingsOk ? 'Meta >= 15% OK' : 'Abaixo de 15%',
+                    hint: savingsOk ? 'Meta >= 15%' : 'Abaixo de 15%',
                     isGood: h.savingsRate >= 10,
                   ),
                 ),
@@ -607,13 +632,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final trendColor = delta > 0 ? AxisColors.rose : AxisColors.emerald;
 
     return AxisCard(
-      topAccentColor: AxisColors.purple,
+      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AxisCenteredHeader(
-            eyebrow: 'CONTROLE DIÁRIO • BURN RATE',
-            title: 'Ritmo de Gastos & Projeção 30d',
+            title: 'Ritmo Diário & Projeção 30d',
             subtitle: idealTotal > 0
                 ? (delta <= 0
                     ? 'Projeção favorável: -${AxisFormat.brl(delta.abs())} abaixo da meta'
@@ -624,7 +648,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               spacing: 12,
               runSpacing: 4,
               children: [
-                const _LegendDot(color: AxisColors.purple, label: 'Real'),
+                const _LegendDot(color: AxisColors.neonBlue, label: 'Real'),
                 _LegendDot(
                   color: trendColor,
                   label: delta > 0 ? 'Tendência (Estouro)' : 'Tendência (OK)',
@@ -644,11 +668,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   maxY: maxY,
                   gridData: FlGridData(
                     show: true,
-                    drawVerticalLine: false,
+                    drawVerticalLine: true,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AxisColors.border,
-                      strokeWidth: 0.7,
+                      strokeWidth: 0.5,
                       dashArray: [3, 4],
+                    ),
+                    getDrawingVerticalLine: (_) => const FlLine(
+                      color: AxisColors.surface2,
+                      strokeWidth: 0.5,
                     ),
                   ),
                   borderData: FlBorderData(show: false),
@@ -660,7 +688,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 'Dia ${s.x.toInt()}: ${AxisFormat.brl(s.y)}',
                                 TextStyle(
                                   color: s.barIndex == 0
-                                      ? AxisColors.purple
+                                      ? AxisColors.neonBlue
                                       : s.barIndex == 2
                                           ? trendColor
                                           : AxisColors.textSecondary,
@@ -709,8 +737,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     LineChartBarData(
                       spots: realSpots,
                       isCurved: false,
-                      color: AxisColors.purple,
-                      barWidth: 2.5,
+                      color: AxisColors.neonBlue,
+                      barWidth: 2.0,
                       dotData: const FlDotData(show: false),
                       belowBarData: BarAreaData(
                         show: true,
@@ -718,8 +746,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            AxisColors.purple.withValues(alpha: 0.22),
-                            AxisColors.purple.withValues(alpha: 0.01),
+                            AxisColors.neonBlue.withValues(alpha: 0.16),
+                            AxisColors.neonBlue.withValues(alpha: 0.0),
                           ],
                         ),
                       ),
@@ -730,7 +758,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           .toList(),
                       isCurved: false,
                       color: AxisColors.textMuted,
-                      barWidth: 1.2,
+                      barWidth: 1.1,
                       dashArray: [4, 4],
                       dotData: const FlDotData(show: false),
                     ),
@@ -739,7 +767,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         spots: projectionSpots,
                         isCurved: false,
                         color: trendColor,
-                        barWidth: 2.0,
+                        barWidth: 1.8,
                         dashArray: [3, 4],
                         dotData: const FlDotData(show: true),
                       ),
@@ -770,12 +798,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : 0.0;
 
     return AxisCard(
-      topAccentColor: AxisColors.purple,
+      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AxisCenteredHeader(
-            eyebrow: 'ALOCAÇÃO DE RECURSOS',
             title: 'Distribuição por Categoria',
             subtitle: 'Selecione uma fatia para detalhar subcategorias',
           ),
@@ -804,14 +831,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           else ...[
             Center(
               child: SizedBox(
-                width: 156,
-                height: 156,
+                width: 152,
+                height: 152,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     PieChart(
                       PieChartData(
-                        centerSpaceRadius: 48,
+                        centerSpaceRadius: 54,
                         sectionsSpace: 2,
                         pieTouchData: PieTouchData(
                           touchCallback: (event, resp) {
@@ -832,12 +859,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           final entry = sortedCategories[i];
                           final cat = c.categoryById(entry.key);
                           final color =
-                              AxisColors.fromHex(cat?.colorHex ?? '#A855F7');
+                              AxisColors.fromHex(cat?.colorHex ?? '#00C2FF')
+                                  .withValues(alpha: 0.85);
                           final isSelected = entry.key == activeCatId;
                           return PieChartSectionData(
                             value: entry.value,
                             color: color,
-                            radius: isSelected ? 22 : 16,
+                            radius: isSelected ? 15 : 10,
                             showTitle: false,
                           );
                         }),
@@ -882,7 +910,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       totalExp > 0 ? (entry.value / totalExp) * 100 : 0.0;
                   final selected = entry.key == activeCatId;
                   final color =
-                      AxisColors.fromHex(cat?.colorHex ?? '#A855F7');
+                      AxisColors.fromHex(cat?.colorHex ?? '#00C2FF');
                   return InkWell(
                     onTap: () =>
                         setState(() => _selectedCategoryId = entry.key),
@@ -892,12 +920,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           horizontal: 9, vertical: 5),
                       decoration: BoxDecoration(
                         color: selected
-                            ? color.withValues(alpha: 0.16)
+                            ? AxisColors.neonBlueSoft
                             : AxisColors.surface2,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: selected
-                              ? color.withValues(alpha: 0.65)
+                              ? AxisColors.neonBlueBorder
                               : AxisColors.border,
                         ),
                       ),
@@ -942,7 +970,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 final catTotal =
                     c.monthExpensesByCategory[activeCat.id] ?? 1.0;
                 final ratio = (se.value / catTotal).clamp(0.0, 1.0);
-                final catColor = AxisColors.fromHex(activeCat.colorHex);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 7),
                   child: Column(
@@ -953,7 +980,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             AxisIcons.resolve(
                                 sub?.iconKey ?? activeCat.iconKey),
                             size: 12,
-                            color: catColor,
+                            color: AxisColors.neonBlue,
                           ),
                           const SizedBox(width: 6),
                           Expanded(
@@ -977,12 +1004,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 4),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(2),
                         child: LinearProgressIndicator(
                           value: ratio,
-                          minHeight: 3.5,
+                          minHeight: 2.5,
                           backgroundColor: AxisColors.surface2,
-                          valueColor: AlwaysStoppedAnimation(catColor),
+                          valueColor: const AlwaysStoppedAnimation(
+                              AxisColors.neonBlue),
                         ),
                       ),
                     ],
@@ -1010,28 +1038,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AxisCenteredHeader(
-            eyebrow: 'EFICIÊNCIA & CORTE DE GASTOS',
             title: 'Rigidez & Maiores Drenos',
-            subtitle: 'Potencial de economia anual reduzindo 20% dos maiores gastos',
+            subtitle: 'Economia anual estimada cortando 20% dos maiores gastos',
             legend: AxisStatusPill(
               label: highRigidity
                   ? 'Fixo alto (${fixedPct.toStringAsFixed(0)}%)'
-                  : 'Rigidez saudável (${fixedPct.toStringAsFixed(0)}%)',
+                  : 'Rigidez controlada (${fixedPct.toStringAsFixed(0)}%)',
               color: highRigidity ? AxisColors.rose : AxisColors.emerald,
             ),
           ),
           const SizedBox(height: 14),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(3),
             child: SizedBox(
-              height: 8,
+              height: 5,
               child: Row(
                 children: [
                   Expanded(
                     flex: math.max(1, fixedPct.round()),
                     child: Container(
                       color:
-                          highRigidity ? AxisColors.rose : AxisColors.purple,
+                          highRigidity ? AxisColors.rose : AxisColors.neonBlue,
                     ),
                   ),
                   Expanded(
@@ -1085,7 +1112,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ...drains.map((d) {
               final annualSave20 = d.amount * 0.20 * 12;
               final isHeavy = d.pctOfExpense >= 25;
-              final barColor = isHeavy ? AxisColors.rose : AxisColors.purple;
+              final barColor = isHeavy ? AxisColors.rose : AxisColors.neonBlue;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Column(
@@ -1123,10 +1150,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Expanded(
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(3),
+                            borderRadius: BorderRadius.circular(2),
                             child: LinearProgressIndicator(
                               value: (d.pctOfExpense / 100).clamp(0.03, 1.0),
-                              minHeight: 3.5,
+                              minHeight: 2.5,
                               backgroundColor: AxisColors.surface2,
                               valueColor: AlwaysStoppedAnimation(barColor),
                             ),
@@ -1169,19 +1196,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final other = math.max(0.0, methodTotal - credit - pix - debit);
 
     return AxisCard(
-      topAccentColor: AxisColors.purple,
+      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AxisCenteredHeader(
-            eyebrow: 'COMPORTAMENTO DE CAIXA',
             title: 'Gastos por Dia da Semana & Pagamentos',
-            subtitle: 'Picos semanais e peso do cartão de crédito',
+            subtitle: 'Concentração semanal e uso de cartão',
             legend: Wrap(
               alignment: WrapAlignment.center,
               spacing: 12,
               children: [
-                _LegendDot(color: AxisColors.purple, label: 'Seg–Qui'),
+                _LegendDot(color: AxisColors.neonBlue, label: 'Seg–Qui'),
                 _LegendDot(color: AxisColors.rose, label: 'Sex–Dom'),
               ],
             ),
@@ -1196,11 +1222,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   maxY: maxDay,
                   gridData: FlGridData(
                     show: true,
-                    drawVerticalLine: false,
+                    drawVerticalLine: true,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AxisColors.border,
-                      strokeWidth: 0.7,
+                      strokeWidth: 0.5,
                       dashArray: [3, 4],
+                    ),
+                    getDrawingVerticalLine: (_) => const FlLine(
+                      color: AxisColors.surface2,
+                      strokeWidth: 0.5,
                     ),
                   ),
                   borderData: FlBorderData(show: false),
@@ -1265,16 +1295,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   barGroups: List.generate(weekdays.length, (i) {
                     final w = weekdays[i];
+                    final c = i >= 4 ? AxisColors.rose : AxisColors.neonBlue;
                     return BarChartGroupData(
                       x: i,
                       barRods: [
                         BarChartRodData(
                           toY: w.amount,
-                          width: 16,
-                          color:
-                              i >= 4 ? AxisColors.rose : AxisColors.purple,
+                          width: 9,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              c.withValues(alpha: 0.9),
+                              c.withValues(alpha: 0.14),
+                            ],
+                          ),
                           borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(3)),
+                              top: Radius.circular(2)),
                         ),
                       ],
                     );
@@ -1306,7 +1343,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   label: 'Débito',
                   amount: debit,
                   total: methodTotal,
-                  color: AxisColors.purple,
+                  color: AxisColors.neonBlue,
                 ),
                 if (other > 0)
                   _PaymentChip(
@@ -1339,17 +1376,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AxisCenteredHeader(
-            eyebrow: 'PASSIVOS & OBRIGAÇÕES • 12 MESES',
-            title: 'Comprometimento Futuro',
-            subtitle:
-                'Total travado em 12 meses: ${AxisFormat.brl(yearTotal)}',
+            title: 'Comprometimento Futuro (12M)',
+            subtitle: 'Total comprometido: ${AxisFormat.brl(yearTotal)}',
             legend: const Wrap(
               alignment: WrapAlignment.center,
               spacing: 12,
               runSpacing: 4,
               children: [
-                _LegendDot(color: AxisColors.purple, label: 'Parcelas'),
-                _LegendDot(color: AxisColors.sky, label: 'Financiamentos'),
+                _LegendDot(color: AxisColors.neonBlue, label: 'Parcelas'),
+                _LegendDot(color: AxisColors.teal, label: 'Financiamentos'),
                 _LegendDot(color: AxisColors.rose, label: 'Consignado/Acordo'),
               ],
             ),
@@ -1364,11 +1399,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   maxY: maxY,
                   gridData: FlGridData(
                     show: true,
-                    drawVerticalLine: false,
+                    drawVerticalLine: true,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AxisColors.border,
-                      strokeWidth: 0.7,
+                      strokeWidth: 0.5,
                       dashArray: [3, 4],
+                    ),
+                    getDrawingVerticalLine: (_) => const FlLine(
+                      color: AxisColors.surface2,
+                      strokeWidth: 0.5,
                     ),
                   ),
                   borderData: FlBorderData(show: false),
@@ -1434,23 +1473,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       barRods: [
                         BarChartRodData(
                           toY: p.total,
-                          width: 12,
+                          width: 8,
                           borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(3)),
+                              top: Radius.circular(2)),
                           rodStackItems: [
                             BarChartRodStackItem(
-                                0, p.installments, AxisColors.purple),
+                              0,
+                              p.installments,
+                              AxisColors.neonBlue.withValues(alpha: 0.85),
+                            ),
                             BarChartRodStackItem(
-                                p.installments,
-                                p.installments + p.financing,
-                                AxisColors.sky),
+                              p.installments,
+                              p.installments + p.financing,
+                              AxisColors.teal.withValues(alpha: 0.85),
+                            ),
                             BarChartRodStackItem(
-                                p.installments + p.financing,
-                                p.installments +
-                                    p.financing +
-                                    p.consignado +
-                                    p.agreements,
-                                AxisColors.rose),
+                              p.installments + p.financing,
+                              p.installments +
+                                  p.financing +
+                                  p.consignado +
+                                  p.agreements,
+                              AxisColors.rose.withValues(alpha: 0.85),
+                            ),
                           ],
                         ),
                       ],
@@ -1469,14 +1513,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final bills = c.upcomingDueExpenses.take(4).toList();
     final clt = c.cltResult;
     return AxisCard(
-      topAccentColor: AxisColors.purple,
+      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AxisCenteredHeader(
-            eyebrow: 'OPERAÇÃO & PATRIMÔNIO',
-            title: 'Agenda & Posição Executiva',
-            subtitle: 'Vencimentos próximos e resumo consolidado',
+            title: 'Agenda & Posição Consolidada',
+            subtitle: 'Vencimentos próximos, CLT, CDI e dívidas',
           ),
           const SizedBox(height: 14),
           _SummaryRow(
@@ -1511,10 +1554,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Text(
                   'PRÓXIMOS VENCIMENTOS',
                   style: TextStyle(
-                    color: AxisColors.purple,
+                    color: AxisColors.neonBlue,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
+                    letterSpacing: 0.7,
                   ),
                 ),
               ),
@@ -1543,7 +1586,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     CategoryIconBadge(
                       iconKey: cat?.iconKey ?? 'receipt',
-                      colorHex: cat?.colorHex ?? '#A855F7',
+                      colorHex: cat?.colorHex ?? '#00C2FF',
                       size: 30,
                     ),
                     const SizedBox(width: 8),
@@ -1619,7 +1662,7 @@ class _HealthMetricBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: AxisColors.surface2,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.9),
+        border: Border.all(color: AxisColors.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1629,8 +1672,8 @@ class _HealthMetricBox extends StatelessWidget {
             style: const TextStyle(
               color: AxisColors.textMuted,
               fontSize: 9.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.7,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.65,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1649,7 +1692,8 @@ class _HealthMetricBox extends StatelessWidget {
           Text(
             hint,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AxisColors.textSecondary, fontSize: 10.5),
+            style: const TextStyle(
+                color: AxisColors.textSecondary, fontSize: 10.5),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

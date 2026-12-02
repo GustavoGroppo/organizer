@@ -43,19 +43,15 @@ void main() {
       'Folha CLT',
       'Investimentos',
       'Dívidas',
-      'Assistente IA',
+      'Consultor IA',
       'Configurações',
+      'Manual de Uso',
     ]) {
       await tester.tap(find.text(tabLabel).first);
       await tester.pumpAndSettle(const Duration(milliseconds: 150));
     }
 
-    // Abre o Manual pelo botão do cabeçalho
-    await tester.tap(find.byTooltip('Manual de Uso'));
-    await tester.pumpAndSettle(const Duration(milliseconds: 150));
-    expect(find.text('Manual Rápido — Áxis Finance'), findsOneWidget);
-    await tester.tapAt(const Offset(10, 10));
-    await tester.pumpAndSettle(const Duration(milliseconds: 150));
+    expect(find.text('Manual de Uso — Áxis Finance'), findsOneWidget);
 
     // Mobile Android viewport (390x844) testando TODAS as abas + Modais
     await tester.tap(find.text('Visão Geral').first);
@@ -69,11 +65,12 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 150));
     }
 
-    // Abre menu "Mais" no mobile e entra em CLT, Investimentos, IA e Config
+    // Abre menu "Mais" no mobile e entra em CLT, Investimentos, IA, Manual e Config
     for (final moreDest in [
       'Folha CLT, 13º & Férias',
       'Investimentos & Caixinhas',
-      'Assistente IA Financeiro',
+      'Consultor IA Financeiro',
+      'Manual de Uso Completo',
       'Configurações, Limpeza & Nuvem',
     ]) {
       await tester.tap(find.text('Mais').last);

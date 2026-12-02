@@ -196,7 +196,7 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Cérebro IA — ${AiService.providerLabel(c.aiConfig.provider)}',
+                            'Consultor IA — ${AiService.providerLabel(c.aiConfig.provider)}',
                             style: const TextStyle(
                               color: AxisColors.textPrimary,
                               fontWeight: FontWeight.w600,

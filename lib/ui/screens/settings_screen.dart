@@ -11,8 +11,13 @@ import '../widgets/manual_sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
   final FinanceController controller;
+  final VoidCallback? onOpenManualPage;
 
-  const SettingsScreen({super.key, required this.controller});
+  const SettingsScreen({
+    super.key,
+    required this.controller,
+    this.onOpenManualPage,
+  });
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -496,14 +501,20 @@ create extension if not exists "pgcrypto";
                 runSpacing: 10,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: () => showAdaptiveAxisSheet(
-                      context: context,
-                      maxWidth: 700,
-                      child: const ManualSheet(),
-                    ),
+                    onPressed: () {
+                      if (widget.onOpenManualPage != null) {
+                        widget.onOpenManualPage!();
+                      } else {
+                        showAdaptiveAxisSheet(
+                          context: context,
+                          maxWidth: 700,
+                          child: const ManualSheet(),
+                        );
+                      }
+                    },
                     icon: const Icon(LucideIcons.bookOpen,
-                        size: 15, color: AxisColors.sky),
-                    label: const Text('Manual de Uso & Guia'),
+                        size: 15, color: AxisColors.neonBlue),
+                    label: const Text('Manual de Uso Completo'),
                   ),
                   OutlinedButton.icon(
                     onPressed: () => showAdaptiveAxisSheet(

@@ -447,14 +447,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     maxY *= 1.18;
 
     return AxisCard(
-      topAccentColor: AxisColors.purple,
+      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const AxisCenteredHeader(
-            eyebrow: 'CONTROLE DE METAS',
             title: 'Orçado vs Realizado (Comparativo)',
-            subtitle: 'Teto planejado (roxo) contra gasto real (verde OK / vermelho estouro)',
+            subtitle: 'Teto planejado (azul) contra gasto real (verde OK / vermelho estouro)',
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -464,17 +463,21 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 maxY: maxY,
                 gridData: FlGridData(
                   show: true,
-                  drawVerticalLine: false,
+                  drawVerticalLine: true,
                   getDrawingHorizontalLine: (_) => const FlLine(
                     color: AxisColors.border,
-                    strokeWidth: 0.7,
+                    strokeWidth: 0.5,
                     dashArray: [3, 4],
+                  ),
+                  getDrawingVerticalLine: (_) => const FlLine(
+                    color: AxisColors.surface2,
+                    strokeWidth: 0.5,
                   ),
                 ),
                 borderData: FlBorderData(show: false),
                 barTouchData: BarTouchData(
                   touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => AxisColors.surface2,
+                    getTooltipColor: (_) => AxisColors.surface3,
                     getTooltipItem: (group, _, rod, rodIndex) {
                       final r = rows[group.x.toInt()];
                       final kind = rodIndex == 0 ? 'Orçado' : 'Gasto Real';
@@ -544,15 +547,29 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     barRods: [
                       BarChartRodData(
                         toY: r.limit,
-                        width: 10,
-                        color: AxisColors.purple.withValues(alpha: 0.45),
+                        width: 7,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            AxisColors.neonBlue.withValues(alpha: 0.7),
+                            AxisColors.neonBlue.withValues(alpha: 0.12),
+                          ],
+                        ),
                         borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(2)),
                       ),
                       BarChartRodData(
                         toY: r.spent,
-                        width: 10,
-                        color: actualColor,
+                        width: 7,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            actualColor.withValues(alpha: 0.9),
+                            actualColor.withValues(alpha: 0.2),
+                          ],
+                        ),
                         borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(2)),
                       ),

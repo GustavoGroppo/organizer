@@ -39,12 +39,12 @@ class _ManualSheetState extends State<ManualSheet> {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: AxisColors.purpleSoft,
+                    color: AxisColors.neonBlueSoft,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AxisColors.purpleBorder),
+                    border: Border.all(color: AxisColors.neonBlueBorder),
                   ),
                   child: const Icon(LucideIcons.bookOpen,
-                      size: 17, color: AxisColors.purple),
+                      size: 17, color: AxisColors.neonBlue),
                 ),
                 const SizedBox(width: 10),
                 const Expanded(
@@ -90,7 +90,7 @@ class _ManualSheetState extends State<ManualSheet> {
                             tabs[i].$2,
                             size: 13,
                             color: selected
-                                ? AxisColors.purple
+                                ? AxisColors.neonBlue
                                 : AxisColors.textSecondary,
                           ),
                           const SizedBox(width: 6),
@@ -164,7 +164,7 @@ class _ManualSheetState extends State<ManualSheet> {
           body:
               '• Nubank (Conta ou Fatura): acesse o app ou site → Extrato/Fatura → ícone de exportar → escolha formato CSV.\n'
               '• Banco Inter / C6 / Itaú / Bradesco / Santander / Mercado Pago: entre na área de Extrato ou Fatura do Cartão → Exportar/Baixar → selecione CSV (.csv).\n'
-              '• Se o banco só gerar .xlsx ou .ofx: abra no Excel / Google Planilhas e use "Salvar Como → CSV (separado por vírgulas ou ponto-e-vírgula)".',
+              '• Se o banco só gerar .xlsx ou .ofx: abra no Excel / Google Planilhas e use "Salvar Como → CSV".',
         ),
         SizedBox(height: 10),
         _ManualBlock(
@@ -180,9 +180,9 @@ class _ManualSheetState extends State<ManualSheet> {
           tag: '3. REGRA DE EXTRATO VS FATURA DE CARTÃO',
           title: 'Atenção a estas duas caixinhas na importação',
           body:
-              '• Extrato de Conta Corrente (Pix, boletos, salário): deixe marcada "Valores negativos são despesas" (entradas entram positivo como Receita e saídas com "-" entram como Despesa).\n'
+              '• Extrato de Conta Corrente: deixe marcada "Valores negativos são despesas".\n'
               '• Fatura de Cartão de Crédito (onde todas as compras vêm positivas): marque "Tratar tudo como despesa" e selecione Meio de Pagamento = Crédito.\n'
-              '• Duplicatas bloqueadas: o app gera uma assinatura por data+descrição+valor — você pode subir o arquivo do mês de novo sem medo de duplicar o que já foi lançado!',
+              '• Duplicatas bloqueadas: você pode subir o arquivo do mês de novo sem duplicar o que já foi lançado.',
         ),
       ],
     );
@@ -234,27 +234,21 @@ class _ManualSheetState extends State<ManualSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _ManualBlock(
-          tag: 'CORES DO PAINEL EXECUTIVO',
-          title: 'Leitura visual instantânea',
+          tag: 'CORES DO PAINEL',
+          title: 'Leitura visual direta',
           body:
-              '• Roxo Neon: estrutura tecnológica, seleção ativa e projeções neutras.\n'
+              '• Azul Neon: estrutura tecnológica, seleção ativa e metas planejadas.\n'
               '• Verde: resultado positivo (sobra, poupança, meta dentro do teto, economia potencial).\n'
               '• Vermelho: alerta ou resultado ruim (prejuízo no mês, estouro de orçamento, dívida).',
         ),
         SizedBox(height: 10),
         _ManualBlock(
-          tag: '1. ÍNDICE DE SAÚDE FINANCEIRA (0 A 100)',
-          title: 'Diagnóstico executivo da empresa pessoal',
+          tag: 'INDICADORES PRINCIPAIS',
+          title: 'Como usar os gráficos para cortar gastos',
           body:
-              '• Combina Taxa de Poupança, Uso do Orçamento, Rigidez de Custos Fixos e Reserva de Emergência em meses.',
-        ),
-        SizedBox(height: 10),
-        _ManualBlock(
-          tag: '2. FLUXO 6M & BURN RATE + TENDÊNCIA',
-          title: 'Antecipe problemas antes do fechamento',
-          body:
-              '• Se a linha de Tendência virar Vermelha, mantendo o ritmo atual você estourará o teto antes do dia 30.\n'
-              '• Olhe o card "Rigidez & Maiores Drenos" para saber onde cortar 20% com maior impacto anual.',
+              '• Índice de Saúde (0–100): combina Poupança, Uso do Orçamento, Rigidez Fixa e Meses de Reserva.\n'
+              '• Termômetro Diário: se a tendência virar vermelha, você estourará o teto antes do dia 30.\n'
+              '• Rigidez & Maiores Drenos: aponta onde cortar 20% com maior economia anual.',
         ),
       ],
     );
@@ -311,7 +305,7 @@ class _ManualBlock extends StatelessWidget {
           Text(
             tag,
             style: const TextStyle(
-              color: AxisColors.purple,
+              color: AxisColors.neonBlue,
               fontSize: 10.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.85,

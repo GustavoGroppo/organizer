@@ -8,12 +8,12 @@ import '../screens/budgets_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/debts_screen.dart';
 import '../screens/investments_screen.dart';
+import '../screens/manual_screen.dart';
 import '../screens/payroll_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/transactions_screen.dart';
 import '../widgets/axis_components.dart';
 import '../widgets/csv_import_sheet.dart';
-import '../widgets/manual_sheet.dart';
 import '../widgets/quick_transaction_sheet.dart';
 
 class _NavItem {
@@ -44,8 +44,9 @@ class _AppShellState extends State<AppShell> {
     _NavItem(3, 'Folha CLT', 'CLT', LucideIcons.briefcase),
     _NavItem(4, 'Investimentos', 'Caixinhas', LucideIcons.piggyBank),
     _NavItem(5, 'Dívidas', 'Dívidas', LucideIcons.shieldAlert),
-    _NavItem(6, 'Assistente IA', 'IA', LucideIcons.bot),
+    _NavItem(6, 'Consultor IA', 'IA', LucideIcons.bot),
     _NavItem(7, 'Configurações', 'Config', LucideIcons.settings),
+    _NavItem(8, 'Manual de Uso', 'Manual', LucideIcons.bookOpen),
   ];
 
   void _navigateTo(int idx) {
@@ -72,14 +73,8 @@ class _AppShellState extends State<AppShell> {
     }
   }
 
-  Future<void> _openManual() async {
-    await showAdaptiveAxisSheet<void>(
-      context: context,
-      maxWidth: 700,
-      child: ManualSheet(
-        onOpenSettings: () => _navigateTo(7),
-      ),
-    );
+  void _openManual() {
+    _navigateTo(8);
   }
 
   void _showMobileMoreSheet() {
@@ -126,8 +121,8 @@ class _AppShellState extends State<AppShell> {
               ),
               ListTile(
                 dense: true,
-                leading: const Icon(LucideIcons.bot, color: AxisColors.sky),
-                title: const Text('Assistente IA Financeiro'),
+                leading: const Icon(LucideIcons.bot, color: AxisColors.neonBlue),
+                title: const Text('Consultor IA Financeiro'),
                 onTap: () {
                   Navigator.pop(ctx);
                   _navigateTo(6);
@@ -144,11 +139,11 @@ class _AppShellState extends State<AppShell> {
               ),
               ListTile(
                 dense: true,
-                leading: const Icon(LucideIcons.bookOpen, color: AxisColors.sky),
-                title: const Text('Manual de Uso & Guia'),
+                leading: const Icon(LucideIcons.bookOpen, color: AxisColors.neonBlue),
+                title: const Text('Manual de Uso Completo'),
                 onTap: () {
                   Navigator.pop(ctx);
-                  _openManual();
+                  _navigateTo(8);
                 },
               ),
               ListTile(
@@ -192,8 +187,17 @@ class _AppShellState extends State<AppShell> {
           onOpenSettings: () => _navigateTo(7),
         );
       case 7:
+        return SettingsScreen(
+          controller: c,
+          onOpenManualPage: () => _navigateTo(8),
+        );
+      case 8:
       default:
-        return SettingsScreen(controller: c);
+        return ManualScreen(
+          onOpenSettings: () => _navigateTo(7),
+          onOpenCsvImport: _openCsvImport,
+          onNavigateTab: _navigateTo,
+        );
     }
   }
 
@@ -241,7 +245,7 @@ class _AppShellState extends State<AppShell> {
                   ? null
                   : FloatingActionButton(
                       onPressed: _openQuickAdd,
-                      backgroundColor: AxisColors.purpleGlow,
+                      backgroundColor: AxisColors.neonBlueGlow,
                       foregroundColor: Colors.white,
                       tooltip: 'Novo lançamento',
                       child: const Icon(LucideIcons.plus),
@@ -276,13 +280,13 @@ class _AppShellState extends State<AppShell> {
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [AxisColors.purple, AxisColors.purpleGlow],
+                        colors: [AxisColors.neonBlue, AxisColors.neonBlueGlow],
                       ),
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: [
                         BoxShadow(
-                          color: AxisColors.purple.withValues(alpha: 0.35),
-                          blurRadius: 12,
+                          color: AxisColors.neonBlue.withValues(alpha: 0.28),
+                          blurRadius: 10,
                         ),
                       ],
                     ),
@@ -308,12 +312,12 @@ class _AppShellState extends State<AppShell> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'PAINEL EXECUTIVO',
+                          'GESTÃO FINANCEIRA',
                           style: TextStyle(
-                            color: AxisColors.purple,
+                            color: AxisColors.neonBlue,
                             fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.9,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.85,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -350,11 +354,12 @@ class _AppShellState extends State<AppShell> {
                             horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: selected
-                              ? AxisColors.purpleSoft
+                              ? AxisColors.neonBlueSoft
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
                           border: selected
-                              ? Border.all(color: AxisColors.purpleBorder, width: 0.9)
+                              ? Border.all(
+                                  color: AxisColors.neonBlueBorder, width: 0.9)
                               : null,
                         ),
                         child: Row(
@@ -363,7 +368,7 @@ class _AppShellState extends State<AppShell> {
                               item.icon,
                               size: 17,
                               color: selected
-                                  ? AxisColors.purple
+                                  ? AxisColors.neonBlue
                                   : AxisColors.textSecondary,
                             ),
                             const SizedBox(width: 11),

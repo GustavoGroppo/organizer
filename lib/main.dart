@@ -21,7 +21,7 @@ class AxisFinanceApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Áxis Finance — Cérebro Financeiro',
+      title: 'Áxis Finance — Gestão Financeira',
       debugShowCheckedModeBanner: false,
       theme: AxisTheme.buildDarkTheme(),
       darkTheme: AxisTheme.buildDarkTheme(),

@@ -21,7 +21,7 @@ class AxisCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(14);
+    final radius = BorderRadius.circular(12);
     return Material(
       color: backgroundColor ?? AxisColors.surface1,
       shape: RoundedRectangleBorder(
@@ -149,15 +149,7 @@ class AxisKpiTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, size: 15, color: accentColor),
-              ),
+              Icon(icon, size: 15, color: accentColor.withValues(alpha: 0.85)),
             ],
           ),
           const SizedBox(height: 10),
@@ -170,7 +162,7 @@ class AxisKpiTile extends StatelessWidget {
                 color: AxisColors.textPrimary,
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -0.4,
+                letterSpacing: -0.5,
                 fontFeatures: [FontFeature.tabularFigures()],
               ),
             ),
@@ -181,7 +173,7 @@ class AxisKpiTile extends StatelessWidget {
               subtitle!,
               style: const TextStyle(
                 color: AxisColors.textMuted,
-                fontSize: 12,
+                fontSize: 11.5,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

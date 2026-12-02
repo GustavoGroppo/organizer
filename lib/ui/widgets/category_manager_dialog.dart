@@ -321,102 +321,127 @@ class _CategoryManagerDialogState extends State<CategoryManagerDialog> {
             ],
           ),
           const SizedBox(height: 14),
-          Expanded(
-            child: ListView.separated(
-              itemCount: cats.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (_, idx) {
-                final cat = cats[idx];
-                final subs = widget.controller.subcategoriesFor(cat.id);
-                final expanded = _expandedCatId == cat.id;
-                return AxisCard(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          CategoryIconBadge(
-                            iconKey: cat.iconKey,
-                            colorHex: cat.colorHex,
-                            size: 36,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  cat.name,
-                                  style: const TextStyle(
-                                    color: AxisColors.textPrimary,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                Text(
-                                  '${cat.type == TransactionType.income ? "Receita" : "Despesa"} • ${subs.length} subcategorias',
-                                  style: const TextStyle(
-                                      color: AxisColors.textMuted, fontSize: 12),
-                                ),
-                              ],
+            Expanded(
+              child: ListView.separated(
+                itemCount: cats.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (_, idx) {
+                  final cat = cats[idx];
+                  final subs = widget.controller.subcategoriesFor(cat.id);
+                  final expanded = _expandedCatId == cat.id;
+                  final sameTypeCount = cats.where((c) => c.type == cat.type).length;
+                  return AxisCard(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            CategoryIconBadge(
+                              iconKey: cat.iconKey,
+                              colorHex: cat.colorHex,
+                              size: 34,
                             ),
-                          ),
-                          IconButton(
-                            onPressed: () => _openSubcategoryForm(cat.id),
-                            icon: const Icon(LucideIcons.plus, size: 16),
-                            tooltip: 'Adicionar subcategoria',
-                          ),
-                          IconButton(
-                            onPressed: () => _openCategoryForm(existing: cat),
-                            icon: const Icon(LucideIcons.pencil, size: 15),
-                            tooltip: 'Editar categoria',
-                          ),
-                          if (!cat.isDefault)
-                            IconButton(
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => setState(() {
+                                  _expandedCatId = expanded ? null : cat.id;
+                                }),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      cat.name,
+                                      style: const TextStyle(
+                                        color: AxisColors.textPrimary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${cat.type == TransactionType.income ? "Receita" : "Despesa"} • ${subs.length} subcategorias',
+                                      style: const TextStyle(
+                                          color: AxisColors.textMuted, fontSize: 12),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
                               onPressed: () async {
-                                await widget.controller.deleteCategory(cat.id);
-                                if (mounted) setState(() {});
+                                await _openSubcategoryForm(cat.id);
+                                if (mounted) {
+                                  setState(() => _expandedCatId = cat.id);
+                                }
                               },
-                              icon: const Icon(LucideIcons.trash2,
-                                  size: 15, color: AxisColors.rose),
+                              icon: const Icon(LucideIcons.plus, size: 14),
+                              label: const Text('Sub'),
                             ),
-                          IconButton(
-                            onPressed: () => setState(() {
-                              _expandedCatId = expanded ? null : cat.id;
-                            }),
-                            icon: Icon(
-                              expanded
-                                  ? LucideIcons.chevronLeft
-                                  : LucideIcons.chevronRight,
-                              size: 16,
+                            IconButton(
+                              onPressed: () => _openCategoryForm(existing: cat),
+                              icon: const Icon(LucideIcons.pencil, size: 15),
+                              tooltip: 'Editar categoria',
                             ),
-                          ),
-                        ],
-                      ),
-                      if (expanded && subs.isNotEmpty) ...[
-                        const Divider(height: 18),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: subs
-                              .map(
-                                (s) => Chip(
-                                  avatar: Icon(AxisIcons.resolve(s.iconKey), size: 14),
-                                  label: Text(s.name),
-                                  onDeleted: () async {
+                            if (sameTypeCount > 1)
+                              IconButton(
+                                onPressed: () async {
+                                  for (final s in subs) {
                                     await widget.controller.deleteSubcategory(s.id);
-                                    if (mounted) setState(() {});
-                                  },
-                                ),
-                              )
-                              .toList(),
+                                  }
+                                  await widget.controller.deleteCategory(cat.id);
+                                  if (mounted) setState(() {});
+                                },
+                                icon: const Icon(LucideIcons.trash2,
+                                    size: 15, color: AxisColors.rose),
+                                tooltip: 'Excluir categoria',
+                              ),
+                            IconButton(
+                              onPressed: () => setState(() {
+                                _expandedCatId = expanded ? null : cat.id;
+                              }),
+                              icon: Icon(
+                                expanded
+                                    ? LucideIcons.chevronLeft
+                                    : LucideIcons.chevronRight,
+                                size: 16,
+                              ),
+                            ),
+                          ],
                         ),
+                        if (expanded) ...[
+                          const Divider(height: 18),
+                          if (subs.isEmpty)
+                            const Text(
+                              'Nenhuma subcategoria ainda. Clique em "+ Sub" acima.',
+                              style: TextStyle(
+                                  color: AxisColors.textMuted, fontSize: 12),
+                            )
+                          else
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: subs
+                                  .map(
+                                    (s) => Chip(
+                                      avatar: Icon(AxisIcons.resolve(s.iconKey),
+                                          size: 14),
+                                      label: Text(s.name),
+                                      onDeleted: () async {
+                                        await widget.controller
+                                            .deleteSubcategory(s.id);
+                                        if (mounted) setState(() {});
+                                      },
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                        ],
                       ],
-                    ],
-                  ),
-                );
-              },
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -85,8 +87,12 @@ class FinanceController extends ChangeNotifier {
   bool isDemoMode = false;
   bool isSyncing = false;
   bool isAiBusy = false;
+  bool isLocked = false;
+  String _pinHash = '';
   String? syncError;
   String? lastSyncStatus;
+
+  bool get hasAppPin => _pinHash.isNotEmpty;
 
   DateTime selectedMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
 
@@ -114,6 +120,7 @@ class FinanceController extends ChangeNotifier {
     isLoading = true;
     notifyListeners();
     await _loadLocalPreferences();
+    isLocked = _pinHash.isNotEmpty;
     await reloadFromDb();
     isLoading = false;
     notifyListeners();
@@ -126,6 +133,7 @@ class FinanceController extends ChangeNotifier {
   Future<void> _loadLocalPreferences() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      _pinHash = prefs.getString('axis_pin_hash') ?? '';
       final providerName = prefs.getString('ai_provider') ?? 'deepseek';
       final provider = AiProviderType.values.firstWhere(
         (e) => e.name == providerName,
@@ -445,11 +453,11 @@ class FinanceController extends ChangeNotifier {
       dependentsCount: p.dependentsCount,
       alimonyDeduction: p.alimonyDeduction,
       vrBenefit: p.vrBenefit,
-      vrDeduction: p.vrDeduction,
+      vrDeduction: p.effectiveVrDeduction,
       vaBenefit: p.vaBenefit,
       vaDeduction: p.vaDeduction,
-      healthPlanDeduction: p.healthPlanDeduction,
-      dentalPlanDeduction: p.dentalPlanDeduction,
+      healthPlanDeduction: p.effectiveHealthPlanDeduction,
+      dentalPlanDeduction: p.effectiveDentalPlanDeduction,
       vtEnabled: p.vtEnabled,
       vtReceived: p.vtReceived,
       otherDeductions: p.otherDeductions,
@@ -470,6 +478,9 @@ class FinanceController extends ChangeNotifier {
         monthlyContribution: inv.monthlyContribution,
         cdiAnnualRate: preferences.cdiAnnualRate,
         cdiPercentage: inv.cdiPercentage,
+        rateMode: inv.rateMode,
+        monthlyRatePercent: inv.monthlyRatePercent,
+        countBusinessDaysOnly: inv.countBusinessDaysOnly,
         taxExempt: inv.taxExempt,
         startDate: AxisFormat.parseIsoDate(inv.startDate),
       ).monthlyNetEarnings;
@@ -1162,6 +1173,46 @@ class FinanceController extends ChangeNotifier {
     await db.importSnapshotJson(jsonStr);
     await reloadFromDb();
     _scheduleAutoSync();
+  }
+
+  // ==================== SEGURANÇA / BLOQUEIO PIN ====================
+
+  String _hashPin(String pin) =>
+      sha256.convert(utf8.encode('axis_lock_v1:${pin.trim()}')).toString();
+
+  Future<void> setAppPin(String? newPin) async {
+    final cleaned = newPin?.trim() ?? '';
+    _pinHash = cleaned.isEmpty ? '' : _hashPin(cleaned);
+    isLocked = false;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (_pinHash.isEmpty) {
+        await prefs.remove('axis_pin_hash');
+      } else {
+        await prefs.setString('axis_pin_hash', _pinHash);
+      }
+    } catch (_) {}
+  }
+
+  bool unlockWithPin(String candidate) {
+    if (_pinHash.isEmpty) {
+      isLocked = false;
+      notifyListeners();
+      return true;
+    }
+    if (_hashPin(candidate) == _pinHash) {
+      isLocked = false;
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  void lockApp() {
+    if (_pinHash.isEmpty) return;
+    isLocked = true;
+    notifyListeners();
   }
 
   @override

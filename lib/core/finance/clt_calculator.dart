@@ -15,7 +15,7 @@ class InssBracket {
 }
 
 class IrrfBracket {
-  final double upTo; // use double.infinity (or high sentinel) for last bracket
+  final double upTo;
   final double rate;
   final double deduction;
 
@@ -44,13 +44,13 @@ class CltCalculationResult {
   final double consignadoDiscount;
   final double otherDeductions;
   final double totalDiscounts;
-  final double netSalary; // Cai na conta corrente
+  final double netSalary;
   final double vrNetBenefit;
   final double vaNetBenefit;
   final double otherNonTaxableBenefits;
-  final double totalCompensationPackage; // Líquido + VR + VA + Benefícios
-  final double fgtsMonthly; // 8% depositado pelo empregador
-  final double consignadoMaxMargin; // 35% do líquido base
+  final double totalCompensationPackage;
+  final double fgtsMonthly;
+  final double consignadoMaxMargin;
   final double consignadoUsedMargin;
   final double consignadoAvailableMargin;
 
@@ -84,10 +84,61 @@ class CltCalculationResult {
   });
 }
 
+class ThirteenthSalaryResult {
+  final int monthsWorked;
+  final double proportionalGross;
+  final double firstInstallment;
+  final double inssDiscount;
+  final double irrfDiscount;
+  final double secondInstallment;
+  final double totalNet;
+  final double fgtsTotal;
+
+  const ThirteenthSalaryResult({
+    required this.monthsWorked,
+    required this.proportionalGross,
+    required this.firstInstallment,
+    required this.inssDiscount,
+    required this.irrfDiscount,
+    required this.secondInstallment,
+    required this.totalNet,
+    required this.fgtsTotal,
+  });
+}
+
+class VacationResult {
+  final int vacationDays;
+  final bool sellTenDays;
+  final bool advance13thFirst;
+  final double vacationGross;
+  final double constitutionalOneThird;
+  final double abonoGross;
+  final double abonoOneThird;
+  final double thirteenthAdvance;
+  final double inssDiscount;
+  final double irrfDiscount;
+  final double totalGross;
+  final double totalNet;
+
+  const VacationResult({
+    required this.vacationDays,
+    required this.sellTenDays,
+    required this.advance13thFirst,
+    required this.vacationGross,
+    required this.constitutionalOneThird,
+    required this.abonoGross,
+    required this.abonoOneThird,
+    required this.thirteenthAdvance,
+    required this.inssDiscount,
+    required this.irrfDiscount,
+    required this.totalGross,
+    required this.totalNet,
+  });
+}
+
 class CltCalculator {
   CltCalculator._();
 
-  /// Tabela INSS progressiva (referência 2025/2026) — editável pelo usuário se desejar
   static const List<InssBracket> defaultInssBrackets = [
     InssBracket(upTo: 1518.00, rate: 0.075),
     InssBracket(upTo: 2793.88, rate: 0.09),
@@ -95,7 +146,6 @@ class CltCalculator {
     InssBracket(upTo: 8157.41, rate: 0.14),
   ];
 
-  /// Tabela IRRF progressiva mensal (referência vigente com desconto simplificado)
   static const List<IrrfBracket> defaultIrrfBrackets = [
     IrrfBracket(upTo: 2259.20, rate: 0.0, deduction: 0.0),
     IrrfBracket(upTo: 2826.65, rate: 0.075, deduction: 169.44),
@@ -106,6 +156,59 @@ class CltCalculator {
 
   static const double dependentDeduction = 189.59;
   static const double simplifiedMonthlyDiscount = 564.80;
+
+  static ({double inss, List<String> steps}) computeInss(
+    double grossTotal, {
+    List<InssBracket> brackets = defaultInssBrackets,
+  }) {
+    double inss = 0.0;
+    double prevLimit = 0.0;
+    final steps = <String>[];
+
+    for (final bracket in brackets) {
+      if (grossTotal <= prevLimit) break;
+      final taxableInBracket = math.min(grossTotal, bracket.upTo) - prevLimit;
+      if (taxableInBracket > 0) {
+        final sliceTax = taxableInBracket * bracket.rate;
+        inss += sliceTax;
+        steps.add(
+          'Faixa até R\$ ${bracket.upTo.toStringAsFixed(2)} (${(bracket.rate * 100).toStringAsFixed(1)}%): R\$ ${sliceTax.toStringAsFixed(2)}',
+        );
+      }
+      prevLimit = bracket.upTo;
+    }
+    return (inss: _round2(inss), steps: steps);
+  }
+
+  static ({
+    double irrf,
+    double baseLegal,
+    double baseSimplified,
+    bool usedSimplified,
+  }) computeIrrf({
+    required double taxableGross,
+    required double inss,
+    int dependentsCount = 0,
+    double alimonyDeduction = 0,
+    List<IrrfBracket> brackets = defaultIrrfBrackets,
+  }) {
+    final legalDeductions =
+        inss + (dependentsCount * dependentDeduction) + alimonyDeduction;
+    final baseLegal = math.max(0.0, taxableGross - legalDeductions);
+    final baseSimplified = math.max(0.0, taxableGross - simplifiedMonthlyDiscount);
+
+    final irrfLegal = _computeIrrfFromBase(baseLegal, brackets);
+    final irrfSimplified = _computeIrrfFromBase(baseSimplified, brackets);
+
+    final useSimplified = irrfSimplified < irrfLegal;
+    final irrf = _round2(useSimplified ? irrfSimplified : irrfLegal);
+    return (
+      irrf: irrf,
+      baseLegal: _round2(baseLegal),
+      baseSimplified: _round2(baseSimplified),
+      usedSimplified: useSimplified,
+    );
+  }
 
   static CltCalculationResult calculate({
     required double grossSalary,
@@ -128,38 +231,18 @@ class CltCalculator {
   }) {
     final grossTotal = math.max(0.0, grossSalary + otherTaxableIncome);
 
-    // 1. Cálculo Progressivo do INSS (faixa por faixa)
-    double inss = 0.0;
-    double prevLimit = 0.0;
-    final steps = <String>[];
+    final inssRes = computeInss(grossTotal, brackets: inssBrackets);
+    final inss = inssRes.inss;
 
-    for (final bracket in inssBrackets) {
-      if (grossTotal <= prevLimit) break;
-      final taxableInBracket = math.min(grossTotal, bracket.upTo) - prevLimit;
-      if (taxableInBracket > 0) {
-        final sliceTax = taxableInBracket * bracket.rate;
-        inss += sliceTax;
-        steps.add(
-          'Faixa até R\$ ${bracket.upTo.toStringAsFixed(2)} (${(bracket.rate * 100).toStringAsFixed(1)}%): R\$ ${sliceTax.toStringAsFixed(2)}',
-        );
-      }
-      prevLimit = bracket.upTo;
-    }
-    inss = _round2(inss);
+    final irrfRes = computeIrrf(
+      taxableGross: grossTotal,
+      inss: inss,
+      dependentsCount: dependentsCount,
+      alimonyDeduction: alimonyDeduction,
+      brackets: irrfBrackets,
+    );
+    final irrf = irrfRes.irrf;
 
-    // 2. Cálculo do IRRF (compara Deduções Legais vs Desconto Simplificado Mensal)
-    final legalDeductions =
-        inss + (dependentsCount * dependentDeduction) + alimonyDeduction;
-    final baseLegal = math.max(0.0, grossTotal - legalDeductions);
-    final baseSimplified = math.max(0.0, grossTotal - simplifiedMonthlyDiscount);
-
-    final irrfLegal = _computeIrrfFromBase(baseLegal, irrfBrackets);
-    final irrfSimplified = _computeIrrfFromBase(baseSimplified, irrfBrackets);
-
-    final useSimplified = irrfSimplified < irrfLegal;
-    final irrf = _round2(useSimplified ? irrfSimplified : irrfLegal);
-
-    // 3. Vale Transporte (até 6% do salário base, limitado ao recebido se informado)
     double vtDiscount = 0.0;
     if (vtEnabled && grossSalary > 0) {
       final sixPercent = grossSalary * 0.06;
@@ -167,7 +250,6 @@ class CltCalculator {
       vtDiscount = _round2(vtDiscount);
     }
 
-    // 4. Demais descontos em folha
     final totalDiscounts = _round2(
       inss +
           irrf +
@@ -182,13 +264,11 @@ class CltCalculator {
 
     final netSalary = _round2(math.max(0.0, grossTotal - totalDiscounts));
 
-    // Margem consignável CLT (35% sobre remuneração líquida base: Bruto - INSS - IRRF)
     final netForConsignadoMargin = math.max(0.0, grossTotal - inss - irrf);
     final maxMargin = _round2(netForConsignadoMargin * 0.35);
     final availableMargin =
         _round2(math.max(0.0, maxMargin - consignadoMonthlyTotal));
 
-    // Benefícios líquidos (VR + VA + outros)
     final vrNet = _round2(math.max(0.0, vrBenefit - vrDeduction));
     final vaNet = _round2(math.max(0.0, vaBenefit - vaDeduction));
     final packageTotal =
@@ -200,10 +280,10 @@ class CltCalculator {
       grossTotal: _round2(grossTotal),
       inssDiscount: inss,
       inssEffectiveRate: grossTotal > 0 ? (inss / grossTotal) * 100 : 0,
-      inssSteps: steps,
-      irrfBaseLegal: _round2(baseLegal),
-      irrfBaseSimplified: _round2(baseSimplified),
-      usedSimplifiedDiscount: useSimplified,
+      inssSteps: inssRes.steps,
+      irrfBaseLegal: irrfRes.baseLegal,
+      irrfBaseSimplified: irrfRes.baseSimplified,
+      usedSimplifiedDiscount: irrfRes.usedSimplified,
       irrfDiscount: irrf,
       irrfEffectiveRate: grossTotal > 0 ? (irrf / grossTotal) * 100 : 0,
       vtDiscount: vtDiscount,
@@ -223,6 +303,92 @@ class CltCalculator {
       consignadoMaxMargin: maxMargin,
       consignadoUsedMargin: _round2(consignadoMonthlyTotal),
       consignadoAvailableMargin: availableMargin,
+    );
+  }
+
+  /// Calculadora completa de 13º Salário CLT (1ª e 2ª parcelas com INSS e IRRF exclusivos)
+  static ThirteenthSalaryResult calculate13thSalary({
+    required double grossSalary,
+    double averageExtras = 0,
+    int monthsWorked = 12,
+    int dependentsCount = 0,
+    double alimonyDeduction = 0,
+  }) {
+    final safeMonths = monthsWorked.clamp(1, 12);
+    final base = math.max(0.0, grossSalary + averageExtras);
+    final propGross = _round2(base * (safeMonths / 12.0));
+    final first = _round2(propGross / 2.0);
+
+    final inss = computeInss(propGross).inss;
+    final irrf = computeIrrf(
+      taxableGross: propGross,
+      inss: inss,
+      dependentsCount: dependentsCount,
+      alimonyDeduction: alimonyDeduction,
+    ).irrf;
+
+    final second = _round2(math.max(0.0, propGross - first - inss - irrf));
+    return ThirteenthSalaryResult(
+      monthsWorked: safeMonths,
+      proportionalGross: propGross,
+      firstInstallment: first,
+      inssDiscount: inss,
+      irrfDiscount: irrf,
+      secondInstallment: second,
+      totalNet: _round2(first + second),
+      fgtsTotal: _round2(propGross * 0.08),
+    );
+  }
+
+  /// Calculadora completa de Férias CLT (dias, 1/3 constitucional, abono pecuniário isento e adiantamento 13º)
+  static VacationResult calculateVacation({
+    required double grossSalary,
+    double averageExtras = 0,
+    int vacationDays = 30,
+    bool sellTenDays = false,
+    bool advance13thFirst = false,
+    int dependentsCount = 0,
+    double alimonyDeduction = 0,
+  }) {
+    final effectiveDays =
+        sellTenDays ? math.min(20, vacationDays.clamp(10, 30)) : vacationDays.clamp(10, 30);
+    final base = math.max(0.0, grossSalary + averageExtras);
+
+    final vacGross = _round2(base * (effectiveDays / 30.0));
+    final oneThird = _round2(vacGross / 3.0);
+    final taxableTotal = _round2(vacGross + oneThird);
+
+    // Abono pecuniário (venda de 10 dias + 1/3 do abono) é isento de INSS e IRRF na CLT
+    final abonoGross = sellTenDays ? _round2(base * (10.0 / 30.0)) : 0.0;
+    final abonoOneThird = sellTenDays ? _round2(abonoGross / 3.0) : 0.0;
+
+    final advance13th = advance13thFirst ? _round2(base * 0.5) : 0.0;
+
+    final inss = computeInss(taxableTotal).inss;
+    final irrf = computeIrrf(
+      taxableGross: taxableTotal,
+      inss: inss,
+      dependentsCount: dependentsCount,
+      alimonyDeduction: alimonyDeduction,
+    ).irrf;
+
+    final totalGross =
+        _round2(taxableTotal + abonoGross + abonoOneThird + advance13th);
+    final totalNet = _round2(math.max(0.0, totalGross - inss - irrf));
+
+    return VacationResult(
+      vacationDays: effectiveDays,
+      sellTenDays: sellTenDays,
+      advance13thFirst: advance13thFirst,
+      vacationGross: vacGross,
+      constitutionalOneThird: oneThird,
+      abonoGross: abonoGross,
+      abonoOneThird: abonoOneThird,
+      thirteenthAdvance: advance13th,
+      inssDiscount: inss,
+      irrfDiscount: irrf,
+      totalGross: totalGross,
+      totalNet: totalNet,
     );
   }
 

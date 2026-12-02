@@ -189,6 +189,10 @@ class _AppShellState extends State<AppShell> {
           );
         }
 
+        if (c.isLocked) {
+          return _PinLockScreen(controller: c);
+        }
+
         final isDesktop = MediaQuery.of(context).size.width >= 900;
         final currentItem = _items[_selectedIndex];
 
@@ -395,6 +399,22 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
             MonthSelectorBar(controller: c),
+            if (c.hasAppPin) ...[
+              const SizedBox(width: 6),
+              IconButton(
+                onPressed: c.lockApp,
+                tooltip: 'Bloquear tela (PIN)',
+                icon: const Icon(LucideIcons.lock, size: 16),
+                style: IconButton.styleFrom(
+                  foregroundColor: AxisColors.textSecondary,
+                  backgroundColor: AxisColors.surface1,
+                  side: const BorderSide(color: AxisColors.border),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(width: 8),
             if (isDesktop)
               SyncStatusBadge(
@@ -471,6 +491,121 @@ class _AppShellState extends State<AppShell> {
             label: 'Mais',
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PinLockScreen extends StatefulWidget {
+  final FinanceController controller;
+
+  const _PinLockScreen({required this.controller});
+
+  @override
+  State<_PinLockScreen> createState() => _PinLockScreenState();
+}
+
+class _PinLockScreenState extends State<_PinLockScreen> {
+  final _pinCtrl = TextEditingController();
+  bool _obscure = true;
+  bool _wrongPin = false;
+
+  @override
+  void dispose() {
+    _pinCtrl.dispose();
+    super.dispose();
+  }
+
+  void _tryUnlock() {
+    final ok = widget.controller.unlockWithPin(_pinCtrl.text.trim());
+    if (!ok) {
+      setState(() => _wrongPin = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AxisColors.bgCanvas,
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: AxisCard(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: AxisColors.emeraldSoft,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: AxisColors.emerald.withValues(alpha: 0.35)),
+                    ),
+                    child: const Icon(LucideIcons.lock,
+                        color: AxisColors.emerald, size: 22),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Áxis Finance',
+                    style: TextStyle(
+                      color: AxisColors.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Digite seu PIN para desbloquear',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AxisColors.textSecondary,
+                      fontSize: 12.5,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: _pinCtrl,
+                    obscureText: _obscure,
+                    autofocus: true,
+                    textAlign: TextAlign.center,
+                    keyboardType: TextInputType.visiblePassword,
+                    onSubmitted: (_) => _tryUnlock(),
+                    onChanged: (_) {
+                      if (_wrongPin) setState(() => _wrongPin = false);
+                    },
+                    decoration: InputDecoration(
+                      labelText: 'PIN de Acesso',
+                      errorText: _wrongPin ? 'PIN incorreto' : null,
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
+                          size: 16,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscure = !_obscure),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: _tryUnlock,
+                      icon: const Icon(LucideIcons.key, size: 16),
+                      label: const Text('Desbloquear'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

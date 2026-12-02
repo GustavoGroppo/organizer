@@ -126,6 +126,89 @@ create extension if not exists "pgcrypto";
     }
   }
 
+  Future<void> _openPinDialog() async {
+    final c = widget.controller;
+    final pinCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    String? errorMsg;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => AlertDialog(
+          title: Text(c.hasAppPin ? 'Alterar PIN de Acesso' : 'Definir PIN de Acesso'),
+          content: SizedBox(
+            width: 340,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Protege a abertura casual no navegador ou PC compartilhado. Escolha de 4 a 12 caracteres.',
+                  style: TextStyle(color: AxisColors.textSecondary, fontSize: 12.5),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: pinCtrl,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  decoration: const InputDecoration(
+                    labelText: 'Novo PIN',
+                    hintText: 'Ex: 4829',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: confirmCtrl,
+                  obscureText: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirmar PIN',
+                  ),
+                ),
+                if (errorMsg != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    errorMsg!,
+                    style: const TextStyle(color: AxisColors.rose, fontSize: 12),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final pin = pinCtrl.text.trim();
+                final confirm = confirmCtrl.text.trim();
+                if (pin.length < 4) {
+                  setModalState(() => errorMsg = 'Use pelo menos 4 caracteres.');
+                  return;
+                }
+                if (pin != confirm) {
+                  setModalState(() => errorMsg = 'Os PINs não conferem.');
+                  return;
+                }
+                await c.setAppPin(pin);
+                if (ctx.mounted) Navigator.of(ctx).pop();
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('PIN de acesso salvo neste dispositivo!')),
+                  );
+                }
+              },
+              child: const Text('Salvar PIN'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
@@ -303,6 +386,83 @@ create extension if not exists "pgcrypto";
                   ],
                 ),
               ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Card Segurança & Acesso Privado (PIN Local + Vercel / Supabase)
+        AxisCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(LucideIcons.shieldCheck,
+                      color: AxisColors.sky, size: 18),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Segurança & Acesso Privado',
+                      style: TextStyle(
+                        color: AxisColors.textPrimary,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  AxisStatusPill(
+                    label: c.hasAppPin ? 'PIN Ativo' : 'Sem PIN',
+                    color:
+                        c.hasAppPin ? AxisColors.emerald : AxisColors.textMuted,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                '• Seus dados reais ficam protegidos no Supabase por e-mail/senha + RLS: quem abrir a URL pública sem login só vê o ambiente vazio/local.\n'
+                '• Ative um PIN local abaixo para bloquear o app rapidamente no PC do trabalho ou celular.\n'
+                '• Camada extra na URL da Vercel (grátis): conecte um domínio próprio via Cloudflare Zero Trust Access.',
+                style: TextStyle(
+                  color: AxisColors.textSecondary,
+                  fontSize: 12.5,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: _openPinDialog,
+                    icon: const Icon(LucideIcons.key, size: 15),
+                    label: Text(
+                        c.hasAppPin ? 'Alterar PIN' : 'Definir PIN de Acesso'),
+                  ),
+                  if (c.hasAppPin) ...[
+                    OutlinedButton.icon(
+                      onPressed: c.lockApp,
+                      icon: const Icon(LucideIcons.lock, size: 15),
+                      label: const Text('Bloquear Tela Agora'),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        await c.setAppPin(null);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('PIN removido.')),
+                          );
+                        }
+                      },
+                      child: const Text(
+                        'Remover PIN',
+                        style: TextStyle(color: AxisColors.rose),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),

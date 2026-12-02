@@ -120,10 +120,16 @@ create table if not exists public.axis_payroll_profiles (
   alimony_deduction double precision not null default 0,
   vr_benefit double precision not null default 0,
   vr_deduction double precision not null default 0,
+  vr_deduction_percent double precision not null default 0,
   va_benefit double precision not null default 0,
   va_deduction double precision not null default 0,
   health_plan_deduction double precision not null default 0,
+  health_plan_unit_value double precision not null default 0,
+  health_plan_lives integer not null default 1,
+  health_plan_copay double precision not null default 0,
   dental_plan_deduction double precision not null default 0,
+  dental_plan_unit_value double precision not null default 0,
+  dental_plan_lives integer not null default 1,
   vt_enabled boolean not null default false,
   vt_received double precision not null default 0,
   other_deductions double precision not null default 0,
@@ -144,6 +150,9 @@ create table if not exists public.axis_investments (
   current_balance double precision not null default 0,
   monthly_contribution double precision not null default 0,
   cdi_percentage double precision not null default 100,
+  rate_mode text not null default 'cdi',
+  monthly_rate_percent double precision not null default 0,
+  count_business_days_only boolean not null default true,
   tax_exempt boolean not null default false,
   start_date text not null,
   goal_amount double precision not null default 0,
@@ -229,3 +238,17 @@ create index if not exists idx_axis_tx_updated on public.axis_transactions (user
 create index if not exists idx_axis_tx_date on public.axis_transactions (user_id, due_date);
 create index if not exists idx_axis_debts_updated on public.axis_debts (user_id, updated_at);
 create index if not exists idx_axis_inv_updated on public.axis_investments (user_id, updated_at);
+
+-- Migração segura para bancos já existentes (idempotente)
+alter table public.axis_payroll_profiles
+  add column if not exists vr_deduction_percent double precision not null default 0,
+  add column if not exists health_plan_unit_value double precision not null default 0,
+  add column if not exists health_plan_lives integer not null default 1,
+  add column if not exists health_plan_copay double precision not null default 0,
+  add column if not exists dental_plan_unit_value double precision not null default 0,
+  add column if not exists dental_plan_lives integer not null default 1;
+
+alter table public.axis_investments
+  add column if not exists rate_mode text not null default 'cdi',
+  add column if not exists monthly_rate_percent double precision not null default 1.0,
+  add column if not exists count_business_days_only boolean not null default true;

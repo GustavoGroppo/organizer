@@ -42,10 +42,29 @@ class AppDatabase {
 
     return openDatabase(
       dbPath,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await _createTables(db);
         await _seedInitialDemo(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          for (final stmt in const [
+            'ALTER TABLE axis_payroll_profiles ADD COLUMN vr_deduction_percent REAL NOT NULL DEFAULT 0',
+            'ALTER TABLE axis_payroll_profiles ADD COLUMN health_plan_unit_value REAL NOT NULL DEFAULT 0',
+            'ALTER TABLE axis_payroll_profiles ADD COLUMN health_plan_lives INTEGER NOT NULL DEFAULT 1',
+            'ALTER TABLE axis_payroll_profiles ADD COLUMN health_plan_copay REAL NOT NULL DEFAULT 0',
+            'ALTER TABLE axis_payroll_profiles ADD COLUMN dental_plan_unit_value REAL NOT NULL DEFAULT 0',
+            'ALTER TABLE axis_payroll_profiles ADD COLUMN dental_plan_lives INTEGER NOT NULL DEFAULT 1',
+            "ALTER TABLE axis_investments ADD COLUMN rate_mode TEXT NOT NULL DEFAULT 'cdi'",
+            'ALTER TABLE axis_investments ADD COLUMN monthly_rate_percent REAL NOT NULL DEFAULT 0',
+            'ALTER TABLE axis_investments ADD COLUMN count_business_days_only INTEGER NOT NULL DEFAULT 1',
+          ]) {
+            try {
+              await db.execute(stmt);
+            } catch (_) {}
+          }
+        }
       },
     );
   }
@@ -149,10 +168,16 @@ class AppDatabase {
         alimony_deduction REAL NOT NULL DEFAULT 0,
         vr_benefit REAL NOT NULL DEFAULT 0,
         vr_deduction REAL NOT NULL DEFAULT 0,
+        vr_deduction_percent REAL NOT NULL DEFAULT 0,
         va_benefit REAL NOT NULL DEFAULT 0,
         va_deduction REAL NOT NULL DEFAULT 0,
         health_plan_deduction REAL NOT NULL DEFAULT 0,
+        health_plan_unit_value REAL NOT NULL DEFAULT 0,
+        health_plan_lives INTEGER NOT NULL DEFAULT 1,
+        health_plan_copay REAL NOT NULL DEFAULT 0,
         dental_plan_deduction REAL NOT NULL DEFAULT 0,
+        dental_plan_unit_value REAL NOT NULL DEFAULT 0,
+        dental_plan_lives INTEGER NOT NULL DEFAULT 1,
         vt_enabled INTEGER NOT NULL DEFAULT 0,
         vt_received REAL NOT NULL DEFAULT 0,
         other_deductions REAL NOT NULL DEFAULT 0,
@@ -172,6 +197,9 @@ class AppDatabase {
         current_balance REAL NOT NULL DEFAULT 0,
         monthly_contribution REAL NOT NULL DEFAULT 0,
         cdi_percentage REAL NOT NULL DEFAULT 100,
+        rate_mode TEXT NOT NULL DEFAULT 'cdi',
+        monthly_rate_percent REAL NOT NULL DEFAULT 0,
+        count_business_days_only INTEGER NOT NULL DEFAULT 1,
         tax_exempt INTEGER NOT NULL DEFAULT 0,
         start_date TEXT NOT NULL,
         goal_amount REAL NOT NULL DEFAULT 0,

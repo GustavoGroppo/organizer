@@ -443,10 +443,16 @@ class PayrollProfileModel {
   final double alimonyDeduction;
   final double vrBenefit;
   final double vrDeduction;
+  final double vrDeductionPercent;
   final double vaBenefit;
   final double vaDeduction;
   final double healthPlanDeduction;
+  final double healthPlanUnitValue;
+  final int healthPlanLives;
+  final double healthPlanCopay;
   final double dentalPlanDeduction;
+  final double dentalPlanUnitValue;
+  final int dentalPlanLives;
   final bool vtEnabled;
   final double vtReceived;
   final double otherDeductions;
@@ -464,10 +470,16 @@ class PayrollProfileModel {
     this.alimonyDeduction = 0,
     this.vrBenefit = 0,
     this.vrDeduction = 0,
+    this.vrDeductionPercent = 0,
     this.vaBenefit = 0,
     this.vaDeduction = 0,
     this.healthPlanDeduction = 0,
+    this.healthPlanUnitValue = 0,
+    this.healthPlanLives = 1,
+    this.healthPlanCopay = 0,
     this.dentalPlanDeduction = 0,
+    this.dentalPlanUnitValue = 0,
+    this.dentalPlanLives = 1,
     this.vtEnabled = false,
     this.vtReceived = 0,
     this.otherDeductions = 0,
@@ -477,6 +489,19 @@ class PayrollProfileModel {
     this.deletedAt,
   });
 
+  double get effectiveVrDeduction => vrDeductionPercent > 0
+      ? (vrBenefit * (vrDeductionPercent / 100.0))
+      : vrDeduction;
+
+  double get effectiveHealthPlanDeduction =>
+      (healthPlanUnitValue > 0 || healthPlanCopay > 0)
+          ? ((healthPlanUnitValue * healthPlanLives) + healthPlanCopay)
+          : healthPlanDeduction;
+
+  double get effectiveDentalPlanDeduction => dentalPlanUnitValue > 0
+      ? (dentalPlanUnitValue * dentalPlanLives)
+      : dentalPlanDeduction;
+
   PayrollProfileModel copyWith({
     String? title,
     double? grossSalary,
@@ -485,10 +510,16 @@ class PayrollProfileModel {
     double? alimonyDeduction,
     double? vrBenefit,
     double? vrDeduction,
+    double? vrDeductionPercent,
     double? vaBenefit,
     double? vaDeduction,
     double? healthPlanDeduction,
+    double? healthPlanUnitValue,
+    int? healthPlanLives,
+    double? healthPlanCopay,
     double? dentalPlanDeduction,
+    double? dentalPlanUnitValue,
+    int? dentalPlanLives,
     bool? vtEnabled,
     double? vtReceived,
     double? otherDeductions,
@@ -506,10 +537,16 @@ class PayrollProfileModel {
       alimonyDeduction: alimonyDeduction ?? this.alimonyDeduction,
       vrBenefit: vrBenefit ?? this.vrBenefit,
       vrDeduction: vrDeduction ?? this.vrDeduction,
+      vrDeductionPercent: vrDeductionPercent ?? this.vrDeductionPercent,
       vaBenefit: vaBenefit ?? this.vaBenefit,
       vaDeduction: vaDeduction ?? this.vaDeduction,
       healthPlanDeduction: healthPlanDeduction ?? this.healthPlanDeduction,
+      healthPlanUnitValue: healthPlanUnitValue ?? this.healthPlanUnitValue,
+      healthPlanLives: healthPlanLives ?? this.healthPlanLives,
+      healthPlanCopay: healthPlanCopay ?? this.healthPlanCopay,
       dentalPlanDeduction: dentalPlanDeduction ?? this.dentalPlanDeduction,
+      dentalPlanUnitValue: dentalPlanUnitValue ?? this.dentalPlanUnitValue,
+      dentalPlanLives: dentalPlanLives ?? this.dentalPlanLives,
       vtEnabled: vtEnabled ?? this.vtEnabled,
       vtReceived: vtReceived ?? this.vtReceived,
       otherDeductions: otherDeductions ?? this.otherDeductions,
@@ -530,11 +567,17 @@ class PayrollProfileModel {
         'dependents_count': dependentsCount,
         'alimony_deduction': alimonyDeduction,
         'vr_benefit': vrBenefit,
-        'vr_deduction': vrDeduction,
+        'vr_deduction': effectiveVrDeduction,
+        'vr_deduction_percent': vrDeductionPercent,
         'va_benefit': vaBenefit,
         'va_deduction': vaDeduction,
-        'health_plan_deduction': healthPlanDeduction,
-        'dental_plan_deduction': dentalPlanDeduction,
+        'health_plan_deduction': effectiveHealthPlanDeduction,
+        'health_plan_unit_value': healthPlanUnitValue,
+        'health_plan_lives': healthPlanLives,
+        'health_plan_copay': healthPlanCopay,
+        'dental_plan_deduction': effectiveDentalPlanDeduction,
+        'dental_plan_unit_value': dentalPlanUnitValue,
+        'dental_plan_lives': dentalPlanLives,
         'vt_enabled': forSqlite ? (vtEnabled ? 1 : 0) : vtEnabled,
         'vt_received': vtReceived,
         'other_deductions': otherDeductions,
@@ -548,6 +591,22 @@ class PayrollProfileModel {
   factory PayrollProfileModel.fromMap(Map<String, dynamic> map) {
     final vtRaw = map['vt_enabled'];
     final consRaw = map['auto_include_consignado'];
+    final vrBen = (map['vr_benefit'] as num?)?.toDouble() ?? 0;
+    final vrDed = (map['vr_deduction'] as num?)?.toDouble() ?? 0;
+    final vrPctRaw = (map['vr_deduction_percent'] as num?)?.toDouble();
+    final vrPct = vrPctRaw ?? (vrBen > 0 && vrDed > 0 ? (vrDed / vrBen) * 100 : 0.0);
+
+    final healthDed = (map['health_plan_deduction'] as num?)?.toDouble() ?? 0;
+    final healthUnit =
+        (map['health_plan_unit_value'] as num?)?.toDouble() ?? healthDed;
+    final healthLives = (map['health_plan_lives'] as num?)?.toInt() ?? 1;
+    final healthCopay = (map['health_plan_copay'] as num?)?.toDouble() ?? 0;
+
+    final dentalDed = (map['dental_plan_deduction'] as num?)?.toDouble() ?? 0;
+    final dentalUnit =
+        (map['dental_plan_unit_value'] as num?)?.toDouble() ?? dentalDed;
+    final dentalLives = (map['dental_plan_lives'] as num?)?.toInt() ?? 1;
+
     return PayrollProfileModel(
       id: map['id'] as String,
       title: (map['title'] as String?) ?? 'Salário CLT Principal',
@@ -556,14 +615,18 @@ class PayrollProfileModel {
           (map['other_taxable_income'] as num?)?.toDouble() ?? 0,
       dependentsCount: (map['dependents_count'] as num?)?.toInt() ?? 0,
       alimonyDeduction: (map['alimony_deduction'] as num?)?.toDouble() ?? 0,
-      vrBenefit: (map['vr_benefit'] as num?)?.toDouble() ?? 0,
-      vrDeduction: (map['vr_deduction'] as num?)?.toDouble() ?? 0,
+      vrBenefit: vrBen,
+      vrDeduction: vrDed,
+      vrDeductionPercent: vrPct,
       vaBenefit: (map['va_benefit'] as num?)?.toDouble() ?? 0,
       vaDeduction: (map['va_deduction'] as num?)?.toDouble() ?? 0,
-      healthPlanDeduction:
-          (map['health_plan_deduction'] as num?)?.toDouble() ?? 0,
-      dentalPlanDeduction:
-          (map['dental_plan_deduction'] as num?)?.toDouble() ?? 0,
+      healthPlanDeduction: healthDed,
+      healthPlanUnitValue: healthUnit,
+      healthPlanLives: healthLives,
+      healthPlanCopay: healthCopay,
+      dentalPlanDeduction: dentalDed,
+      dentalPlanUnitValue: dentalUnit,
+      dentalPlanLives: dentalLives,
       vtEnabled: vtRaw == true || vtRaw == 1,
       vtReceived: (map['vt_received'] as num?)?.toDouble() ?? 0,
       otherDeductions: (map['other_deductions'] as num?)?.toDouble() ?? 0,
@@ -585,6 +648,9 @@ class InvestmentModel {
   final double currentBalance;
   final double monthlyContribution;
   final double cdiPercentage;
+  final String rateMode; // 'cdi' | 'monthly'
+  final double monthlyRatePercent;
+  final bool countBusinessDaysOnly;
   final bool taxExempt;
   final String startDate; // YYYY-MM-DD
   final double goalAmount;
@@ -601,6 +667,9 @@ class InvestmentModel {
     required this.currentBalance,
     this.monthlyContribution = 0,
     required this.cdiPercentage,
+    this.rateMode = 'cdi',
+    this.monthlyRatePercent = 0,
+    this.countBusinessDaysOnly = true,
     this.taxExempt = false,
     required this.startDate,
     this.goalAmount = 0,
@@ -617,6 +686,9 @@ class InvestmentModel {
     double? currentBalance,
     double? monthlyContribution,
     double? cdiPercentage,
+    String? rateMode,
+    double? monthlyRatePercent,
+    bool? countBusinessDaysOnly,
     bool? taxExempt,
     String? startDate,
     double? goalAmount,
@@ -633,6 +705,10 @@ class InvestmentModel {
       currentBalance: currentBalance ?? this.currentBalance,
       monthlyContribution: monthlyContribution ?? this.monthlyContribution,
       cdiPercentage: cdiPercentage ?? this.cdiPercentage,
+      rateMode: rateMode ?? this.rateMode,
+      monthlyRatePercent: monthlyRatePercent ?? this.monthlyRatePercent,
+      countBusinessDaysOnly:
+          countBusinessDaysOnly ?? this.countBusinessDaysOnly,
       taxExempt: taxExempt ?? this.taxExempt,
       startDate: startDate ?? this.startDate,
       goalAmount: goalAmount ?? this.goalAmount,
@@ -651,6 +727,10 @@ class InvestmentModel {
         'current_balance': currentBalance,
         'monthly_contribution': monthlyContribution,
         'cdi_percentage': cdiPercentage,
+        'rate_mode': rateMode,
+        'monthly_rate_percent': monthlyRatePercent,
+        'count_business_days_only':
+            forSqlite ? (countBusinessDaysOnly ? 1 : 0) : countBusinessDaysOnly,
         'tax_exempt': forSqlite ? (taxExempt ? 1 : 0) : taxExempt,
         'start_date': startDate,
         'goal_amount': goalAmount,
@@ -662,6 +742,7 @@ class InvestmentModel {
 
   factory InvestmentModel.fromMap(Map<String, dynamic> map) {
     final exemptRaw = map['tax_exempt'];
+    final bizRaw = map['count_business_days_only'];
     return InvestmentModel(
       id: map['id'] as String,
       name: map['name'] as String,
@@ -671,6 +752,10 @@ class InvestmentModel {
       monthlyContribution:
           (map['monthly_contribution'] as num?)?.toDouble() ?? 0,
       cdiPercentage: (map['cdi_percentage'] as num?)?.toDouble() ?? 100,
+      rateMode: (map['rate_mode'] as String?) ?? 'cdi',
+      monthlyRatePercent:
+          (map['monthly_rate_percent'] as num?)?.toDouble() ?? 0,
+      countBusinessDaysOnly: bizRaw == null ? true : (bizRaw == true || bizRaw == 1),
       taxExempt: exemptRaw == true || exemptRaw == 1,
       startDate: (map['start_date'] as String?) ?? '2025-01-01',
       goalAmount: (map['goal_amount'] as num?)?.toDouble() ?? 0,

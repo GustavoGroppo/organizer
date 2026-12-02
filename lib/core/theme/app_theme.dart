@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 class AxisColors {
   AxisColors._();
 
-  // Deep Obsidian Surfaces (NO purple/violet tints)
-  static const Color bgCanvas = Color(0xFF0A0D12);
-  static const Color bgRail = Color(0xFF0E1219);
-  static const Color surface1 = Color(0xFF141923);
-  static const Color surface2 = Color(0xFF1B2230);
-  static const Color surface3 = Color(0xFF232C3D);
+  // Deep Minimalist Obsidian Surfaces (NO purple/violet tints)
+  static const Color bgCanvas = Color(0xFF080A0E);
+  static const Color bgRail = Color(0xFF0B0E14);
+  static const Color surface1 = Color(0xFF10141C);
+  static const Color surface2 = Color(0xFF171C27);
+  static const Color surface3 = Color(0xFF1F2634);
 
-  // Borders
-  static const Color border = Color(0xFF232B3A);
-  static const Color borderStrong = Color(0xFF323D52);
+  // Hairline Borders
+  static const Color border = Color(0xFF1E2533);
+  static const Color borderStrong = Color(0xFF2D374B);
 
   // Typography
   static const Color textPrimary = Color(0xFFF1F5F9);

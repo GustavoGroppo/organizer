@@ -294,14 +294,20 @@ $financialContext
           monthlyContribution: inv.monthlyContribution,
           cdiAnnualRate: cdiAnnualRate,
           cdiPercentage: inv.cdiPercentage,
+          rateMode: inv.rateMode,
+          monthlyRatePercent: inv.monthlyRatePercent,
+          countBusinessDaysOnly: inv.countBusinessDaysOnly,
           taxExempt: inv.taxExempt,
           startDate: AxisFormat.parseIsoDate(inv.startDate),
         );
         totalInv += inv.currentBalance;
         totalMonthlyYield += summary.monthlyNetEarnings;
         final inst = maskInstitutions ? 'Instituição' : inv.institution;
+        final rateDesc = inv.rateMode == 'monthly'
+            ? '${inv.monthlyRatePercent.toStringAsFixed(2)}% a.m.'
+            : '${inv.cdiPercentage.toStringAsFixed(0)}% do CDI';
         buf.writeln(
-          '- ${inv.name} ($inst): Saldo ${AxisFormat.brl(inv.currentBalance)} a ${inv.cdiPercentage.toStringAsFixed(0)}% do CDI (rende ~${AxisFormat.brl(summary.monthlyNetEarnings)}/mês líq.)',
+          '- ${inv.name} ($inst): Saldo ${AxisFormat.brl(inv.currentBalance)} a $rateDesc (rende ~${AxisFormat.brl(summary.monthlyNetEarnings)}/mês líq.)',
         );
       }
       buf.writeln(
@@ -403,6 +409,9 @@ $financialContext
           monthlyContribution: inv.monthlyContribution,
           cdiAnnualRate: cdiAnnualRate,
           cdiPercentage: inv.cdiPercentage,
+          rateMode: inv.rateMode,
+          monthlyRatePercent: inv.monthlyRatePercent,
+          countBusinessDaysOnly: inv.countBusinessDaysOnly,
           taxExempt: inv.taxExempt,
           startDate: AxisFormat.parseIsoDate(inv.startDate),
         ).monthlyNetEarnings;

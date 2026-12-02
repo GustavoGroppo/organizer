@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/finance_models.dart';
 import '../../data/state/finance_controller.dart';
 import '../widgets/axis_components.dart';
+import '../widgets/category_manager_dialog.dart';
 
 class BudgetsScreen extends StatefulWidget {
   final FinanceController controller;
@@ -189,6 +190,15 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              OutlinedButton.icon(
+                onPressed: () => showAdaptiveAxisSheet(
+                  context: context,
+                  maxWidth: 680,
+                  child: CategoryManagerDialog(controller: c),
+                ),
+                icon: const Icon(LucideIcons.layers, size: 15),
+                label: const Text('Categorias'),
+              ),
               OutlinedButton.icon(
                 onPressed: () async {
                   final copied = await c.copyBudgetsFromPreviousMonth();

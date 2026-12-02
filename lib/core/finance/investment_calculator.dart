@@ -3,7 +3,7 @@ import 'dart:math' as math;
 class InvestmentYieldSummary {
   final double annualGrossRate; // % a.a.
   final double monthlyGrossRate; // % a.m.
-  final double dailyGrossRate; // % por dia útil (252 d.u./ano)
+  final double dailyGrossRate; // % por dia (útil ou corrido)
   final double irRatePercent; // 22.5, 20, 17.5, 15 ou 0 (isento)
   final double dailyNetEarnings;
   final double monthlyNetEarnings;
@@ -46,6 +46,9 @@ class InvestmentCalculator {
     required double monthlyContribution,
     required double cdiAnnualRate, // ex: 14.15
     required double cdiPercentage, // ex: 100, 110, 115
+    String rateMode = 'cdi', // 'cdi' | 'monthly'
+    double monthlyRatePercent = 0, // usado quando rateMode == 'monthly'
+    bool countBusinessDaysOnly = true, // true = 252 d.u./ano, false = 365 d.c./ano
     required bool taxExempt,
     required DateTime startDate,
     DateTime? referenceDate,
@@ -53,12 +56,22 @@ class InvestmentCalculator {
     final now = referenceDate ?? DateTime.now();
     final holdingDays = math.max(1, now.difference(startDate).inDays);
 
-    final annualEffectiveDecimal = (cdiAnnualRate / 100.0) * (cdiPercentage / 100.0);
-    final annualRatePercent = annualEffectiveDecimal * 100.0;
+    late final double annualEffectiveDecimal;
+    late final double monthlyDecimal;
 
-    // Equivalência composta padrão mercado BR: (1 + anual)^(1/12) - 1 e (1 + anual)^(1/252) - 1
-    final monthlyDecimal = math.pow(1 + annualEffectiveDecimal, 1 / 12.0) - 1.0;
-    final dailyDecimal = math.pow(1 + annualEffectiveDecimal, 1 / 252.0) - 1.0;
+    if (rateMode == 'monthly') {
+      monthlyDecimal = math.max(0.0, monthlyRatePercent) / 100.0;
+      annualEffectiveDecimal = math.pow(1 + monthlyDecimal, 12) - 1.0;
+    } else {
+      annualEffectiveDecimal =
+          (cdiAnnualRate / 100.0) * (cdiPercentage / 100.0);
+      monthlyDecimal = math.pow(1 + annualEffectiveDecimal, 1 / 12.0) - 1.0;
+    }
+
+    final annualRatePercent = annualEffectiveDecimal * 100.0;
+    final daysPerYear = countBusinessDaysOnly ? 252.0 : 365.0;
+    final dailyDecimal =
+        math.pow(1 + annualEffectiveDecimal, 1 / daysPerYear) - 1.0;
 
     final irPercent = regressiveIrRate(
       holdingDays: holdingDays,
@@ -69,7 +82,6 @@ class InvestmentCalculator {
     final dailyNet = currentBalance * dailyDecimal * netMultiplier;
     final monthlyNet = currentBalance * monthlyDecimal * netMultiplier;
 
-    // Rendimento líquido em 12 meses sobre o saldo atual + aportes mensais
     final netMonthlyDecimal = monthlyDecimal * netMultiplier;
     final proj12 = projectBalance(
       principal: currentBalance,

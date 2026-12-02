@@ -264,6 +264,7 @@ class SupabaseSyncService {
     'vt_enabled',
     'auto_include_consignado',
     'tax_exempt',
+    'count_business_days_only',
   };
 
   static Map<String, dynamic> _toSqliteRow(

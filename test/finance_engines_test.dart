@@ -43,6 +43,59 @@ void main() {
         closeTo(result.netSalary + 880.00 + 320.00, 0.01),
       );
     });
+
+    test('computes 13th salary installments and vacation with abono & 13th advance', () {
+      final res13 = CltCalculator.calculate13thSalary(
+        grossSalary: 6000.00,
+        monthsWorked: 12,
+        dependentsCount: 0,
+      );
+      expect(res13.proportionalGross, closeTo(6000.00, 0.01));
+      expect(res13.firstInstallment, closeTo(3000.00, 0.01));
+      expect(res13.inssDiscount, greaterThan(600));
+      expect(res13.secondInstallment,
+          closeTo(6000.00 - 3000.00 - res13.inssDiscount - res13.irrfDiscount, 0.02));
+      expect(res13.fgtsTotal, closeTo(480.00, 0.01));
+
+      final vacFull = CltCalculator.calculateVacation(
+        grossSalary: 6000.00,
+        vacationDays: 30,
+        sellTenDays: false,
+      );
+      expect(vacFull.vacationGross, closeTo(6000.00, 0.01));
+      expect(vacFull.constitutionalOneThird, closeTo(2000.00, 0.01));
+
+      final vacSold = CltCalculator.calculateVacation(
+        grossSalary: 6000.00,
+        vacationDays: 20,
+        sellTenDays: true,
+        advance13thFirst: true,
+      );
+      expect(vacSold.vacationDays, 20);
+      expect(vacSold.abonoGross, closeTo(2000.00, 0.01));
+      expect(vacSold.abonoOneThird, closeTo(666.67, 0.01));
+      expect(vacSold.thirteenthAdvance, closeTo(3000.00, 0.01));
+      expect(vacSold.totalNet, greaterThan(vacFull.totalNet));
+    });
+
+    test('calculates VR percentage, medical lives + copay, and dental lives', () {
+      const profile = PayrollProfileModel(
+        id: 'p1',
+        title: 'CLT',
+        grossSalary: 5000.00,
+        vrBenefit: 1000.00,
+        vrDeductionPercent: 6.5,
+        healthPlanUnitValue: 130.00,
+        healthPlanLives: 3,
+        healthPlanCopay: 75.50,
+        dentalPlanUnitValue: 22.00,
+        dentalPlanLives: 3,
+        updatedAt: '2026-12-01T00:00:00Z',
+      );
+      expect(profile.effectiveVrDeduction, closeTo(65.00, 0.01));
+      expect(profile.effectiveHealthPlanDeduction, closeTo(465.50, 0.01));
+      expect(profile.effectiveDentalPlanDeduction, closeTo(66.00, 0.01));
+    });
   });
 
   group('InvestmentCalculator', () {
@@ -72,6 +125,38 @@ void main() {
         referenceDate: ref,
       );
       expect(lci.irRatePercent, 0.0);
+    });
+
+    test('supports monthly rate mode and 252 business days vs 365 calendar days', () {
+      final ref = DateTime(2026, 12, 1);
+      final businessDays = InvestmentCalculator.calculate(
+        currentBalance: 10000.0,
+        monthlyContribution: 0,
+        cdiAnnualRate: 14.15,
+        cdiPercentage: 100.0,
+        rateMode: 'monthly',
+        monthlyRatePercent: 1.0,
+        countBusinessDaysOnly: true,
+        taxExempt: true,
+        startDate: ref.subtract(const Duration(days: 30)),
+        referenceDate: ref,
+      );
+      final calendarDays = InvestmentCalculator.calculate(
+        currentBalance: 10000.0,
+        monthlyContribution: 0,
+        cdiAnnualRate: 14.15,
+        cdiPercentage: 100.0,
+        rateMode: 'monthly',
+        monthlyRatePercent: 1.0,
+        countBusinessDaysOnly: false,
+        taxExempt: true,
+        startDate: ref.subtract(const Duration(days: 30)),
+        referenceDate: ref,
+      );
+
+      expect(businessDays.monthlyGrossRate, closeTo(1.0, 0.001));
+      expect(businessDays.monthlyNetEarnings, closeTo(100.0, 0.01));
+      expect(businessDays.dailyNetEarnings, greaterThan(calendarDays.dailyNetEarnings));
     });
   });
 
@@ -180,6 +265,61 @@ void main() {
 
       final backup = await controller.exportBackupJson();
       expect(backup.contains('Monitor Dell'), isTrue);
+      await db.close();
+    });
+
+    test('manages custom categories/subcategories and local PIN lock', () async {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      final db = AppDatabase(customPath: inMemoryDatabasePath);
+      final controller = FinanceController(database: db);
+      await controller.initialize();
+
+      // Category & subcategory CRUD
+      const customCat = CategoryModel(
+        id: 'cat_pets_test',
+        name: 'Pets',
+        iconKey: 'heart',
+        colorHex: '#10B981',
+        type: TransactionType.expense,
+        updatedAt: '2026-12-01T00:00:00Z',
+      );
+      await controller.saveCategory(customCat);
+      expect(controller.categories.any((c) => c.id == 'cat_pets_test'), isTrue);
+
+      const customSub = SubcategoryModel(
+        id: 'sub_racao_test',
+        categoryId: 'cat_pets_test',
+        name: 'Ração',
+        iconKey: 'tag',
+        updatedAt: '2026-12-01T00:00:00Z',
+      );
+      await controller.saveSubcategory(customSub);
+      expect(controller.subcategories.any((s) => s.id == 'sub_racao_test'), isTrue);
+
+      await controller.deleteSubcategory('sub_racao_test');
+      expect(controller.subcategories.any((s) => s.id == 'sub_racao_test'), isFalse);
+
+      await controller.deleteCategory('cat_pets_test');
+      expect(controller.categories.any((c) => c.id == 'cat_pets_test'), isFalse);
+
+      // Local PIN lock lifecycle
+      expect(controller.hasAppPin, isFalse);
+      expect(controller.isLocked, isFalse);
+
+      await controller.setAppPin('4829');
+      expect(controller.hasAppPin, isTrue);
+
+      controller.lockApp();
+      expect(controller.isLocked, isTrue);
+      expect(controller.unlockWithPin('0000'), isFalse);
+      expect(controller.isLocked, isTrue);
+      expect(controller.unlockWithPin('4829'), isTrue);
+      expect(controller.isLocked, isFalse);
+
+      await controller.setAppPin(null);
+      expect(controller.hasAppPin, isFalse);
+
       await db.close();
     });
   });

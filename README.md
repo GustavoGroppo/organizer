@@ -42,6 +42,14 @@ Aplicativo nativo completo, minimalista e em **modo escuro**, criado para organi
 3. Em **Configurações -> Sincronização em Nuvem** no Áxis Finance, informe a **Project URL**, a **Anon Key** e faça login com o mesmo e-mail e senha nos 3 aparelhos.
 4. O app funciona offline via SQLite (`axis_finance.db`) e sincroniza automaticamente quando houver conexão. Também possui **Exportação/Importação de Backup (.json)**.
 
+## Uso no PC da Empresa (Sem `.exe` — App Instalável PWA)
+
+Se o antivírus da empresa bloquear arquivos `.exe`, você pode usar o **Áxis Finance como aplicativo de janela própria no Windows via Edge/Chrome** mantendo este repositório **Privado**:
+
+1. A cada commit na `main`, o workflow [deploy-pwa.yml](.github/workflows/deploy-pwa.yml) gera o app web autônomo na branch **`pwa-dist`** (sem depender de CDN externa).
+2. Conecte este repositório na **Vercel** (`https://vercel.com/new`) ou **Cloudflare Pages** selecionando a branch **`pwa-dist`** (Framework: *Other*, sem comando de build).
+3. Abra o link gerado no **Microsoft Edge** ou **Google Chrome** e clique no ícone **Instalar aplicativo** na barra de endereços — ele cria o ícone do **Áxis Finance** no Menu Iniciar e Barra de Tarefas sem nenhum `.exe`!
+
 ## Compilação Nativa (Windows `.exe` e Android `.apk`)
 
 O repositório inclui o workflow GitHub Actions [.github/workflows/build-releases.yml](.github/workflows/build-releases.yml) que gera automaticamente:

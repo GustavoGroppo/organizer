@@ -1,4 +1,4 @@
-name: Deploy App Instalavel (GitHub Pages PWA)
+name: Build & Publish PWA Bundle (pwa-dist)
 
 on:
   push:
@@ -6,19 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  contents: write
 
 jobs:
-  build_and_deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build_pwa:
+    name: Build PWA Bundle (Private Repo Ready)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,15 +19,27 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build web --release --base-href "/organizer/"
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - run: flutter test
+      - run: flutter build web --release --base-href "/" --no-web-resources-cdn
+      - name: Add SPA routing config for Vercel & Cloudflare
+        run: |
+          cat << 'EOF' > build/web/vercel.json
+          {
+            "cleanUrls": true,
+            "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+          }
+          EOF
+          cp build/web/index.html build/web/404.html
+      - name: Package PWA ZIP
+        run: cd build/web && zip -r ../../axis-finance-pwa-web.zip .
+      - uses: actions/upload-artifact@v4
         with:
-          enablement: true
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+          name: axis-finance-pwa-web
+          path: axis-finance-pwa-web.zip
+      - name: Publish static bundle to pwa-dist branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: build/web
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build/web
+          publish_branch: pwa-dist
+          force_orphan: true

@@ -1,0 +1,400 @@
+import 'dart:convert';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../core/theme/app_theme.dart';
+import '../../data/state/finance_controller.dart';
+import '../widgets/axis_components.dart';
+import '../widgets/category_manager_dialog.dart';
+
+class SettingsScreen extends StatefulWidget {
+  final FinanceController controller;
+
+  const SettingsScreen({super.key, required this.controller});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late TextEditingController _sbUrlCtrl;
+  late TextEditingController _sbKeyCtrl;
+  late TextEditingController _sbEmailCtrl;
+  final _sbPassCtrl = TextEditingController();
+  bool _authBusy = false;
+
+  static const String _supabaseSqlSnippet = '''
+-- Execute no SQL Editor do seu projeto Supabase gratuito
+-- (Consulte o arquivo docs/supabase_schema.sql no repositório para o script completo)
+create extension if not exists "pgcrypto";
+-- As 9 tabelas axis_* com RLS por auth.uid() garantem sincronização segura entre PC Trabalho, PC Casa e Android.
+''';
+
+  @override
+  void initState() {
+    super.initState();
+    final sb = widget.controller.supabaseConfig;
+    _sbUrlCtrl = TextEditingController(text: sb.url);
+    _sbKeyCtrl = TextEditingController(text: sb.anonKey);
+    _sbEmailCtrl = TextEditingController(text: sb.email);
+  }
+
+  @override
+  void dispose() {
+    _sbUrlCtrl.dispose();
+    _sbKeyCtrl.dispose();
+    _sbEmailCtrl.dispose();
+    _sbPassCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _authAction(bool isSignUp) async {
+    setState(() => _authBusy = true);
+    try {
+      if (isSignUp) {
+        await widget.controller.signUpSupabase(
+          url: _sbUrlCtrl.text,
+          anonKey: _sbKeyCtrl.text,
+          email: _sbEmailCtrl.text,
+          password: _sbPassCtrl.text,
+        );
+      } else {
+        await widget.controller.signInSupabase(
+          url: _sbUrlCtrl.text,
+          anonKey: _sbKeyCtrl.text,
+          email: _sbEmailCtrl.text,
+          password: _sbPassCtrl.text,
+        );
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Conectado e sincronizado com sucesso!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _authBusy = false);
+    }
+  }
+
+  Future<void> _exportJson() async {
+    final jsonStr = await widget.controller.exportBackupJson();
+    final bytes = Uint8List.fromList(utf8.encode(jsonStr));
+    final savedUri = await FilePicker.saveFile(
+      dialogTitle: 'Salvar Backup Áxis Finance',
+      fileName: 'axis_finance_backup.json',
+      bytes: bytes,
+      mimeType: 'application/json',
+    );
+    if (savedUri != null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Backup salvo com sucesso (${savedUri.path})')),
+        );
+      }
+    } else {
+      await Clipboard.setData(ClipboardData(text: jsonStr));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Backup JSON copiado para a área de transferência!')),
+        );
+      }
+    }
+  }
+
+  Future<void> _importJson() async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    final content = utf8.decode(bytes);
+
+    await widget.controller.importBackupJson(content);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Backup restaurado com sucesso!')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    final isWide = MediaQuery.of(context).size.width >= 860;
+    final sb = c.supabaseConfig;
+
+    return ListView(
+      padding: EdgeInsets.all(isWide ? 24 : 16),
+      children: [
+        const AxisSectionHeader(
+          title: 'Sincronização em Nuvem & Configurações',
+          subtitle:
+              'Mantenha PC do trabalho, PC de casa e Celular Android sincronizados em tempo real',
+        ),
+        const SizedBox(height: 16),
+
+        // Card Supabase Cloud Sync
+        AxisCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(LucideIcons.cloud, color: AxisColors.emerald, size: 18),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Sincronização Multi-aparelho (Supabase Free)',
+                      style: TextStyle(
+                        color: AxisColors.textPrimary,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  AxisStatusPill(
+                    label: sb.isAuthenticated ? 'Conectado' : 'Offline (SQLite)',
+                    color: sb.isAuthenticated
+                        ? AxisColors.emerald
+                        : AxisColors.textMuted,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                '1) Crie um projeto grátis no Supabase • 2) Rode o script SQL (docs/supabase_schema.sql) • 3) Entre com seu e-mail e senha nos 3 aparelhos.',
+                style: TextStyle(color: AxisColors.textSecondary, fontSize: 12.5),
+              ),
+              const SizedBox(height: 14),
+              if (sb.isAuthenticated) ...[
+                AxisCard(
+                  backgroundColor: AxisColors.surface2,
+                  padding: const EdgeInsets.all(14),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Conta conectada: ${sb.email}',
+                            style: const TextStyle(
+                                color: AxisColors.textPrimary,
+                                fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            c.lastSyncStatus ??
+                                (sb.lastSyncedAt != null
+                                    ? 'Última sincronização: ${sb.lastSyncedAt}'
+                                    : 'Pronto para sincronizar'),
+                            style: const TextStyle(
+                                color: AxisColors.textMuted, fontSize: 12),
+                          ),
+                          if (c.syncError != null)
+                            Text(
+                              c.syncError!,
+                              style: const TextStyle(
+                                  color: AxisColors.rose, fontSize: 12),
+                            ),
+                        ],
+                      ),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          ElevatedButton.icon(
+                            onPressed: c.isSyncing ? null : () => c.syncNow(),
+                            icon: const Icon(LucideIcons.refreshCw, size: 15),
+                            label: Text(
+                                c.isSyncing ? 'Sincronizando...' : 'Sincronizar Agora'),
+                          ),
+                          OutlinedButton(
+                            onPressed: c.disconnectSupabase,
+                            child: const Text('Desconectar'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ] else ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _sbUrlCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Supabase Project URL',
+                          hintText: 'https://xxxx.supabase.co',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _sbKeyCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Supabase Anon Key',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _sbEmailCtrl,
+                        decoration: const InputDecoration(labelText: 'Seu E-mail'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _sbPassCtrl,
+                        obscureText: true,
+                        decoration: const InputDecoration(labelText: 'Senha'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: _authBusy ? null : () => _authAction(false),
+                      icon: const Icon(LucideIcons.cloud, size: 15),
+                      label: Text(_authBusy ? 'Conectando...' : 'Entrar e Sincronizar'),
+                    ),
+                    OutlinedButton(
+                      onPressed: _authBusy ? null : () => _authAction(true),
+                      child: const Text('Criar Conta'),
+                    ),
+                    TextButton.icon(
+                      onPressed: () async {
+                        await Clipboard.setData(
+                            const ClipboardData(text: _supabaseSqlSnippet));
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                  'Dica copiada! Use o script completo em docs/supabase_schema.sql no SQL Editor do Supabase.'),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(LucideIcons.fileText, size: 14),
+                      label: const Text('Instruções SQL'),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Card Personalização & Backup
+        AxisCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Personalização, Backup & Dados',
+                style: TextStyle(
+                  color: AxisColors.textPrimary,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => showAdaptiveAxisSheet(
+                      context: context,
+                      maxWidth: 680,
+                      child: CategoryManagerDialog(controller: c),
+                    ),
+                    icon: const Icon(LucideIcons.layers, size: 15),
+                    label: const Text('Categorias & Subcategorias'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _exportJson,
+                    icon: const Icon(LucideIcons.download, size: 15),
+                    label: const Text('Exportar Backup (.json)'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _importJson,
+                    icon: const Icon(LucideIcons.upload, size: 15),
+                    label: const Text('Importar Backup (.json)'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text('Zerar todos os dados financeiros?'),
+                          content: const Text(
+                            'Remove lançamentos, orçamentos, investimentos, dívidas e folha atual, mantendo categorias padrão.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(ctx).pop(false),
+                              child: const Text('Cancelar'),
+                            ),
+                            ElevatedButton(
+                              onPressed: () => Navigator.of(ctx).pop(true),
+                              child: const Text('Confirmar Limpeza'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok == true) {
+                        await c.resetToBlankWithDefaults();
+                      }
+                    },
+                    icon: const Icon(LucideIcons.trash2,
+                        size: 15, color: AxisColors.rose),
+                    label: const Text('Zerar e Começar do Zero',
+                        style: TextStyle(color: AxisColors.rose)),
+                  ),
+                  TextButton.icon(
+                    onPressed: () async {
+                      await c.restoreDemoData();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                              content: Text('Dados de exemplo restaurados!')),
+                        );
+                      }
+                    },
+                    icon: const Icon(LucideIcons.refreshCw, size: 14),
+                    label: const Text('Restaurar Dados de Exemplo'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 40),
+      ],
+    );
+  }
+}

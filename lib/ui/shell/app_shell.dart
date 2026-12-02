@@ -1,0 +1,477 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../core/theme/app_theme.dart';
+import '../../data/state/finance_controller.dart';
+import '../screens/ai_brain_screen.dart';
+import '../screens/budgets_screen.dart';
+import '../screens/dashboard_screen.dart';
+import '../screens/debts_screen.dart';
+import '../screens/investments_screen.dart';
+import '../screens/payroll_screen.dart';
+import '../screens/settings_screen.dart';
+import '../screens/transactions_screen.dart';
+import '../widgets/axis_components.dart';
+import '../widgets/csv_import_sheet.dart';
+import '../widgets/quick_transaction_sheet.dart';
+
+class _NavItem {
+  final int index;
+  final String label;
+  final String shortLabel;
+  final IconData icon;
+
+  const _NavItem(this.index, this.label, this.shortLabel, this.icon);
+}
+
+class AppShell extends StatefulWidget {
+  final FinanceController controller;
+
+  const AppShell({super.key, required this.controller});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _selectedIndex = 0;
+
+  static const _items = <_NavItem>[
+    _NavItem(0, 'Visão Geral', 'Início', LucideIcons.layoutDashboard),
+    _NavItem(1, 'Lançamentos & Parcelas', 'Lançamentos', LucideIcons.receipt),
+    _NavItem(2, 'Orçamentos', 'Orçamentos', LucideIcons.target),
+    _NavItem(3, 'Salário CLT & Folha', 'CLT', LucideIcons.briefcase),
+    _NavItem(4, 'Investimentos CDI', 'Caixinhas', LucideIcons.piggyBank),
+    _NavItem(5, 'Dívidas & Consignado', 'Dívidas', LucideIcons.shieldAlert),
+    _NavItem(6, 'Cérebro IA', 'IA', LucideIcons.bot),
+    _NavItem(7, 'Sincronização & Config', 'Config', LucideIcons.settings),
+  ];
+
+  void _navigateTo(int idx) {
+    setState(() => _selectedIndex = idx);
+  }
+
+  Future<void> _openQuickAdd() async {
+    await showAdaptiveAxisSheet(
+      context: context,
+      child: QuickTransactionSheet(controller: widget.controller),
+    );
+  }
+
+  Future<void> _openCsvImport() async {
+    final count = await showAdaptiveAxisSheet<int>(
+      context: context,
+      maxWidth: 780,
+      child: CsvImportSheet(controller: widget.controller),
+    );
+    if (count != null && count > 0 && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$count lançamentos importados via CSV!')),
+      );
+    }
+  }
+
+  void _showMobileMoreSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Text(
+                  'Módulos do Cérebro Financeiro',
+                  style: TextStyle(
+                    color: AxisColors.textPrimary,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              ListTile(
+                dense: true,
+                leading: const Icon(LucideIcons.briefcase, color: AxisColors.emerald),
+                title: const Text('Salário Bruto CLT, INSS, VR & Convênios'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _navigateTo(3);
+                },
+              ),
+              ListTile(
+                dense: true,
+                leading: const Icon(LucideIcons.piggyBank, color: AxisColors.teal),
+                title: const Text('Investimentos & Caixinhas (% CDI)'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _navigateTo(4);
+                },
+              ),
+              ListTile(
+                dense: true,
+                leading: const Icon(LucideIcons.bot, color: AxisColors.sky),
+                title: const Text('Cérebro IA (DeepSeek / Gemini / OpenRouter)'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _navigateTo(6);
+                },
+              ),
+              ListTile(
+                dense: true,
+                leading: const Icon(LucideIcons.upload, color: AxisColors.amber),
+                title: const Text('Importar Extrato / Fatura CSV'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _openCsvImport();
+                },
+              ),
+              ListTile(
+                dense: true,
+                leading: const Icon(LucideIcons.settings, color: AxisColors.textSecondary),
+                title: const Text('Sincronização em Nuvem & Backup'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _navigateTo(7);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveScreen() {
+    final c = widget.controller;
+    switch (_selectedIndex) {
+      case 0:
+        return DashboardScreen(
+          controller: c,
+          onNavigateTab: _navigateTo,
+          onOpenQuickAdd: _openQuickAdd,
+        );
+      case 1:
+        return TransactionsScreen(controller: c);
+      case 2:
+        return BudgetsScreen(controller: c);
+      case 3:
+        return PayrollScreen(controller: c);
+      case 4:
+        return InvestmentsScreen(controller: c);
+      case 5:
+        return DebtsScreen(controller: c);
+      case 6:
+        return AiBrainScreen(
+          controller: c,
+          onOpenSettings: () => _navigateTo(7),
+        );
+      case 7:
+      default:
+        return SettingsScreen(controller: c);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) {
+        if (c.isLoading) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        final isDesktop = MediaQuery.of(context).size.width >= 900;
+        final currentItem = _items[_selectedIndex];
+
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.keyN, control: true):
+                _openQuickAdd,
+          },
+          child: Focus(
+            autofocus: true,
+            child: Scaffold(
+              body: Row(
+                children: [
+                  if (isDesktop) _buildDesktopSidebar(c),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildTopHeader(c, currentItem, isDesktop),
+                        Expanded(child: _buildActiveScreen()),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              floatingActionButton: isDesktop
+                  ? null
+                  : FloatingActionButton(
+                      onPressed: _openQuickAdd,
+                      backgroundColor: AxisColors.emerald,
+                      foregroundColor: const Color(0xFF041C14),
+                      tooltip: 'Novo lançamento',
+                      child: const Icon(LucideIcons.plus),
+                    ),
+              bottomNavigationBar: isDesktop ? null : _buildMobileBottomBar(),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDesktopSidebar(FinanceController c) {
+    return Container(
+      width: 244,
+      decoration: const BoxDecoration(
+        color: AxisColors.bgRail,
+        border: Border(right: BorderSide(color: AxisColors.border, width: 1)),
+      ),
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AxisColors.emerald,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: const Icon(
+                      LucideIcons.trendingUp,
+                      size: 18,
+                      color: Color(0xFF041C14),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Áxis Finance',
+                          style: TextStyle(
+                            color: AxisColors.textPrimary,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'Cérebro Financeiro',
+                          style: TextStyle(
+                              color: AxisColors.textMuted, fontSize: 11),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: _openQuickAdd,
+                  icon: const Icon(LucideIcons.plus, size: 16),
+                  label: const Text('Lançar (Ctrl+N)'),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                children: _items.map((item) {
+                  final selected = item.index == _selectedIndex;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 3),
+                    child: InkWell(
+                      onTap: () => _navigateTo(item.index),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? AxisColors.emeraldSoft
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              item.icon,
+                              size: 17,
+                              color: selected
+                                  ? AxisColors.emerald
+                                  : AxisColors.textSecondary,
+                            ),
+                            const SizedBox(width: 11),
+                            Expanded(
+                              child: Text(
+                                item.label,
+                                style: TextStyle(
+                                  color: selected
+                                      ? AxisColors.textPrimary
+                                      : AxisColors.textSecondary,
+                                  fontSize: 13.5,
+                                  fontWeight: selected
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: OutlinedButton.icon(
+                onPressed: _openCsvImport,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(40),
+                ),
+                icon: const Icon(LucideIcons.upload, size: 15),
+                label: const Text('Subir CSV'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopHeader(
+    FinanceController c,
+    _NavItem currentItem,
+    bool isDesktop,
+  ) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+          horizontal: isDesktop ? 24 : 14, vertical: 10),
+      decoration: const BoxDecoration(
+        color: AxisColors.bgCanvas,
+        border: Border(bottom: BorderSide(color: AxisColors.border, width: 1)),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                currentItem.label,
+                style: const TextStyle(
+                  color: AxisColors.textPrimary,
+                  fontSize: 16.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            MonthSelectorBar(controller: c),
+            const SizedBox(width: 8),
+            if (isDesktop)
+              SyncStatusBadge(
+                controller: c,
+                onTap: () {
+                  if (c.supabaseConfig.isAuthenticated) {
+                    c.syncNow();
+                  } else {
+                    _navigateTo(7);
+                  }
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMobileBottomBar() {
+    // Mapeia os 4 principais + "Mais"
+    final barIdx = switch (_selectedIndex) {
+      0 => 0,
+      1 => 1,
+      2 => 2,
+      5 => 3,
+      _ => 4,
+    };
+
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AxisColors.border, width: 1)),
+      ),
+      child: NavigationBar(
+        selectedIndex: barIdx,
+        height: 64,
+        onDestinationSelected: (dest) {
+          switch (dest) {
+            case 0:
+              _navigateTo(0);
+              break;
+            case 1:
+              _navigateTo(1);
+              break;
+            case 2:
+              _navigateTo(2);
+              break;
+            case 3:
+              _navigateTo(5);
+              break;
+            case 4:
+              _showMobileMoreSheet();
+              break;
+          }
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(LucideIcons.layoutDashboard),
+            label: 'Início',
+          ),
+          NavigationDestination(
+            icon: Icon(LucideIcons.receipt),
+            label: 'Gastos',
+          ),
+          NavigationDestination(
+            icon: Icon(LucideIcons.target),
+            label: 'Orçamento',
+          ),
+          NavigationDestination(
+            icon: Icon(LucideIcons.shieldAlert),
+            label: 'Dívidas',
+          ),
+          NavigationDestination(
+            icon: Icon(LucideIcons.menu),
+            label: 'Mais',
+          ),
+        ],
+      ),
+    );
+  }
+}

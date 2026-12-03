@@ -115,51 +115,61 @@ class _DebtsScreenState extends State<DebtsScreen>
                       },
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.md),
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: creditorCtrl,
-                          decoration:
-                              const InputDecoration(labelText: 'Banco / Credor'),
+                          decoration: const InputDecoration(
+                              labelText: 'Banco / Credor'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: status,
-                          decoration: const InputDecoration(labelText: 'Status'),
+                          initialValue: status,
+                          isExpanded: true,
+                          decoration:
+                              const InputDecoration(labelText: 'Status'),
                           items: const [
-                            DropdownMenuItem(value: 'active', child: Text('Ativa')),
                             DropdownMenuItem(
-                                value: 'negotiating', child: Text('Negativada / Em negociação')),
+                                value: 'active', child: Text('Ativa')),
                             DropdownMenuItem(
-                                value: 'agreement', child: Text('Acordo Parcelado')),
+                              value: 'negotiating',
+                              child: Text('Negativada / Em negociação'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'agreement',
+                              child: Text('Acordo Parcelado'),
+                            ),
                             DropdownMenuItem(
                                 value: 'paid_off', child: Text('Quitada')),
                           ],
-                          onChanged: (v) => setLocal(() => status = v ?? 'active'),
+                          onChanged: (v) =>
+                              setLocal(() => status = v ?? 'active'),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.md),
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: origCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           decoration: const InputDecoration(
                               labelText: 'Valor Original (R\$)'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: TextField(
                           controller: balCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           decoration: const InputDecoration(
@@ -168,20 +178,21 @@ class _DebtsScreenState extends State<DebtsScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.md),
                   if (kind == DebtKind.negativada) ...[
                     Row(
                       children: [
                         Expanded(
                           child: TextField(
                             controller: offerCtrl,
+                            style: AxisTheme.mono(size: 13),
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             decoration: const InputDecoration(
                                 labelText: 'Valor Proposta Acordo (R\$)'),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AxisSpace.md),
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: () async {
@@ -197,45 +208,58 @@ class _DebtsScreenState extends State<DebtsScreen>
                               }
                             },
                             icon: const Icon(LucideIcons.calendar, size: 15),
-                            label: Text(defaultDate == null
-                                ? 'Data negativação'
-                                : 'Negat.: ${AxisFormat.dateShort(defaultDate!)}'),
+                            label: Text(
+                              defaultDate == null
+                                  ? 'Data negativação'
+                                  : 'Negat.: ${AxisFormat.dateShort(defaultDate!)}',
+                              style: AxisTheme.mono(
+                                size: 12,
+                                color: AxisColors.textPrimary,
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AxisSpace.md),
                   ],
                   if (kind == DebtKind.financing) ...[
                     DropdownButtonFormField<String>(
-                      value: system,
+                      initialValue: system,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                           labelText: 'Sistema de Amortização'),
                       items: const [
                         DropdownMenuItem(
-                            value: 'price', child: Text('Tabela PRICE (Parcela Fixa)')),
+                          value: 'price',
+                          child: Text('Tabela PRICE (Parcela Fixa)'),
+                        ),
                         DropdownMenuItem(
-                            value: 'sac', child: Text('Tabela SAC (Parcela Decrescente)')),
+                          value: 'sac',
+                          child: Text('Tabela SAC (Parcela Decrescente)'),
+                        ),
                       ],
                       onChanged: (v) => setLocal(() => system = v ?? 'price'),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AxisSpace.md),
                   ],
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: rateCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           decoration:
                               const InputDecoration(labelText: 'Juros (% a.m.)'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: TextField(
                           controller: instAmtCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           decoration: const InputDecoration(
@@ -244,30 +268,33 @@ class _DebtsScreenState extends State<DebtsScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.md),
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: totalInstCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
                               labelText: 'Total Parcelas'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: TextField(
                           controller: paidInstCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
                               labelText: 'Parcelas Pagas'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: TextField(
                           controller: dueDayCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: TextInputType.number,
                           decoration:
                               const InputDecoration(labelText: 'Dia Venc.'),
@@ -275,7 +302,7 @@ class _DebtsScreenState extends State<DebtsScreen>
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.md),
                   Row(
                     children: [
                       Expanded(
@@ -285,12 +312,12 @@ class _DebtsScreenState extends State<DebtsScreen>
                               labelText: 'Nº Contrato (opcional)'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: TextField(
                           controller: notesCtrl,
-                          decoration: const InputDecoration(
-                              labelText: 'Observações'),
+                          decoration:
+                              const InputDecoration(labelText: 'Observações'),
                         ),
                       ),
                     ],
@@ -336,8 +363,7 @@ class _DebtsScreenState extends State<DebtsScreen>
             (int.tryParse(paidInstCtrl.text.trim()) ?? 0).clamp(0, 420),
         installmentAmount: AxisFormat.parseMoney(instAmtCtrl.text) ?? 0,
         dueDay: (int.tryParse(dueDayCtrl.text.trim()) ?? 10).clamp(1, 31),
-        startDate:
-            existing?.startDate ?? AxisFormat.isoDate(DateTime.now()),
+        startDate: existing?.startDate ?? AxisFormat.isoDate(DateTime.now()),
         defaultDate:
             defaultDate != null ? AxisFormat.isoDate(defaultDate!) : null,
         status: status,
@@ -374,39 +400,45 @@ class _DebtsScreenState extends State<DebtsScreen>
                 children: [
                   TextField(
                     controller: extraCtrl,
+                    style: AxisTheme.mono(size: 13),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
                         labelText: 'Quanto deseja amortizar hoje? (R\$)'),
                     onChanged: (_) => setLocal(() {}),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AxisSpace.md),
                   AxisCard(
                     backgroundColor: AxisColors.surface2,
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(AxisSpace.lg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Novo saldo devedor: ${AxisFormat.brl(sim.newBalance)}',
-                          style: const TextStyle(
-                              color: AxisColors.textPrimary,
-                              fontWeight: FontWeight.w600),
+                          style: AxisTheme.mono(
+                            size: 13.5,
+                            weight: FontWeight.w600,
+                            color: AxisColors.textPrimary,
+                          ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AxisSpace.xs),
                         Text(
                           'Prazo reduz de ${sim.remainingMonthsOriginal} para ${sim.remainingMonthsAfterExtra} meses '
                           '(${sim.monthsSaved} meses eliminados!)',
-                          style: const TextStyle(
-                              color: AxisColors.sky, fontSize: 13),
+                          style: AxisTheme.mono(
+                            size: 12.5,
+                            color: AxisColors.accent,
+                          ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AxisSpace.xs),
                         Text(
                           'Economia estimada em juros: ${AxisFormat.brl(sim.interestSaved)}',
-                          style: const TextStyle(
-                              color: AxisColors.emerald,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14.5),
+                          style: AxisTheme.mono(
+                            size: 13.5,
+                            weight: FontWeight.w700,
+                            color: AxisColors.emerald,
+                          ),
                         ),
                       ],
                     ),
@@ -462,6 +494,7 @@ class _DebtsScreenState extends State<DebtsScreen>
                 children: [
                   TextField(
                     controller: newRateCtrl,
+                    style: AxisTheme.mono(size: 13),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
@@ -469,36 +502,40 @@ class _DebtsScreenState extends State<DebtsScreen>
                     ),
                     onChanged: (_) => setLocal(() {}),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AxisSpace.md),
                   AxisCard(
                     backgroundColor: AxisColors.surface2,
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(AxisSpace.lg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Parcela atual: ${AxisFormat.brl(cons.installmentAmount)} (${cons.interestRateMonthly.toStringAsFixed(2)}% a.m.)',
-                          style: const TextStyle(
-                              color: AxisColors.textSecondary, fontSize: 12.5),
+                          style: AxisTheme.mono(
+                            size: 12,
+                            color: AxisColors.textSecondary,
+                          ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AxisSpace.xs),
                         Text(
                           'Nova parcela estimada: ${AxisFormat.brl(sim.newInstallment)}',
-                          style: const TextStyle(
-                              color: AxisColors.sky,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14),
+                          style: AxisTheme.mono(
+                            size: 13.5,
+                            weight: FontWeight.w700,
+                            color: AxisColors.accent,
+                          ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AxisSpace.sm),
                         Text(
                           sim.monthlySavings > 0
                               ? 'Economia de ${AxisFormat.brl(sim.monthlySavings)}/mês (${AxisFormat.brl(sim.totalSavings)} no total!)'
                               : 'A taxa informada não gera economia sobre o contrato atual.',
-                          style: TextStyle(
+                          style: AxisTheme.mono(
+                            size: 12,
+                            weight: FontWeight.w600,
                             color: sim.monthlySavings > 0
                                 ? AxisColors.emerald
                                 : AxisColors.amber,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -527,53 +564,52 @@ class _DebtsScreenState extends State<DebtsScreen>
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(isWide ? 24 : 16, 16, isWide ? 24 : 16, 8),
+          padding: EdgeInsets.fromLTRB(
+            isWide ? AxisSpace.xl : AxisSpace.lg,
+            AxisSpace.lg,
+            isWide ? AxisSpace.xl : AxisSpace.lg,
+            AxisSpace.sm,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ResponsiveKpiGrid(
                 desktopColumns: 4,
                 tabletColumns: 2,
-                mobileColumns: 2,
-                spacing: 10,
+                mobileColumns: 1,
+                spacing: AxisSpace.md,
                 children: [
                   AxisKpiTile(
                     label: 'Total Dívidas Ativas',
                     value: AxisFormat.brl(c.totalAllActiveDebts),
-                    icon: LucideIcons.shieldAlert,
-                    accentColor: AxisColors.rose,
+                    emphasizeValue: true,
                   ),
                   AxisKpiTile(
                     label: 'Negativadas (Acordo)',
                     value: AxisFormat.brl(c.totalDebtNegativadaOffer),
-                    subtitle:
-                        'Face: ${AxisFormat.brl(c.totalDebtNegativadaFace)}',
-                    icon: LucideIcons.scale,
-                    accentColor: AxisColors.amber,
+                    subtitle: 'Face: ${AxisFormat.brl(c.totalDebtNegativadaFace)}',
                   ),
                   AxisKpiTile(
                     label: 'Financiamentos',
                     value: AxisFormat.brl(c.totalDebtFinancing),
-                    icon: LucideIcons.landmark,
-                    accentColor: AxisColors.sky,
+                    subtitle:
+                        '${c.debtsByKind(DebtKind.financing).length} contratos',
                   ),
                   AxisKpiTile(
                     label: 'Consignado CLT',
                     value: AxisFormat.brl(c.totalDebtConsignado),
                     subtitle:
                         'Folha: ${AxisFormat.brl(c.activeConsignadoMonthlyTotal)}/mês',
-                    icon: LucideIcons.fileText,
-                    accentColor: AxisColors.teal,
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AxisSpace.md),
               TabBar(
                 controller: _tabController,
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                dividerColor: Colors.transparent,
-                indicatorColor: AxisColors.emerald,
+                dividerColor: AxisColors.border,
+                indicatorColor: AxisColors.accent,
                 labelColor: AxisColors.textPrimary,
                 unselectedLabelColor: AxisColors.textMuted,
                 tabs: [
@@ -610,7 +646,7 @@ class _DebtsScreenState extends State<DebtsScreen>
   Widget _buildNegativadasTab(FinanceController c, bool isWide) {
     final list = c.debtsByKind(DebtKind.negativada);
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         AxisSectionHeader(
           title: 'Dívidas Negativadas (Serasa / SPC / Protesto)',
@@ -622,7 +658,7 @@ class _DebtsScreenState extends State<DebtsScreen>
             label: const Text('Adicionar Negativada'),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.lg),
         if (list.isEmpty)
           AxisEmptyState(
             icon: LucideIcons.checkCircle2,
@@ -633,152 +669,203 @@ class _DebtsScreenState extends State<DebtsScreen>
             onAction: () => _openDebtForm(DebtKind.negativada),
           )
         else
-          ...list.map((d) {
-            final presc = d.prescriptionDate;
-            final statusColor = switch (d.status) {
-              'paid_off' => AxisColors.emerald,
-              'agreement' => AxisColors.sky,
-              _ => AxisColors.rose,
-            };
-            final statusLabel = switch (d.status) {
-              'paid_off' => 'Quitada',
-              'agreement' => 'Acordo Parcelado',
-              'negotiating' => 'Em Negociação',
-              _ => 'Negativada',
-            };
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: AxisCard(
+          AxisCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.lg,
+                    vertical: AxisSpace.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Text('PENDÊNCIAS & ACORDOS',
+                          style: AxisTheme.capsLabel()),
+                      const Spacer(),
+                      Text(
+                        '${list.length} registros',
+                        style: AxisTheme.mono(
+                          size: 11.5,
+                          color: AxisColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, color: AxisColors.border),
+                for (var i = 0; i < list.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AxisColors.border),
+                  _buildNegativadaRow(c, list[i]),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: AxisSpace.xxl),
+      ],
+    );
+  }
+
+  Widget _buildNegativadaRow(FinanceController c, DebtModel d) {
+    final presc = d.prescriptionDate;
+    final statusColor = switch (d.status) {
+      'paid_off' => AxisColors.emerald,
+      'agreement' => AxisColors.accent,
+      _ => AxisColors.rose,
+    };
+    final statusLabel = switch (d.status) {
+      'paid_off' => 'Quitada',
+      'agreement' => 'Acordo Parcelado',
+      'negotiating' => 'Em Negociação',
+      _ => 'Negativada',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.all(AxisSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                d.title,
-                                style: const TextStyle(
-                                  color: AxisColors.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                '${d.creditor}${presc != null ? " • Prescreve em ${AxisFormat.dateShort(presc)}" : ""}',
-                                style: const TextStyle(
-                                    color: AxisColors.textMuted, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              AxisFormat.brl(d.currentBalance),
-                              style: const TextStyle(
-                                color: AxisColors.textPrimary,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                            if (d.settlementOffer != null)
-                              Text(
-                                'Acordo: ${AxisFormat.brl(d.settlementOffer!)}',
-                                style: const TextStyle(
-                                  color: AxisColors.emerald,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        AxisStatusPill(label: statusLabel, color: statusColor),
-                        if (d.discountPercent > 0)
-                          AxisStatusPill(
-                            label:
-                                '${d.discountPercent.toStringAsFixed(0)}% desconto no acordo',
-                            color: AxisColors.emerald,
-                          ),
-                      ],
-                    ),
-                    if (d.status == 'agreement' && d.totalInstallments > 1) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        'Acordo: ${d.paidInstallments}/${d.totalInstallments} parcelas de ${AxisFormat.brl(d.installmentAmount)} (dia ${d.dueDay})',
-                        style: const TextStyle(
-                            color: AxisColors.textSecondary, fontSize: 12.5),
+                    Text(
+                      d.title,
+                      style: const TextStyle(
+                        color: AxisColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
                       ),
-                    ],
-                    if (d.notes.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(d.notes,
-                          style: const TextStyle(
-                              color: AxisColors.textMuted, fontSize: 12)),
-                    ],
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: Wrap(
-                        alignment: WrapAlignment.end,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          if (d.isActive && d.status == 'agreement')
-                            OutlinedButton.icon(
-                              onPressed: () => c.registerDebtInstallmentPaid(d),
-                              icon: const Icon(LucideIcons.checkCircle2, size: 14),
-                              label: const Text('Pagar Parcela Acordo'),
-                            ),
-                          if (d.isActive && d.status != 'agreement')
-                            OutlinedButton.icon(
-                              onPressed: () => c.saveDebt(
-                                d.copyWith(currentBalance: 0, status: 'paid_off'),
-                              ),
-                              icon: const Icon(LucideIcons.check, size: 14),
-                              label: const Text('Marcar Quitada'),
-                            ),
-                          IconButton(
-                            onPressed: () =>
-                                _openDebtForm(DebtKind.negativada, existing: d),
-                            icon: const Icon(LucideIcons.pencil, size: 15),
-                          ),
-                          IconButton(
-                            onPressed: () => c.deleteDebt(d.id),
-                            icon: const Icon(LucideIcons.trash2,
-                                size: 15, color: AxisColors.rose),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(height: AxisSpace.xs),
+                    Text(
+                      '${d.creditor}${presc != null ? " • Prescreve em ${AxisFormat.dateShort(presc)}" : ""}',
+                      style: AxisTheme.mono(
+                        size: 11.5,
+                        color: AxisColors.textMuted,
                       ),
                     ),
                   ],
                 ),
               ),
-            );
-          }),
-      ],
+              const SizedBox(width: AxisSpace.md),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    AxisFormat.brl(d.currentBalance),
+                    style: AxisTheme.mono(
+                      size: 14.5,
+                      weight: FontWeight.w600,
+                      color: AxisColors.textPrimary,
+                    ),
+                  ),
+                  if (d.settlementOffer != null)
+                    Text(
+                      'Acordo: ${AxisFormat.brl(d.settlementOffer!)}',
+                      style: AxisTheme.mono(
+                        size: 12,
+                        weight: FontWeight.w600,
+                        color: AxisColors.emerald,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: AxisSpace.sm),
+          Wrap(
+            spacing: AxisSpace.sm,
+            runSpacing: AxisSpace.xs,
+            children: [
+              AxisStatusPill(label: statusLabel, color: statusColor),
+              if (d.discountPercent > 0)
+                AxisStatusPill(
+                  label:
+                      '${d.discountPercent.toStringAsFixed(0)}% desconto no acordo',
+                  color: AxisColors.emerald,
+                ),
+            ],
+          ),
+          if (d.status == 'agreement' && d.totalInstallments > 1) ...[
+            const SizedBox(height: AxisSpace.sm),
+            Text(
+              'Acordo: ${d.paidInstallments}/${d.totalInstallments} parcelas de ${AxisFormat.brl(d.installmentAmount)} (dia ${d.dueDay})',
+              style: AxisTheme.mono(
+                size: 12,
+                color: AxisColors.textSecondary,
+              ),
+            ),
+          ],
+          if (d.notes.isNotEmpty) ...[
+            const SizedBox(height: AxisSpace.xs),
+            Text(
+              d.notes,
+              style: const TextStyle(
+                color: AxisColors.textMuted,
+                fontSize: 12,
+              ),
+            ),
+          ],
+          const SizedBox(height: AxisSpace.md),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AxisSpace.sm,
+              runSpacing: AxisSpace.xs,
+              children: [
+                if (d.isActive && d.status == 'agreement')
+                  OutlinedButton.icon(
+                    onPressed: () => c.registerDebtInstallmentPaid(d),
+                    icon: const Icon(LucideIcons.checkCircle2, size: 14),
+                    label: const Text('Pagar Parcela Acordo'),
+                  ),
+                if (d.isActive && d.status != 'agreement')
+                  OutlinedButton.icon(
+                    onPressed: () => c.saveDebt(
+                      d.copyWith(currentBalance: 0, status: 'paid_off'),
+                    ),
+                    icon: const Icon(LucideIcons.check, size: 14),
+                    label: const Text('Marcar Quitada'),
+                  ),
+                IconButton(
+                  onPressed: () =>
+                      _openDebtForm(DebtKind.negativada, existing: d),
+                  constraints:
+                      const BoxConstraints(minWidth: 32, minHeight: 32),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(LucideIcons.pencil, size: 15),
+                ),
+                IconButton(
+                  onPressed: () => c.deleteDebt(d.id),
+                  constraints:
+                      const BoxConstraints(minWidth: 32, minHeight: 32),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(
+                    LucideIcons.trash2,
+                    size: 15,
+                    color: AxisColors.rose,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildFinancingTab(FinanceController c, bool isWide) {
     final list = c.debtsByKind(DebtKind.financing);
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         AxisSectionHeader(
           title: 'Financiamentos (SAC & PRICE)',
@@ -790,7 +877,7 @@ class _DebtsScreenState extends State<DebtsScreen>
             label: const Text('Novo Financiamento'),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.lg),
         if (list.isEmpty)
           AxisEmptyState(
             icon: LucideIcons.landmark,
@@ -800,128 +887,174 @@ class _DebtsScreenState extends State<DebtsScreen>
             onAction: () => _openDebtForm(DebtKind.financing),
           )
         else
-          ...list.map((d) {
-            final pct = d.totalInstallments > 0
-                ? (d.paidInstallments / d.totalInstallments).clamp(0.0, 1.0)
-                : 0.0;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: AxisCard(
+          AxisCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.lg,
+                    vertical: AxisSpace.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Text('CONTRATOS ATIVOS', style: AxisTheme.capsLabel()),
+                      const Spacer(),
+                      Text(
+                        '${list.length} contratos',
+                        style: AxisTheme.mono(
+                          size: 11.5,
+                          color: AxisColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, color: AxisColors.border),
+                for (var i = 0; i < list.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AxisColors.border),
+                  _buildFinancingRow(c, list[i]),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: AxisSpace.xxl),
+      ],
+    );
+  }
+
+  Widget _buildFinancingRow(FinanceController c, DebtModel d) {
+    final pct = d.totalInstallments > 0
+        ? (d.paidInstallments / d.totalInstallments).clamp(0.0, 1.0)
+        : 0.0;
+    return Padding(
+      padding: const EdgeInsets.all(AxisSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AxisSpace.sm,
+                      runSpacing: AxisSpace.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 4,
-                                children: [
-                                  Text(
-                                    d.title,
-                                    style: const TextStyle(
-                                      color: AxisColors.textPrimary,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  AxisStatusPill(
-                                    label: d.amortizationSystem.toUpperCase(),
-                                    color: AxisColors.sky,
-                                  ),
-                                  AxisStatusPill(
-                                    label:
-                                        '${d.interestRateMonthly.toStringAsFixed(2)}% a.m.',
-                                    color: AxisColors.amber,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                '${d.creditor} • Vence dia ${d.dueDay} • Parcela ${AxisFormat.brl(d.installmentAmount)}',
-                                style: const TextStyle(
-                                    color: AxisColors.textMuted, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
                         Text(
-                          AxisFormat.brl(d.currentBalance),
+                          d.title,
                           style: const TextStyle(
                             color: AxisColors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '${d.paidInstallments}/${d.totalInstallments} parcelas pagas (${d.remainingInstallments} restantes)',
-                          style: const TextStyle(
-                              color: AxisColors.textSecondary, fontSize: 12),
+                        AxisStatusPill(
+                          label: d.amortizationSystem.toUpperCase(),
+                          color: AxisColors.slate,
                         ),
-                        Text(
-                          '${(pct * 100).toStringAsFixed(0)}%',
-                          style: const TextStyle(
-                              color: AxisColors.sky,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12),
+                        AxisStatusPill(
+                          label:
+                              '${d.interestRateMonthly.toStringAsFixed(2)}% a.m.',
+                          color: AxisColors.amber,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 5),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: pct,
-                        minHeight: 6,
-                        backgroundColor: AxisColors.surface2,
-                        valueColor: const AlwaysStoppedAnimation(AxisColors.sky),
+                    const SizedBox(height: AxisSpace.xs),
+                    Text(
+                      '${d.creditor} • Vence dia ${d.dueDay} • Parcela ${AxisFormat.brl(d.installmentAmount)}',
+                      style: AxisTheme.mono(
+                        size: 11.5,
+                        color: AxisColors.textMuted,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.end,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () => _openAmortizationSimulator(d),
-                          icon: const Icon(LucideIcons.calculator, size: 14),
-                          label: const Text('Simular Amortização'),
-                        ),
-                        if (d.isActive)
-                          ElevatedButton.icon(
-                            onPressed: () => c.registerDebtInstallmentPaid(d),
-                            icon: const Icon(LucideIcons.checkCircle2, size: 14),
-                            label: const Text('Pagar Parcela'),
-                          ),
-                        IconButton(
-                          onPressed: () =>
-                              _openDebtForm(DebtKind.financing, existing: d),
-                          icon: const Icon(LucideIcons.pencil, size: 15),
-                        ),
-                        IconButton(
-                          onPressed: () => c.deleteDebt(d.id),
-                          icon: const Icon(LucideIcons.trash2,
-                              size: 15, color: AxisColors.rose),
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ),
-            );
-          }),
-      ],
+              const SizedBox(width: AxisSpace.md),
+              Text(
+                AxisFormat.brl(d.currentBalance),
+                style: AxisTheme.mono(
+                  size: 14.5,
+                  weight: FontWeight.w600,
+                  color: AxisColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AxisSpace.md),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '${d.paidInstallments}/${d.totalInstallments} parcelas pagas (${d.remainingInstallments} restantes)',
+                style: AxisTheme.mono(
+                  size: 11.5,
+                  color: AxisColors.textSecondary,
+                ),
+              ),
+              Text(
+                '${(pct * 100).toStringAsFixed(0)}%',
+                style: AxisTheme.mono(
+                  size: 11.5,
+                  weight: FontWeight.w600,
+                  color: AxisColors.accent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AxisSpace.xs),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AxisRadius.sm),
+            child: LinearProgressIndicator(
+              value: pct,
+              minHeight: 4,
+              backgroundColor: AxisColors.surface2,
+              valueColor: const AlwaysStoppedAnimation(AxisColors.accent),
+            ),
+          ),
+          const SizedBox(height: AxisSpace.md),
+          Wrap(
+            spacing: AxisSpace.sm,
+            runSpacing: AxisSpace.sm,
+            alignment: WrapAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _openAmortizationSimulator(d),
+                icon: const Icon(LucideIcons.calculator, size: 14),
+                label: const Text('Simular Amortização'),
+              ),
+              if (d.isActive)
+                ElevatedButton.icon(
+                  onPressed: () => c.registerDebtInstallmentPaid(d),
+                  icon: const Icon(LucideIcons.checkCircle2, size: 14),
+                  label: const Text('Pagar Parcela'),
+                ),
+              IconButton(
+                onPressed: () =>
+                    _openDebtForm(DebtKind.financing, existing: d),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(LucideIcons.pencil, size: 15),
+              ),
+              IconButton(
+                onPressed: () => c.deleteDebt(d.id),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(
+                  LucideIcons.trash2,
+                  size: 15,
+                  color: AxisColors.rose,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -933,7 +1066,7 @@ class _DebtsScreenState extends State<DebtsScreen>
     final availMargin = math.max(0.0, maxMargin - usedMargin);
 
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         AxisSectionHeader(
           title: 'Empréstimos Consignados CLT (e-Consignado)',
@@ -945,58 +1078,63 @@ class _DebtsScreenState extends State<DebtsScreen>
             label: const Text('Novo Consignado CLT'),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.lg),
         AxisCard(
           backgroundColor: AxisColors.surface2,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: AxisSpace.sm,
+                runSpacing: AxisSpace.xs,
                 children: [
-                  const Text(
-                    'Margem Consignável CLT (35% do líquido base)',
-                    style: TextStyle(
-                        color: AxisColors.textPrimary,
-                        fontWeight: FontWeight.w600),
+                  Text(
+                    'MARGEM CONSIGNÁVEL CLT (35%)',
+                    style: AxisTheme.capsLabel(),
                   ),
                   Text(
                     maxMargin > 0
                         ? 'Livre: ${AxisFormat.brl(availMargin)}'
                         : 'Configure seu salário na aba CLT',
-                    style: const TextStyle(
-                        color: AxisColors.emerald,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13),
+                    style: AxisTheme.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
+                      color: maxMargin > 0
+                          ? AxisColors.emerald
+                          : AxisColors.textMuted,
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AxisSpace.sm),
               ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AxisRadius.sm),
                 child: LinearProgressIndicator(
                   value: maxMargin > 0
                       ? (usedMargin / maxMargin).clamp(0.0, 1.0)
                       : 0.0,
-                  minHeight: 7,
+                  minHeight: 4,
                   backgroundColor: AxisColors.bgCanvas,
                   valueColor: AlwaysStoppedAnimation(
                     (maxMargin > 0 && usedMargin / maxMargin > 0.85)
                         ? AxisColors.rose
-                        : AxisColors.teal,
+                        : AxisColors.accent,
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AxisSpace.sm),
               Text(
-                'Comprometido em folha: ${AxisFormat.brl(usedMargin)}/mês de um teto de ${AxisFormat.brl(maxMargin)}',
-                style:
-                    const TextStyle(color: AxisColors.textMuted, fontSize: 12),
+                'Comprometido em folha: ${AxisFormat.brl(usedMargin)}/mês de ${AxisFormat.brl(maxMargin)}',
+                style: AxisTheme.mono(
+                  size: 11.5,
+                  color: AxisColors.textMuted,
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.lg),
         if (list.isEmpty)
           AxisEmptyState(
             icon: LucideIcons.fileText,
@@ -1007,110 +1145,161 @@ class _DebtsScreenState extends State<DebtsScreen>
             onAction: () => _openDebtForm(DebtKind.consignado),
           )
         else
-          ...list.map((d) {
-            final pct = d.totalInstallments > 0
-                ? (d.paidInstallments / d.totalInstallments).clamp(0.0, 1.0)
-                : 0.0;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: AxisCard(
+          AxisCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.lg,
+                    vertical: AxisSpace.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Text('CONTRATOS CONSIGNADOS',
+                          style: AxisTheme.capsLabel()),
+                      const Spacer(),
+                      Text(
+                        '${list.length} contratos',
+                        style: AxisTheme.mono(
+                          size: 11.5,
+                          color: AxisColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, color: AxisColors.border),
+                for (var i = 0; i < list.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AxisColors.border),
+                  _buildConsignadoRow(c, list[i]),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: AxisSpace.xxl),
+      ],
+    );
+  }
+
+  Widget _buildConsignadoRow(FinanceController c, DebtModel d) {
+    final pct = d.totalInstallments > 0
+        ? (d.paidInstallments / d.totalInstallments).clamp(0.0, 1.0)
+        : 0.0;
+    return Padding(
+      padding: const EdgeInsets.all(AxisSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AxisSpace.sm,
+                      runSpacing: AxisSpace.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  Text(
-                                    d.title,
-                                    style: const TextStyle(
-                                      color: AxisColors.textPrimary,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  AxisStatusPill(
-                                    label:
-                                        '${d.interestRateMonthly.toStringAsFixed(2)}% a.m.',
-                                    color: AxisColors.teal,
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                '${d.creditor} • Desconto em folha: ${AxisFormat.brl(d.installmentAmount)}/mês',
-                                style: const TextStyle(
-                                    color: AxisColors.textMuted, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
                         Text(
-                          AxisFormat.brl(d.currentBalance),
+                          d.title,
                           style: const TextStyle(
                             color: AxisColors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
+                        ),
+                        AxisStatusPill(
+                          label:
+                              '${d.interestRateMonthly.toStringAsFixed(2)}% a.m.',
+                          color: AxisColors.slate,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AxisSpace.xs),
                     Text(
-                      '${d.paidInstallments}/${d.totalInstallments} parcelas descontadas (${d.remainingInstallments} restantes)',
-                      style: const TextStyle(
-                          color: AxisColors.textSecondary, fontSize: 12),
-                    ),
-                    const SizedBox(height: 5),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: pct,
-                        minHeight: 6,
-                        backgroundColor: AxisColors.surface2,
-                        valueColor: const AlwaysStoppedAnimation(AxisColors.teal),
+                      '${d.creditor} • Desconto em folha: ${AxisFormat.brl(d.installmentAmount)}/mês',
+                      style: AxisTheme.mono(
+                        size: 11.5,
+                        color: AxisColors.textMuted,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () => _openPortabilitySimulator(d),
-                          icon: const Icon(LucideIcons.percent, size: 14),
-                          label: const Text('Simular Portabilidade'),
-                        ),
-                        if (d.isActive)
-                          ElevatedButton.icon(
-                            onPressed: () => c.registerDebtInstallmentPaid(d,
-                                alsoLogExpense: false),
-                            icon: const Icon(LucideIcons.checkCircle2, size: 14),
-                            label: const Text('Baixar Parcela do Mês'),
-                          ),
-                        IconButton(
-                          onPressed: () =>
-                              _openDebtForm(DebtKind.consignado, existing: d),
-                          icon: const Icon(LucideIcons.pencil, size: 15),
-                        ),
-                        IconButton(
-                          onPressed: () => c.deleteDebt(d.id),
-                          icon: const Icon(LucideIcons.trash2,
-                              size: 15, color: AxisColors.rose),
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ),
-            );
-          }),
-      ],
+              const SizedBox(width: AxisSpace.md),
+              Text(
+                AxisFormat.brl(d.currentBalance),
+                style: AxisTheme.mono(
+                  size: 14.5,
+                  weight: FontWeight.w600,
+                  color: AxisColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AxisSpace.md),
+          Text(
+            '${d.paidInstallments}/${d.totalInstallments} parcelas descontadas (${d.remainingInstallments} restantes)',
+            style: AxisTheme.mono(
+              size: 11.5,
+              color: AxisColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AxisSpace.xs),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AxisRadius.sm),
+            child: LinearProgressIndicator(
+              value: pct,
+              minHeight: 4,
+              backgroundColor: AxisColors.surface2,
+              valueColor: const AlwaysStoppedAnimation(AxisColors.accent),
+            ),
+          ),
+          const SizedBox(height: AxisSpace.md),
+          Wrap(
+            spacing: AxisSpace.sm,
+            runSpacing: AxisSpace.sm,
+            alignment: WrapAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _openPortabilitySimulator(d),
+                icon: const Icon(LucideIcons.percent, size: 14),
+                label: const Text('Simular Portabilidade'),
+              ),
+              if (d.isActive)
+                ElevatedButton.icon(
+                  onPressed: () => c.registerDebtInstallmentPaid(
+                    d,
+                    alsoLogExpense: false,
+                  ),
+                  icon: const Icon(LucideIcons.checkCircle2, size: 14),
+                  label: const Text('Baixar Parcela do Mês'),
+                ),
+              IconButton(
+                onPressed: () =>
+                    _openDebtForm(DebtKind.consignado, existing: d),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(LucideIcons.pencil, size: 15),
+              ),
+              IconButton(
+                onPressed: () => c.deleteDebt(d.id),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(
+                  LucideIcons.trash2,
+                  size: 15,
+                  color: AxisColors.rose,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -1139,36 +1328,31 @@ class _DebtsScreenState extends State<DebtsScreen>
     );
 
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         const AxisSectionHeader(
           title: 'Estrategista de Quitação (Avalanche vs Bola de Neve)',
           subtitle:
               'Descubra a ordem ideal para eliminar todas as suas dívidas pagando menos juros',
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.md),
         AxisCard(
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _extraPayoffCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Valor extra mensal que você consegue direcionar (R\$)',
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-            ],
+          child: TextField(
+            controller: _extraPayoffCtrl,
+            style: AxisTheme.mono(size: 13),
+            keyboardType:
+                const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Valor extra mensal direcionado (R\$)',
+            ),
+            onChanged: (_) => setState(() {}),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.lg),
         if (active.isEmpty)
           const AxisCard(
             child: Text(
-              'Você não possui dívidas ativas cadastradas no momento!',
+              'Você não possui dívidas ativas cadastradas no momento.',
               style: TextStyle(color: AxisColors.emerald),
             ),
           )
@@ -1178,34 +1362,41 @@ class _DebtsScreenState extends State<DebtsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                    child: _strategyCard(
-                        'Método Avalanche (Menor Custo)',
-                        'Prioriza a dívida com maior taxa de juros mensal.',
-                        avalanche,
-                        AxisColors.emerald)),
-                const SizedBox(width: 14),
+                  child: _strategyCard(
+                    'Método Avalanche (Menor Custo)',
+                    'Prioriza a dívida com maior taxa de juros mensal.',
+                    avalanche,
+                    AxisColors.emerald,
+                  ),
+                ),
+                const SizedBox(width: AxisSpace.lg),
                 Expanded(
-                    child: _strategyCard(
-                        'Método Bola de Neve (Vitória Rápida)',
-                        'Prioriza a dívida de menor saldo para ganhar fôlego rápido.',
-                        snowball,
-                        AxisColors.sky)),
+                  child: _strategyCard(
+                    'Método Bola de Neve (Vitória Rápida)',
+                    'Prioriza a dívida de menor saldo para ganhar fôlego rápido.',
+                    snowball,
+                    AxisColors.accent,
+                  ),
+                ),
               ],
             )
           else ...[
             _strategyCard(
-                'Método Avalanche (Menor Custo)',
-                'Prioriza a dívida com maior taxa de juros mensal.',
-                avalanche,
-                AxisColors.emerald),
-            const SizedBox(height: 12),
+              'Método Avalanche (Menor Custo)',
+              'Prioriza a dívida com maior taxa de juros mensal.',
+              avalanche,
+              AxisColors.emerald,
+            ),
+            const SizedBox(height: AxisSpace.md),
             _strategyCard(
-                'Método Bola de Neve (Vitória Rápida)',
-                'Prioriza a dívida de menor saldo para ganhar fôlego rápido.',
-                snowball,
-                AxisColors.sky),
+              'Método Bola de Neve (Vitória Rápida)',
+              'Prioriza a dívida de menor saldo para ganhar fôlego rápido.',
+              snowball,
+              AxisColors.accent,
+            ),
           ],
         ],
+        const SizedBox(height: AxisSpace.xxl),
       ],
     );
   }
@@ -1220,68 +1411,83 @@ class _DebtsScreenState extends State<DebtsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: TextStyle(
-                  color: accent, fontSize: 15, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 3),
-          Text(subtitle,
-              style:
-                  const TextStyle(color: AxisColors.textMuted, fontSize: 12)),
-          const SizedBox(height: 12),
-          Row(
+          Text(
+            title,
+            style: TextStyle(
+              color: accent,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AxisSpace.xs),
+          Text(
+            subtitle,
+            style: const TextStyle(color: AxisColors.textMuted, fontSize: 12),
+          ),
+          const SizedBox(height: AxisSpace.md),
+          Wrap(
+            spacing: AxisSpace.sm,
+            runSpacing: AxisSpace.xs,
             children: [
               AxisStatusPill(
                 label: 'Prazo: ${result.totalMonths} meses',
                 color: accent,
               ),
-              const SizedBox(width: 8),
               AxisStatusPill(
-                label: 'Juros totais: ${AxisFormat.brl(result.totalInterestPaid)}',
+                label:
+                    'Juros totais: ${AxisFormat.brl(result.totalInterestPaid)}',
                 color: AxisColors.amber,
               ),
             ],
           ),
-          const Divider(height: 20),
-          const Text('Ordem sugerida de ataque:',
-              style: TextStyle(
-                  color: AxisColors.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600)),
-          const SizedBox(height: 8),
-          ...List.generate(result.order.length, (i) {
-            final step = result.order[i];
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 7),
+          const Divider(height: AxisSpace.xl, color: AxisColors.border),
+          Text('ORDEM DE ATAQUE', style: AxisTheme.capsLabel()),
+          const SizedBox(height: AxisSpace.sm),
+          for (var i = 0; i < result.order.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: AxisColors.border),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AxisSpace.sm),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 11,
-                    backgroundColor: accent.withValues(alpha: 0.18),
+                  Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: accent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AxisRadius.sm),
+                      border: Border.all(color: accent.withValues(alpha: 0.35)),
+                    ),
                     child: Text(
                       '${i + 1}',
-                      style: TextStyle(
-                          color: accent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700),
+                      style: AxisTheme.mono(
+                        size: 11,
+                        weight: FontWeight.w600,
+                        color: accent,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AxisSpace.sm),
                   Expanded(
                     child: Text(
-                      step.title,
+                      result.order[i].title,
                       style: const TextStyle(
-                          color: AxisColors.textPrimary, fontSize: 13),
+                        color: AxisColors.textPrimary,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   Text(
-                    '~${step.estimatedMonthsToClear}m',
-                    style: const TextStyle(
-                        color: AxisColors.textMuted, fontSize: 12),
+                    '~${result.order[i].estimatedMonthsToClear}m',
+                    style: AxisTheme.mono(
+                      size: 12,
+                      color: AxisColors.textMuted,
+                    ),
                   ),
                 ],
               ),
-            );
-          }),
+            ),
+          ],
         ],
       ),
     );

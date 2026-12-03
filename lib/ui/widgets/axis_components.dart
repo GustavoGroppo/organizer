@@ -10,7 +10,8 @@ class AxisCard extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final Color? backgroundColor;
   final Color? borderColor;
-  final Color? topAccentColor;
+  final String? title;
+  final Widget? titleTrailing;
   final VoidCallback? onTap;
 
   const AxisCard({
@@ -19,39 +20,49 @@ class AxisCard extends StatelessWidget {
     this.padding,
     this.backgroundColor,
     this.borderColor,
-    this.topAccentColor,
+    this.title,
+    this.titleTrailing,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(12);
-    final content = Column(
+    final radius = BorderRadius.circular(AxisRadius.lg);
+    final body = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (topAccentColor != null)
-          Container(
-            height: 2,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.transparent,
-                  topAccentColor!.withValues(alpha: 0.75),
-                  Colors.transparent,
-                ],
+        if (title != null) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title!.toUpperCase(),
+                  style: AxisTheme.capsLabel(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
-            ),
+              if (titleTrailing != null) ...[
+                const SizedBox(width: AxisSpace.sm),
+                titleTrailing!,
+              ],
+            ],
           ),
-        Padding(
-          padding: padding ?? const EdgeInsets.all(18),
-          child: child,
-        ),
+          const SizedBox(height: AxisSpace.md),
+        ],
+        child,
       ],
+    );
+
+    final padded = Padding(
+      padding: padding ?? const EdgeInsets.all(AxisSpace.lg),
+      child: body,
     );
 
     return Material(
       color: backgroundColor ?? AxisColors.surface1,
+      elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(
@@ -61,11 +72,11 @@ class AxisCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap == null
-          ? content
+          ? padded
           : InkWell(
               onTap: onTap,
               borderRadius: radius,
-              child: content,
+              child: padded,
             ),
     );
   }
@@ -84,7 +95,7 @@ class ResponsiveKpiGrid extends StatelessWidget {
     this.desktopColumns = 4,
     this.tabletColumns = 2,
     this.mobileColumns = 1,
-    this.spacing = 12,
+    this.spacing = AxisSpace.md,
   });
 
   @override
@@ -137,9 +148,11 @@ class AxisKpiTile extends StatelessWidget {
   final String label;
   final String value;
   final String? subtitle;
-  final IconData icon;
+  final IconData? icon;
   final Color accentColor;
-  final bool centerAligned;
+  final String? deltaText;
+  final bool? deltaPositive;
+  final bool emphasizeValue;
   final VoidCallback? onTap;
 
   const AxisKpiTile({
@@ -147,76 +160,97 @@ class AxisKpiTile extends StatelessWidget {
     required this.label,
     required this.value,
     this.subtitle,
-    required this.icon,
-    this.accentColor = AxisColors.neonBlue,
-    this.centerAligned = false,
+    this.icon,
+    this.accentColor = AxisColors.textPrimary,
+    this.deltaText,
+    this.deltaPositive,
+    this.emphasizeValue = false,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final valueColor = emphasizeValue
+        ? AxisColors.accent
+        : (accentColor == AxisColors.emerald || accentColor == AxisColors.rose)
+            ? accentColor
+            : AxisColors.textPrimary;
+
     return AxisCard(
       onTap: onTap,
-      topAccentColor: accentColor,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AxisSpace.lg),
       child: Column(
-        crossAxisAlignment:
-            centerAligned ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: centerAligned
-                ? MainAxisAlignment.center
-                : MainAxisAlignment.start,
             children: [
-              Icon(icon, size: 13.5, color: accentColor.withValues(alpha: 0.9)),
-              const SizedBox(width: 6),
-              Flexible(
+              Expanded(
                 child: Text(
-                  label,
-                  style: const TextStyle(
-                    color: AxisColors.textMuted,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.65,
-                  ),
+                  label.toUpperCase(),
+                  style: AxisTheme.capsLabel(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (icon != null) ...[
+                const SizedBox(width: AxisSpace.xs),
+                Icon(icon, size: 14, color: AxisColors.textMuted),
+              ],
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AxisSpace.sm),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment:
-                centerAligned ? Alignment.center : Alignment.centerLeft,
+            alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: TextStyle(
-                color: accentColor == AxisColors.emerald ||
-                        accentColor == AxisColors.rose
-                    ? accentColor
-                    : AxisColors.textPrimary,
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
-                fontFeatures: const [FontFeature.tabularFigures()],
+              style: AxisTheme.mono(
+                size: 21,
+                weight: FontWeight.w600,
+                color: valueColor,
+                letterSpacing: -0.4,
               ),
             ),
           ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              subtitle!,
-              textAlign: centerAligned ? TextAlign.center : TextAlign.start,
-              style: const TextStyle(
-                color: AxisColors.textMuted,
-                fontSize: 11,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          if (deltaText != null || subtitle != null) ...[
+            const SizedBox(height: AxisSpace.sm),
+            Row(
+              children: [
+                if (deltaText != null && deltaPositive != null) ...[
+                  Icon(
+                    deltaPositive!
+                        ? LucideIcons.arrowUpRight
+                        : LucideIcons.arrowDownRight,
+                    size: 13,
+                    color: deltaPositive! ? AxisColors.emerald : AxisColors.rose,
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    deltaText!,
+                    style: AxisTheme.mono(
+                      size: 11.5,
+                      weight: FontWeight.w600,
+                      color:
+                          deltaPositive! ? AxisColors.emerald : AxisColors.rose,
+                    ),
+                  ),
+                  if (subtitle != null) const SizedBox(width: AxisSpace.sm),
+                ],
+                if (subtitle != null)
+                  Expanded(
+                    child: Text(
+                      subtitle!,
+                      style: AxisTheme.mono(
+                        size: 11,
+                        weight: FontWeight.w400,
+                        color: AxisColors.textMuted,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
             ),
           ],
         ],
@@ -240,28 +274,30 @@ class AxisStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AxisSpace.sm,
+        vertical: 3,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.28), width: 0.8),
+        borderRadius: BorderRadius.circular(AxisRadius.sm),
+        border: Border.all(color: color.withValues(alpha: 0.28), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 11.5, color: color),
-            const SizedBox(width: 4),
+            Icon(icon, size: 11, color: color),
+            const SizedBox(width: AxisSpace.xs),
           ],
           Flexible(
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: AxisTheme.mono(
+                size: 11,
+                weight: FontWeight.w600,
                 color: color,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -271,7 +307,6 @@ class AxisStatusPill extends StatelessWidget {
   }
 }
 
-/// Cabeçalho alinhado compatível com IntrinsicHeight (sem LayoutBuilder)
 class AxisSectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -293,7 +328,7 @@ class AxisSectionHeader extends StatelessWidget {
           title,
           style: const TextStyle(
             color: AxisColors.textPrimary,
-            fontSize: 15.5,
+            fontSize: 15,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.2,
           ),
@@ -318,72 +353,11 @@ class AxisSectionHeader extends StatelessWidget {
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        runSpacing: 8,
+        spacing: AxisSpace.md,
+        runSpacing: AxisSpace.sm,
         children: [
           headerText,
           trailing!,
-        ],
-      ),
-    );
-  }
-}
-
-/// Cabeçalho técnico centralizado para gráficos e painéis analíticos
-class AxisCenteredHeader extends StatelessWidget {
-  final String title;
-  final String? subtitle;
-  final Widget? legend;
-
-  const AxisCenteredHeader({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.legend,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AxisColors.textPrimary,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.15,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Container(
-            width: 28,
-            height: 1.5,
-            decoration: BoxDecoration(
-              color: AxisColors.neonBlue.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              subtitle!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AxisColors.textMuted,
-                fontSize: 11.5,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-          if (legend != null) ...[
-            const SizedBox(height: 10),
-            legend!,
-          ],
         ],
       ),
     );
@@ -401,34 +375,34 @@ class MonthSelectorBar extends StatelessWidget {
       height: 36,
       decoration: BoxDecoration(
         color: AxisColors.surface2,
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: AxisColors.borderStrong),
+        borderRadius: BorderRadius.circular(AxisRadius.md),
+        border: Border.all(color: AxisColors.border, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
             onPressed: controller.previousMonth,
-            icon: const Icon(LucideIcons.chevronLeft, size: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            icon: const Icon(LucideIcons.chevronLeft, size: 15),
+            padding: const EdgeInsets.symmetric(horizontal: AxisSpace.sm),
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             tooltip: 'Mês anterior',
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: AxisSpace.sm),
             child: Text(
               AxisFormat.monthYearLabel(controller.selectedMonth),
-              style: const TextStyle(
+              style: AxisTheme.mono(
+                size: 12.5,
+                weight: FontWeight.w600,
                 color: AxisColors.textPrimary,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
               ),
             ),
           ),
           IconButton(
             onPressed: controller.nextMonth,
-            icon: const Icon(LucideIcons.chevronRight, size: 16),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            icon: const Icon(LucideIcons.chevronRight, size: 15),
+            padding: const EdgeInsets.symmetric(horizontal: AxisSpace.sm),
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             tooltip: 'Próximo mês',
           ),
@@ -453,7 +427,7 @@ class SyncStatusBadge extends StatelessWidget {
     final isAuth = controller.supabaseConfig.isAuthenticated;
     final hasErr = controller.syncError != null;
     final color = controller.isSyncing
-        ? AxisColors.neonBlue
+        ? AxisColors.accent
         : hasErr
             ? AxisColors.rose
             : isAuth
@@ -466,39 +440,37 @@ class SyncStatusBadge extends StatelessWidget {
             ? 'Erro Sync'
             : isAuth
                 ? 'Nuvem Ativa'
-                : 'Modo Local';
+                : 'Local';
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(AxisRadius.sm),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: AxisSpace.md),
         decoration: BoxDecoration(
           color: AxisColors.surface2,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: isAuth
-                ? AxisColors.emerald.withValues(alpha: 0.35)
-                : AxisColors.border,
-          ),
+          borderRadius: BorderRadius.circular(AxisRadius.md),
+          border: Border.all(color: AxisColors.border, width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              controller.isSyncing
-                  ? LucideIcons.refreshCw
-                  : isAuth
-                      ? LucideIcons.cloud
-                      : LucideIcons.database,
-              size: 13,
-              color: color,
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(AxisRadius.sm),
+              ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AxisSpace.sm),
             Text(
               label,
               style: TextStyle(
-                color: color,
+                color: color == AxisColors.textMuted
+                    ? AxisColors.textSecondary
+                    : color,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -529,21 +501,24 @@ class AxisEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AxisCard(
-      padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 24),
+      padding: const EdgeInsets.symmetric(
+        vertical: AxisSpace.xxl,
+        horizontal: AxisSpace.xl,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              color: AxisColors.neonBlueSoft,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AxisColors.neonBlueBorder),
+              color: AxisColors.surface2,
+              borderRadius: BorderRadius.circular(AxisRadius.md),
+              border: Border.all(color: AxisColors.border, width: 1),
             ),
-            child: Icon(icon, color: AxisColors.neonBlue, size: 22),
+            child: Icon(icon, color: AxisColors.textSecondary, size: 18),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AxisSpace.md),
           Text(
             title,
             style: const TextStyle(
@@ -553,20 +528,20 @@ class AxisEmptyState extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AxisSpace.xs),
           Text(
             message,
             style: const TextStyle(
               color: AxisColors.textMuted,
-              fontSize: 13,
+              fontSize: 12.5,
             ),
             textAlign: TextAlign.center,
           ),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AxisSpace.lg),
             ElevatedButton.icon(
               onPressed: onAction,
-              icon: const Icon(LucideIcons.plus, size: 16),
+              icon: const Icon(LucideIcons.plus, size: 15),
               label: Text(actionLabel!),
             ),
           ],
@@ -585,7 +560,7 @@ class CategoryIconBadge extends StatelessWidget {
     super.key,
     required this.iconKey,
     required this.colorHex,
-    this.size = 36,
+    this.size = 32,
   });
 
   @override
@@ -595,9 +570,9 @@ class CategoryIconBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(size * 0.28),
-        border: Border.all(color: color.withValues(alpha: 0.26)),
+        color: AxisColors.surface2,
+        borderRadius: BorderRadius.circular(AxisRadius.md),
+        border: Border.all(color: AxisColors.border, width: 1),
       ),
       child: Icon(
         AxisIcons.resolve(iconKey),
@@ -618,7 +593,10 @@ Future<T?> showAdaptiveAxisSheet<T>({
     return showDialog<T>(
       context: context,
       builder: (ctx) => Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: AxisSpace.xl,
+          vertical: AxisSpace.xl,
+        ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: maxWidth,

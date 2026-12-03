@@ -27,7 +27,7 @@ class _ManualScreenState extends State<ManualScreen> {
       return Column(
         children: [
           left,
-          const SizedBox(height: 14),
+          const SizedBox(height: AxisSpace.md),
           right,
         ],
       );
@@ -37,7 +37,7 @@ class _ManualScreenState extends State<ManualScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: left),
-          const SizedBox(width: 14),
+          const SizedBox(width: AxisSpace.md),
           Expanded(child: right),
         ],
       ),
@@ -61,7 +61,7 @@ class _ManualScreenState extends State<ManualScreen> {
     final showAll = _filter == 0;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1180),
@@ -73,8 +73,8 @@ class _ManualScreenState extends State<ManualScreen> {
                 subtitle:
                     'Documentação prática de operação, importação bancária (CSV), limpeza e leitura dos indicadores',
                 trailing: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: AxisSpace.sm,
+                  runSpacing: AxisSpace.sm,
                   children: [
                     OutlinedButton.icon(
                       onPressed: widget.onOpenCsvImport,
@@ -89,14 +89,14 @@ class _ManualScreenState extends State<ManualScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AxisSpace.lg),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: List.generate(filters.length, (i) {
                     final selected = _filter == i;
                     return Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: AxisSpace.sm),
                       child: ChoiceChip(
                         selected: selected,
                         label: Row(
@@ -106,10 +106,10 @@ class _ManualScreenState extends State<ManualScreen> {
                               filters[i].$2,
                               size: 13.5,
                               color: selected
-                                  ? AxisColors.neonBlue
+                                  ? AxisColors.accent
                                   : AxisColors.textSecondary,
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: AxisSpace.xs),
                             Text(filters[i].$1),
                           ],
                         ),
@@ -119,13 +119,11 @@ class _ManualScreenState extends State<ManualScreen> {
                   }),
                 ),
               ),
-              const SizedBox(height: 16),
-
+              const SizedBox(height: AxisSpace.lg),
               if (showAll || _filter == 1 || _filter == 5) ...[
                 _pair(
                   isWide,
                   _GuideCard(
-                    accent: AxisColors.rose,
                     tag: 'LIMPEZA & REINÍCIO',
                     title: 'Como limpar todos os dados (Local + Supabase)',
                     body:
@@ -137,7 +135,6 @@ class _ManualScreenState extends State<ManualScreen> {
                     onAction: widget.onOpenSettings,
                   ),
                   _GuideCard(
-                    accent: AxisColors.neonBlue,
                     tag: 'MULTI-APARELHO & ACESSO PRIVADO',
                     title: 'Sincronização Supabase, PIN Local e Vercel',
                     body:
@@ -149,12 +146,10 @@ class _ManualScreenState extends State<ManualScreen> {
                     onAction: widget.onOpenSettings,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AxisSpace.md),
               ],
-
               if (showAll || _filter == 2) ...[
                 _GuideCard(
-                  accent: AxisColors.neonBlue,
                   tag: 'IMPORTAÇÃO BANCÁRIA',
                   title: 'Como baixar do banco e subir seus lançamentos via CSV',
                   body:
@@ -171,14 +166,12 @@ class _ManualScreenState extends State<ManualScreen> {
                   actionLabel: 'Abrir Importador CSV Agora',
                   onAction: widget.onOpenCsvImport,
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AxisSpace.md),
               ],
-
               if (showAll || _filter == 3) ...[
                 _pair(
                   isWide,
                   _GuideCard(
-                    accent: AxisColors.emerald,
                     tag: 'ROTEIRO DE PREENCHIMENTO (1/2)',
                     title: 'Lançamentos, Parcelamentos, Categorias & Orçamentos',
                     body:
@@ -190,7 +183,6 @@ class _ManualScreenState extends State<ManualScreen> {
                     onAction: () => widget.onNavigateTab(1),
                   ),
                   _GuideCard(
-                    accent: AxisColors.emerald,
                     tag: 'ROTEIRO DE PREENCHIMENTO (2/2)',
                     title: 'Folha CLT (13º / Férias), Caixinhas CDI & Dívidas',
                     body:
@@ -202,35 +194,32 @@ class _ManualScreenState extends State<ManualScreen> {
                     onAction: () => widget.onNavigateTab(3),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AxisSpace.md),
               ],
-
               if (showAll || _filter == 4) ...[
                 _pair(
                   isWide,
                   const _GuideCard(
-                    accent: AxisColors.neonBlue,
                     tag: 'ANÁLISE DE RESULTADOS (1/2)',
-                    title: 'Leitura dos indicadores: Saúde, Fluxo 6M e Burn Rate',
+                    title: 'Leitura dos indicadores: Saúde, Fluxo 6M e Ritmo',
                     body:
-                        '• Código de cores: Azul Neon indica estrutura técnica e metas; Verde indica bom resultado (sobra, dentro da meta, economia); Vermelho indica atenção/estouro.\n'
-                        '• Índice de Saúde (0–100): combina Taxa de Poupança, Uso do Orçamento, Rigidez de Fixos e Meses de Reserva.\n'
-                        '• Fluxo de Caixa (6M): acompanhe Entradas × Saídas e o resultado líquido mês a mês na barra inferior.\n'
-                        '• Ritmo Diário & Projeção 30d: projeta onde você fecha o mês antes mesmo de chegar ao dia 30.',
+                        '• Código de cores: verde para saldo/ganho/pago e vermelho para déficit/estouro/atraso.\n'
+                        '• Saúde financeira (0–100): combina Taxa de Poupança, Uso do Orçamento, Rigidez de Fixos e Meses de Reserva.\n'
+                        '• Fluxo de caixa (6M): acompanhe Receitas × Despesas e o resultado líquido mês a mês na barra inferior.\n'
+                        '• Ritmo diário vs meta: projeta onde você fecha o mês antes mesmo do dia 30.',
                   ),
                   _GuideCard(
-                    accent: AxisColors.emerald,
                     tag: 'ANÁLISE DE RESULTADOS (2/2)',
                     title: 'Como cortar desperdícios com Drenos, Dias & Orçamentos',
                     body:
-                        '• Rigidez & Maiores Drenos: mostra quanto já nasce travado em contas fixas/parcelas (>65% acende alerta) e calcula quanto você economiza em 1 ano cortando 20% das top subcategorias.\n'
-                        '• Padrão Semanal & Pagamentos: revela em quais dias da semana (Seg–Dom) o gasto dispara e o peso do Crédito vs Pix.\n'
-                        '• Orçado vs Realizado (aba Orçamentos): compara teto planejado × gasto real de todas as categorias lado a lado.',
+                        '• Maiores gastos e rigidez: mostra quanto já nasce travado em contas fixas/parcelas (>65% acende alerta) e calcula quanto você economiza em 1 ano cortando 20% das top subcategorias.\n'
+                        '• Gastos por dia da semana: revela em quais dias (Seg–Dom) o gasto dispara e o peso do Crédito vs Pix.\n'
+                        '• Orçado vs realizado (aba Orçamentos): compara teto planejado × gasto real de todas as categorias lado a lado.',
                     actionLabel: 'Ir para Visão Geral',
                     onAction: () => widget.onNavigateTab(0),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AxisSpace.xxl),
               ],
             ],
           ),
@@ -241,7 +230,6 @@ class _ManualScreenState extends State<ManualScreen> {
 }
 
 class _GuideCard extends StatelessWidget {
-  final Color accent;
   final String tag;
   final String title;
   final String body;
@@ -249,7 +237,6 @@ class _GuideCard extends StatelessWidget {
   final VoidCallback? onAction;
 
   const _GuideCard({
-    required this.accent,
     required this.tag,
     required this.title,
     required this.body,
@@ -260,32 +247,26 @@ class _GuideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AxisCard(
-      topAccentColor: accent,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AxisSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             tag,
-            style: TextStyle(
-              color: accent,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.9,
-            ),
+            style: AxisTheme.capsLabel(color: AxisColors.textMuted),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: AxisSpace.xs),
           Text(
             title,
             style: const TextStyle(
               color: AxisColors.textPrimary,
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.15,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AxisSpace.md),
           Text(
             body,
             style: const TextStyle(
@@ -295,7 +276,7 @@ class _GuideCard extends StatelessWidget {
             ),
           ),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AxisSpace.lg),
             OutlinedButton(
               onPressed: onAction,
               child: Text(actionLabel!),

@@ -35,7 +35,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
 
     expect(find.text('Áxis Finance'), findsOneWidget);
-    expect(find.text('SALDO LÍQUIDO'), findsOneWidget);
+    expect(find.text('SALDO DO MÊS'), findsOneWidget);
 
     for (final tabLabel in [
       'Lançamentos',
@@ -53,19 +53,42 @@ void main() {
 
     expect(find.text('Manual de Uso — Áxis Finance'), findsOneWidget);
 
-    // Mobile Android viewport (390x844) testando TODAS as abas + Modais
+    // Tablet viewport (780x900)
     await tester.tap(find.text('Visão Geral').first);
     await tester.pumpAndSettle(const Duration(milliseconds: 150));
 
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(780, 900);
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('SALDO DO MÊS'), findsOneWidget);
+
+    // Mobile viewport (360x844 — largura mínima de celular) testando abas + Modais
+    tester.view.physicalSize = const Size(360, 844);
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
 
-    for (final mobileNav in ['Gastos', 'Orçamento', 'Dívidas']) {
+    // Testa Gastos + modais CSV e Categorias no 360px
+    await tester.tap(find.text('Gastos').last);
+    await tester.pumpAndSettle(const Duration(milliseconds: 150));
+
+    await tester.tap(find.text('CSV').first);
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('Importar Extrato / Fatura CSV'), findsOneWidget);
+    await tester.tap(find.text('Testar CSV de Exemplo'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle(const Duration(milliseconds: 150));
+
+    await tester.tap(find.text('Categorias').first);
+    await tester.pumpAndSettle(const Duration(milliseconds: 200));
+    expect(find.text('Categorias & Subcategorias'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle(const Duration(milliseconds: 150));
+
+    for (final mobileNav in ['Orçamento', 'Dívidas']) {
       await tester.tap(find.text(mobileNav).last);
       await tester.pumpAndSettle(const Duration(milliseconds: 150));
     }
 
-    // Abre menu "Mais" no mobile e entra em CLT, Investimentos, IA, Manual e Config
+    // Abre menu "Mais" no mobile 360px e entra em CLT, Investimentos, IA, Manual e Config
     for (final moreDest in [
       'Folha CLT, 13º & Férias',
       'Investimentos & Caixinhas',
@@ -79,7 +102,7 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 150));
     }
 
-    // Abre o modal de Novo Lançamento (+) pelo FAB no Mobile
+    // Abre o modal de Novo Lançamento (+) pelo FAB no Mobile 360px
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle(const Duration(milliseconds: 200));
     expect(find.text('Novo Lançamento'), findsOneWidget);

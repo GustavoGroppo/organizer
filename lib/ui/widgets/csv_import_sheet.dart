@@ -83,6 +83,10 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
         // Na fatura Nubank valores positivos são compras!
         _negativeIsExpense = false;
         _treatAllAsExpense = true;
+      } else {
+        // Extrato padrão: positivo = crédito/receita, negativo = débito/despesa
+        _negativeIsExpense = true;
+        _treatAllAsExpense = false;
       }
     });
     _rebuildCandidates();
@@ -135,11 +139,14 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
   Widget build(BuildContext context) {
     final selectedCount = _candidates.where((c) => c.selected).length;
 
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 680),
+      child: Padding(
+        padding: const EdgeInsets.all(AxisSpace.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           Row(
             children: [
               const Expanded(
@@ -150,13 +157,16 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
                       'Importar Extrato / Fatura CSV',
                       style: TextStyle(
                         color: AxisColors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
-                      'Compatível com Nubank, Itaú, Inter, C6, Bradesco, Santander e CSV genérico',
-                      style: TextStyle(color: AxisColors.textMuted, fontSize: 12),
+                      'Compatível com PicPay, Nubank, Itaú, Inter, C6, Bradesco, Santander e CSV genérico',
+                      style: TextStyle(
+                        color: AxisColors.textMuted,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
@@ -167,16 +177,17 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-
+          const SizedBox(height: AxisSpace.md),
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
+            spacing: AxisSpace.sm,
+            runSpacing: AxisSpace.sm,
             children: [
               ElevatedButton.icon(
                 onPressed: _pickFile,
-                icon: const Icon(LucideIcons.upload, size: 16),
-                label: Text(_fileName == null ? 'Escolher Arquivo .CSV' : _fileName!),
+                icon: const Icon(LucideIcons.upload, size: 15),
+                label: Text(
+                  _fileName == null ? 'Escolher Arquivo .CSV' : _fileName!,
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: _loadSampleNubankCsv,
@@ -185,18 +196,18 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-
+          const SizedBox(height: AxisSpace.md),
           if (_preview == null) ...[
             TextField(
               controller: _pasteController,
+              style: AxisTheme.mono(size: 12.5),
               maxLines: 6,
               decoration: const InputDecoration(
                 labelText: 'Ou cole aqui o texto do CSV',
                 hintText: 'Data,Valor,Descrição\n02/12/2026,-59.90,Mercado...',
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AxisSpace.md),
             Align(
               alignment: Alignment.centerRight,
               child: OutlinedButton(
@@ -209,50 +220,66 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
               ),
             ),
           ] else ...[
-            AxisCard(
-              padding: const EdgeInsets.all(12),
-              backgroundColor: AxisColors.surface2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AxisStatusPill(
-                        label: 'Formato: ${_preview!.detectedPreset}',
-                        color: AxisColors.emerald,
-                      ),
-                      const SizedBox(width: 8),
-                      AxisStatusPill(
-                        label: '${_candidates.length} linhas válidas',
-                        color: AxisColors.sky,
-                      ),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: () => setState(() {
-                          _preview = null;
-                          _candidates = [];
-                          _fileName = null;
-                        }),
-                        child: const Text('Trocar CSV'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AxisCard(
+                      padding: const EdgeInsets.all(AxisSpace.md),
+                      backgroundColor: AxisColors.surface2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              spacing: AxisSpace.sm,
+                              runSpacing: AxisSpace.xs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              alignment: WrapAlignment.spaceBetween,
+                              children: [
+                                AxisStatusPill(
+                                  label: 'Formato: ${_preview!.detectedPreset}',
+                                  color: AxisColors.emerald,
+                                ),
+                                AxisStatusPill(
+                                  label: '${_candidates.length} linhas',
+                                  color: AxisColors.accent,
+                                ),
+                                TextButton(
+                                  onPressed: () => setState(() {
+                                    _preview = null;
+                                    _candidates = [];
+                                    _fileName = null;
+                                  }),
+                                  child: const Text('Trocar CSV'),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AxisSpace.md),
                   if (_preview!.headers.isNotEmpty)
                     Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
+                      spacing: AxisSpace.md,
+                      runSpacing: AxisSpace.md,
                       children: [
                         SizedBox(
                           width: 150,
                           child: DropdownButtonFormField<int>(
-                            value: _dateCol,
-                            decoration: const InputDecoration(labelText: 'Coluna Data'),
+                            key: ValueKey('date_${_preview.hashCode}_$_dateCol'),
+                            initialValue: _dateCol,
+                            isExpanded: true,
+                            decoration:
+                                const InputDecoration(labelText: 'Coluna Data'),
                             items: List.generate(
                               _preview!.headers.length,
                               (i) => DropdownMenuItem(
                                 value: i,
-                                child: Text(_preview!.headers[i], overflow: TextOverflow.ellipsis),
+                                child: Text(
+                                  _preview!.headers[i],
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                             onChanged: (v) {
@@ -266,13 +293,19 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
                         SizedBox(
                           width: 170,
                           child: DropdownButtonFormField<int>(
-                            value: _descCol,
-                            decoration: const InputDecoration(labelText: 'Coluna Descrição'),
+                            key: ValueKey('desc_${_preview.hashCode}_$_descCol'),
+                            initialValue: _descCol,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                                labelText: 'Coluna Descrição'),
                             items: List.generate(
                               _preview!.headers.length,
                               (i) => DropdownMenuItem(
                                 value: i,
-                                child: Text(_preview!.headers[i], overflow: TextOverflow.ellipsis),
+                                child: Text(
+                                  _preview!.headers[i],
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                             onChanged: (v) {
@@ -286,13 +319,20 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
                         SizedBox(
                           width: 150,
                           child: DropdownButtonFormField<int>(
-                            value: _amountCol,
-                            decoration: const InputDecoration(labelText: 'Coluna Valor'),
+                            key: ValueKey(
+                                'amount_${_preview.hashCode}_$_amountCol'),
+                            initialValue: _amountCol,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                                labelText: 'Coluna Valor'),
                             items: List.generate(
                               _preview!.headers.length,
                               (i) => DropdownMenuItem(
                                 value: i,
-                                child: Text(_preview!.headers[i], overflow: TextOverflow.ellipsis),
+                                child: Text(
+                                  _preview!.headers[i],
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                             onChanged: (v) {
@@ -305,17 +345,17 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
                         ),
                       ],
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AxisSpace.sm),
                   Wrap(
-                    spacing: 12,
-                    runSpacing: 6,
+                    spacing: AxisSpace.md,
+                    runSpacing: AxisSpace.sm,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       FilterChip(
-                        label: const Text('Negativo = Despesa'),
+                        label: const Text('Positivo = Crédito • Negativo = Débito'),
                         selected: _negativeIsExpense && !_treatAllAsExpense,
                         onSelected: (v) {
-                          _negativeIsExpense = v;
+                          _negativeIsExpense = true;
                           _treatAllAsExpense = false;
                           _rebuildCandidates();
                         },
@@ -331,159 +371,59 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
                       SizedBox(
                         width: 190,
                         child: DropdownButtonFormField<String?>(
-                          value: _targetAccountId,
-                          decoration: const InputDecoration(labelText: 'Conta destino'),
+                          initialValue: _targetAccountId,
+                          isExpanded: true,
+                          decoration:
+                              const InputDecoration(labelText: 'Conta destino'),
                           items: widget.controller.accounts
                               .map((a) => DropdownMenuItem<String?>(
                                     value: a.id,
-                                    child: Text(a.name),
+                                    child: Text(
+                                      a.name,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ))
                               .toList(),
-                          onChanged: (v) => setState(() => _targetAccountId = v),
+                          onChanged: (v) =>
+                              setState(() => _targetAccountId = v),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: _candidates.isEmpty
-                  ? const Center(
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AxisSpace.md),
+                if (_candidates.isEmpty)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: AxisSpace.xl),
                       child: Text(
                         'Nenhuma linha com data e valor reconhecíveis. Ajuste o mapeamento das colunas acima.',
                         style: TextStyle(color: AxisColors.textMuted),
                         textAlign: TextAlign.center,
                       ),
-                    )
-                  : ListView.separated(
-                      itemCount: _candidates.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 6),
-                      itemBuilder: (_, idx) {
-                        final item = _candidates[idx];
-                        final matchingCats = widget.controller.categories
-                            .where((c) => c.type == item.type)
-                            .toList();
-                        return AxisCard(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 8),
-                          child: Row(
-                            children: [
-                              Checkbox(
-                                value: item.selected,
-                                onChanged: (v) =>
-                                    setState(() => item.selected = v ?? false),
-                              ),
-                              Expanded(
-                                flex: 3,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            item.description,
-                                            style: const TextStyle(
-                                              color: AxisColors.textPrimary,
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        if (item.isDuplicate)
-                                          const Padding(
-                                            padding: EdgeInsets.only(left: 6),
-                                            child: AxisStatusPill(
-                                              label: 'Duplicado',
-                                              color: AxisColors.amber,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    Text(
-                                      AxisFormat.dateShort(
-                                          AxisFormat.parseIsoDate(item.dateIso)),
-                                      style: const TextStyle(
-                                          color: AxisColors.textMuted, fontSize: 11.5),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              SizedBox(
-                                width: 135,
-                                child: DropdownButtonFormField<String>(
-                                  value: matchingCats.any((c) =>
-                                          c.id == item.suggestedCategoryId)
-                                      ? item.suggestedCategoryId
-                                      : (matchingCats.isNotEmpty
-                                          ? matchingCats.first.id
-                                          : null),
-                                  isDense: true,
-                                  decoration: const InputDecoration(
-                                    contentPadding: EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 6),
-                                  ),
-                                  items: matchingCats
-                                      .map((c) => DropdownMenuItem(
-                                            value: c.id,
-                                            child: Text(
-                                              c.name,
-                                              style: const TextStyle(fontSize: 12),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ))
-                                      .toList(),
-                                  onChanged: (v) {
-                                    if (v != null) {
-                                      setState(() {
-                                        final newItem = CsvImportCandidate(
-                                          dateIso: item.dateIso,
-                                          description: item.description,
-                                          amount: item.amount,
-                                          type: item.type,
-                                          suggestedCategoryId: v,
-                                          suggestedSubcategoryId: null,
-                                          externalHash: item.externalHash,
-                                          isDuplicate: item.isDuplicate,
-                                          selected: item.selected,
-                                        );
-                                        _candidates[idx] = newItem;
-                                      });
-                                    }
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                AxisFormat.brl(
-                                  item.type == TransactionType.expense
-                                      ? -item.amount
-                                      : item.amount,
-                                  showSign: true,
-                                ),
-                                style: TextStyle(
-                                  color: item.type == TransactionType.expense
-                                      ? AxisColors.rose
-                                      : AxisColors.emerald,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures()
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
                     ),
+                  )
+                else
+                  AxisCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var idx = 0; idx < _candidates.length; idx++) ...[
+                          if (idx > 0)
+                            const Divider(height: 1, color: AxisColors.border),
+                          _buildCandidateRow(idx),
+                        ],
+                      ],
+                    ),
+                  ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AxisSpace.md),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -497,6 +437,148 @@ class _CsvImportSheetState extends State<CsvImportSheet> {
               ),
             ),
           ],
+        ],
+      ),
+    ),
+  );
+  }
+
+  Widget _buildCandidateRow(int idx) {
+    final item = _candidates[idx];
+    final matchingCats =
+        widget.controller.categories.where((c) => c.type == item.type).toList();
+    final selectedCatId =
+        matchingCats.any((c) => c.id == item.suggestedCategoryId)
+            ? item.suggestedCategoryId
+            : (matchingCats.isNotEmpty ? matchingCats.first.id : null);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AxisSpace.md,
+        vertical: AxisSpace.sm,
+      ),
+      child: Row(
+        children: [
+          Checkbox(
+            value: item.selected,
+            onChanged: (v) => setState(() => item.selected = v ?? false),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.description,
+                        style: const TextStyle(
+                          color: AxisColors.textPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (item.isDuplicate)
+                      const Padding(
+                        padding: EdgeInsets.only(left: AxisSpace.xs),
+                        child: AxisStatusPill(
+                          label: 'Duplicado',
+                          color: AxisColors.amber,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AxisSpace.xs),
+                Wrap(
+                  spacing: AxisSpace.sm,
+                  runSpacing: AxisSpace.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      AxisFormat.dateShort(
+                          AxisFormat.parseIsoDate(item.dateIso)),
+                      style: AxisTheme.mono(
+                        size: 11.5,
+                        color: AxisColors.textMuted,
+                      ),
+                    ),
+                    AxisStatusPill(
+                      label: item.type == TransactionType.income
+                          ? 'Crédito'
+                          : 'Débito',
+                      color: item.type == TransactionType.income
+                          ? AxisColors.emerald
+                          : AxisColors.rose,
+                    ),
+                    SizedBox(
+                      width: 140,
+                      child: DropdownButtonFormField<String>(
+                        key: ValueKey(
+                          '${idx}_${item.externalHash}_${item.type.name}_$selectedCatId',
+                        ),
+                        initialValue: selectedCatId,
+                        isExpanded: true,
+                        isDense: true,
+                        decoration: const InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: AxisSpace.sm,
+                            vertical: AxisSpace.xs,
+                          ),
+                        ),
+                        items: matchingCats
+                            .map((c) => DropdownMenuItem(
+                                  value: c.id,
+                                  child: Text(
+                                    c.name,
+                                    style: const TextStyle(fontSize: 11.5),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ))
+                            .toList(),
+                        onChanged: (v) {
+                          if (v != null) {
+                            setState(() {
+                              _candidates[idx] = CsvImportCandidate(
+                                dateIso: item.dateIso,
+                                description: item.description,
+                                amount: item.amount,
+                                type: item.type,
+                                suggestedCategoryId: v,
+                                suggestedSubcategoryId: null,
+                                suggestedPaymentMethod:
+                                    item.suggestedPaymentMethod,
+                                externalHash: item.externalHash,
+                                isDuplicate: item.isDuplicate,
+                                selected: item.selected,
+                              );
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AxisSpace.sm),
+          Text(
+            AxisFormat.brl(
+              item.type == TransactionType.expense
+                  ? -item.amount
+                  : item.amount,
+              showSign: true,
+            ),
+            style: AxisTheme.mono(
+              size: 12.5,
+              weight: FontWeight.w600,
+              color: item.type == TransactionType.expense
+                  ? AxisColors.rose
+                  : AxisColors.emerald,
+            ),
+          ),
         ],
       ),
     );

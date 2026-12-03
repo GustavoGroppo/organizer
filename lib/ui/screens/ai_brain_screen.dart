@@ -72,21 +72,28 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<AiProviderType>(
-                    value: provider,
-                    decoration: const InputDecoration(labelText: 'Provedor de IA'),
+                    initialValue: provider,
+                    isExpanded: true,
+                    decoration:
+                        const InputDecoration(labelText: 'Provedor de IA'),
                     items: const [
                       DropdownMenuItem(
-                          value: AiProviderType.deepseek,
-                          child: Text('DeepSeek (deepseek-chat / reasoner)')),
+                        value: AiProviderType.deepseek,
+                        child: Text('DeepSeek (deepseek-chat / reasoner)'),
+                      ),
                       DropdownMenuItem(
-                          value: AiProviderType.gemini,
-                          child: Text('Google Gemini (gemini-2.5-flash / pro)')),
+                        value: AiProviderType.gemini,
+                        child: Text('Google Gemini (gemini-2.5-flash / pro)'),
+                      ),
                       DropdownMenuItem(
-                          value: AiProviderType.openrouter,
-                          child: Text('OpenRouter (Multi-modelos / Gratuitos)')),
+                        value: AiProviderType.openrouter,
+                        child: Text('OpenRouter (Multi-modelos / Gratuitos)'),
+                      ),
                       DropdownMenuItem(
-                          value: AiProviderType.customOpenAi,
-                          child: Text('Endpoint Compatível OpenAI (Local/Outro)')),
+                        value: AiProviderType.customOpenAi,
+                        child:
+                            Text('Endpoint Compatível OpenAI (Local/Outro)'),
+                      ),
                     ],
                     onChanged: (v) {
                       if (v != null) {
@@ -97,37 +104,42 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                       }
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AxisSpace.md),
                   TextField(
                     controller: keyCtrl,
                     obscureText: true,
+                    style: AxisTheme.mono(size: 13),
                     decoration: const InputDecoration(
                       labelText: 'API Key',
                       hintText: 'Cole sua chave secreta aqui',
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AxisSpace.md),
                   TextField(
                     controller: modelCtrl,
+                    style: AxisTheme.mono(size: 13),
                     decoration: const InputDecoration(
                       labelText: 'Modelo',
                     ),
                   ),
                   if (provider == AiProviderType.customOpenAi) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AxisSpace.md),
                     TextField(
                       controller: urlCtrl,
+                      style: AxisTheme.mono(size: 13),
                       decoration: const InputDecoration(
                         labelText: 'URL da API',
                         hintText: 'https://api.openai.com/v1/chat/completions',
                       ),
                     ),
                   ],
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AxisSpace.sm),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Mascarar nomes de bancos/credores no envio',
-                        style: TextStyle(fontSize: 13)),
+                    title: const Text(
+                      'Mascarar nomes de bancos/credores no envio',
+                      style: TextStyle(fontSize: 13),
+                    ),
                     value: mask,
                     onChanged: (v) => setLocal(() => mask = v),
                   ),
@@ -166,80 +178,92 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
     final isWide = MediaQuery.of(context).size.width >= 820;
     final hasKey = c.aiConfig.apiKey.trim().isNotEmpty;
 
+    final statusHeader = Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: AxisColors.accentSoft,
+            borderRadius: BorderRadius.circular(AxisRadius.md),
+            border: Border.all(color: AxisColors.accentBorder),
+          ),
+          child: const Icon(
+            LucideIcons.bot,
+            color: AxisColors.accent,
+            size: 17,
+          ),
+        ),
+        const SizedBox(width: AxisSpace.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Consultor Financeiro — ${AiService.providerLabel(c.aiConfig.provider)}',
+                style: const TextStyle(
+                  color: AxisColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                hasKey
+                    ? 'Modelo: ${c.aiConfig.model} • Conectado'
+                    : 'Sem chave configurada — use o Diagnóstico Local ou conecte DeepSeek/Gemini/OpenRouter',
+                style: TextStyle(
+                  color: hasKey ? AxisColors.emerald : AxisColors.amber,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final headerActions = Wrap(
+      spacing: AxisSpace.sm,
+      runSpacing: AxisSpace.sm,
+      children: [
+        OutlinedButton.icon(
+          onPressed: c.runLocalInstantDiagnosis,
+          icon: const Icon(LucideIcons.zap, size: 14),
+          label: const Text('Diagnóstico Local'),
+        ),
+        ElevatedButton.icon(
+          onPressed: _openQuickApiConfig,
+          icon: const Icon(LucideIcons.key, size: 14),
+          label: Text(hasKey ? 'Configurar API' : 'Conectar API'),
+        ),
+      ],
+    );
+
     return Padding(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       child: Column(
         children: [
           AxisCard(
-            padding: const EdgeInsets.all(14),
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: AxisColors.emeraldSoft,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(LucideIcons.bot,
-                          color: AxisColors.emerald, size: 18),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Consultor IA — ${AiService.providerLabel(c.aiConfig.provider)}',
-                            style: const TextStyle(
-                              color: AxisColors.textPrimary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14.5,
-                            ),
-                          ),
-                          Text(
-                            hasKey
-                                ? 'Modelo: ${c.aiConfig.model} • Conectado'
-                                : 'Sem chave configurada — use o Diagnóstico Local ou conecte DeepSeek/Gemini/OpenRouter',
-                            style: TextStyle(
-                              color: hasKey
-                                  ? AxisColors.emerald
-                                  : AxisColors.amber,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: c.runLocalInstantDiagnosis,
-                      icon: const Icon(LucideIcons.zap, size: 14),
-                      label: const Text('Diagnóstico Local'),
-                    ),
-                    ElevatedButton.icon(
-                      onPressed: _openQuickApiConfig,
-                      icon: const Icon(LucideIcons.key, size: 14),
-                      label: Text(hasKey ? 'Configurar API' : 'Conectar API'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            padding: const EdgeInsets.all(AxisSpace.lg),
+            child: isWide
+                ? Row(
+                    children: [
+                      Expanded(child: statusHeader),
+                      const SizedBox(width: AxisSpace.lg),
+                      headerActions,
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      statusHeader,
+                      const SizedBox(height: AxisSpace.md),
+                      headerActions,
+                    ],
+                  ),
           ),
-          const SizedBox(height: 12),
-
-          // Provedores rápidos
+          const SizedBox(height: AxisSpace.md),
           Align(
             alignment: Alignment.centerLeft,
             child: SingleChildScrollView(
@@ -252,7 +276,7 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                     AiProviderType.openrouter,
                   ])
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: AxisSpace.sm),
                       child: ChoiceChip(
                         label: Text(AiService.providerLabel(p)),
                         selected: c.aiConfig.provider == p,
@@ -269,41 +293,39 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
-
+          const SizedBox(height: AxisSpace.md),
           Expanded(
             child: c.chatMessages.isEmpty
                 ? ListView(
                     children: [
-                      const SizedBox(height: 20),
-                      const Center(
-                        child: Text(
-                          'Pergunte qualquer coisa sobre suas finanças reais',
-                          style: TextStyle(
-                            color: AxisColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      const SizedBox(height: AxisSpace.lg),
+                      const Text(
+                        'Pergunte qualquer coisa sobre suas finanças reais',
+                        style: TextStyle(
+                          color: AxisColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      const Center(
-                        child: Text(
-                          'A IA recebe um resumo estruturado do mês, orçamentos, parcelas, holerite CLT, CDI e dívidas.',
-                          style: TextStyle(
-                              color: AxisColors.textMuted, fontSize: 12.5),
-                          textAlign: TextAlign.center,
+                      const SizedBox(height: AxisSpace.xs),
+                      const Text(
+                        'A análise recebe um resumo estruturado do mês, orçamentos, parcelas, holerite CLT, CDI e dívidas.',
+                        style: TextStyle(
+                          color: AxisColors.textMuted,
+                          fontSize: 12.5,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AxisSpace.lg),
                       Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        alignment: WrapAlignment.center,
+                        spacing: AxisSpace.sm,
+                        runSpacing: AxisSpace.sm,
                         children: _quickPrompts
                             .map((q) => ActionChip(
-                                  avatar: const Icon(LucideIcons.sparkles,
-                                      size: 14, color: AxisColors.emerald),
+                                  avatar: const Icon(
+                                    LucideIcons.cornerDownRight,
+                                    size: 13.5,
+                                    color: AxisColors.accent,
+                                  ),
                                   label: Text(q),
                                   onPressed: () {
                                     if (!hasKey) {
@@ -320,7 +342,8 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                 : ListView.separated(
                     controller: _scrollCtrl,
                     itemCount: c.chatMessages.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AxisSpace.md),
                     itemBuilder: (_, idx) {
                       final msg = c.chatMessages[idx];
                       return Align(
@@ -332,15 +355,15 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                             maxWidth: isWide ? 700 : double.infinity,
                           ),
                           child: Container(
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(AxisSpace.lg),
                             decoration: BoxDecoration(
                               color: msg.isUser
-                                  ? AxisColors.emeraldSoft
+                                  ? AxisColors.accentSoft
                                   : AxisColors.surface1,
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AxisRadius.lg),
                               border: Border.all(
                                 color: msg.isUser
-                                    ? AxisColors.emerald.withValues(alpha: 0.4)
+                                    ? AxisColors.accentBorder
                                     : AxisColors.border,
                               ),
                             ),
@@ -349,13 +372,14 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                               children: [
                                 if (!msg.isUser && msg.providerLabel != null)
                                   Padding(
-                                    padding: const EdgeInsets.only(bottom: 6),
+                                    padding: const EdgeInsets.only(
+                                      bottom: AxisSpace.xs,
+                                    ),
                                     child: Text(
-                                      msg.providerLabel!,
-                                      style: const TextStyle(
-                                        color: AxisColors.emerald,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                      msg.providerLabel!.toUpperCase(),
+                                      style: AxisTheme.capsLabel(
+                                        color: AxisColors.accent,
+                                        size: 10.5,
                                       ),
                                     ),
                                   ),
@@ -363,8 +387,8 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                                   msg.content,
                                   style: const TextStyle(
                                     color: AxisColors.textPrimary,
-                                    fontSize: 13.5,
-                                    height: 1.45,
+                                    fontSize: 13,
+                                    height: 1.5,
                                   ),
                                 ),
                               ],
@@ -375,14 +399,12 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                     },
                   ),
           ),
-
           if (c.isAiBusy)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
+              padding: EdgeInsets.symmetric(vertical: AxisSpace.sm),
               child: LinearProgressIndicator(minHeight: 2),
             ),
-
-          const SizedBox(height: 10),
+          const SizedBox(height: AxisSpace.md),
           Row(
             children: [
               Expanded(
@@ -390,16 +412,16 @@ class _AiBrainScreenState extends State<AiBrainScreen> {
                   controller: _promptCtrl,
                   decoration: InputDecoration(
                     hintText: hasKey
-                        ? 'Pergunte à IA sobre seus gastos, parcelas, CLT ou dívidas...'
+                        ? 'Consulte seus gastos, parcelas, CLT ou dívidas...'
                         : 'Conecte uma chave de API acima ou clique em Diagnóstico Local...',
                   ),
                   onSubmitted: _send,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AxisSpace.sm),
               ElevatedButton.icon(
                 onPressed: c.isAiBusy ? null : () => _send(_promptCtrl.text),
-                icon: const Icon(LucideIcons.arrowUpRight, size: 16),
+                icon: const Icon(LucideIcons.arrowUpRight, size: 15),
                 label: const Text('Enviar'),
               ),
             ],

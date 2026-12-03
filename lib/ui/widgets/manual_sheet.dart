@@ -28,7 +28,7 @@ class _ManualSheetState extends State<ManualSheet> {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 690),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AxisSpace.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,14 +39,17 @@ class _ManualSheetState extends State<ManualSheet> {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: AxisColors.neonBlueSoft,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AxisColors.neonBlueBorder),
+                    color: AxisColors.accentSoft,
+                    borderRadius: BorderRadius.circular(AxisRadius.md),
+                    border: Border.all(color: AxisColors.accentBorder),
                   ),
-                  child: const Icon(LucideIcons.bookOpen,
-                      size: 17, color: AxisColors.neonBlue),
+                  child: const Icon(
+                    LucideIcons.bookOpen,
+                    size: 17,
+                    color: AxisColors.accent,
+                  ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AxisSpace.md),
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,14 +58,16 @@ class _ManualSheetState extends State<ManualSheet> {
                         'Manual Rápido — Áxis Finance',
                         style: TextStyle(
                           color: AxisColors.textPrimary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         'Guia objetivo para limpar base, importar banco (CSV), preencher e analisar indicadores',
                         style: TextStyle(
-                            color: AxisColors.textMuted, fontSize: 11.5),
+                          color: AxisColors.textMuted,
+                          fontSize: 11.5,
+                        ),
                       ),
                     ],
                   ),
@@ -73,14 +78,14 @@ class _ManualSheetState extends State<ManualSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AxisSpace.md),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: List.generate(tabs.length, (i) {
                   final selected = _section == i;
                   return Padding(
-                    padding: const EdgeInsets.only(right: 6),
+                    padding: const EdgeInsets.only(right: AxisSpace.sm),
                     child: ChoiceChip(
                       selected: selected,
                       label: Row(
@@ -90,10 +95,10 @@ class _ManualSheetState extends State<ManualSheet> {
                             tabs[i].$2,
                             size: 13,
                             color: selected
-                                ? AxisColors.neonBlue
+                                ? AxisColors.accent
                                 : AxisColors.textSecondary,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AxisSpace.xs),
                           Text(tabs[i].$1),
                         ],
                       ),
@@ -103,7 +108,7 @@ class _ManualSheetState extends State<ManualSheet> {
                 }),
               ),
             ),
-            const Divider(height: 22),
+            const Divider(height: AxisSpace.xl, color: AxisColors.border),
             Flexible(
               child: SingleChildScrollView(
                 child: switch (_section) {
@@ -140,7 +145,7 @@ class _ManualSheetState extends State<ManualSheet> {
                   widget.onOpenSettings!();
                 },
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AxisSpace.md),
         const _ManualBlock(
           tag: 'PASSO 2 — BASE DO MÊS (5 MIN)',
           title: 'Ordem ideal de preenchimento',
@@ -166,7 +171,7 @@ class _ManualSheetState extends State<ManualSheet> {
               '• Banco Inter / C6 / Itaú / Bradesco / Santander / Mercado Pago: entre na área de Extrato ou Fatura do Cartão → Exportar/Baixar → selecione CSV (.csv).\n'
               '• Se o banco só gerar .xlsx ou .ofx: abra no Excel / Google Planilhas e use "Salvar Como → CSV".',
         ),
-        SizedBox(height: 10),
+        SizedBox(height: AxisSpace.md),
         _ManualBlock(
           tag: '2. IMPORTAR NO ÁXIS FINANCE',
           title: 'Subindo e conferindo as colunas em 3 cliques',
@@ -175,7 +180,7 @@ class _ManualSheetState extends State<ManualSheet> {
               '2. Selecione o arquivo .csv baixado.\n'
               '3. Confira se Data, Descrição e Valor foram identificados corretamente (o app detecta formatos brasileiros como 02/12/2026 e R\$ 1.234,56 automaticamente).',
         ),
-        SizedBox(height: 10),
+        SizedBox(height: AxisSpace.md),
         _ManualBlock(
           tag: '3. REGRA DE EXTRATO VS FATURA DE CARTÃO',
           title: 'Atenção a estas duas caixinhas na importação',
@@ -200,7 +205,7 @@ class _ManualSheetState extends State<ManualSheet> {
               '• Parceladas: informe o valor da PARCELA, quantidade (ex: 12x) e 1º vencimento para alimentar o Comprometimento 12M.\n'
               '• Fixas mensais (aluguel, internet, streaming): marque "Recorrente".',
         ),
-        SizedBox(height: 10),
+        SizedBox(height: AxisSpace.md),
         _ManualBlock(
           tag: 'ORÇAMENTOS & CATEGORIAS',
           title: 'Tetos mensais e 50 / 30 / 20',
@@ -208,7 +213,7 @@ class _ManualSheetState extends State<ManualSheet> {
               '• Botão "Categorias": crie ou apague categorias e subcategorias livremente.\n'
               '• Defina tetos por categoria ou subcategoria crítica e use "Copiar Mês Anterior" todo mês.',
         ),
-        SizedBox(height: 10),
+        SizedBox(height: AxisSpace.md),
         _ManualBlock(
           tag: 'FOLHA CLT, 13º & FÉRIAS',
           title: 'Holerite completo automático',
@@ -217,7 +222,7 @@ class _ManualSheetState extends State<ManualSheet> {
               '• Consignado CLT ativo entra direto na margem e no holerite.\n'
               '• Abas "13º Salário" e "Férias CLT": simulação completa com 1ª/2ª parcelas, abono de 10 dias isento e 1/3.',
         ),
-        SizedBox(height: 10),
+        SizedBox(height: AxisSpace.md),
         _ManualBlock(
           tag: 'INVESTIMENTOS CDI & DÍVIDAS',
           title: 'Caixinhas, Negativadas, Financiamentos e Consignado',
@@ -237,11 +242,11 @@ class _ManualSheetState extends State<ManualSheet> {
           tag: 'CORES DO PAINEL',
           title: 'Leitura visual direta',
           body:
-              '• Azul Neon: estrutura tecnológica, seleção ativa e metas planejadas.\n'
+              '• Azul (destaque): seleção ativa, foco de entrada e principal referência da tela.\n'
               '• Verde: resultado positivo (sobra, poupança, meta dentro do teto, economia potencial).\n'
               '• Vermelho: alerta ou resultado ruim (prejuízo no mês, estouro de orçamento, dívida).',
         ),
-        SizedBox(height: 10),
+        SizedBox(height: AxisSpace.md),
         _ManualBlock(
           tag: 'INDICADORES PRINCIPAIS',
           title: 'Como usar os gráficos para cortar gastos',
@@ -265,7 +270,7 @@ class _ManualSheetState extends State<ManualSheet> {
               '• Entre com a mesma Project URL, Anon Key, seu e-mail e senha em Configurações nos 3 aparelhos.\n'
               '• Depois de criar sua conta, desative "Allow new users to sign up" em Authentication → Sign In no painel do Supabase.',
         ),
-        SizedBox(height: 10),
+        SizedBox(height: AxisSpace.md),
         _ManualBlock(
           tag: 'PIN LOCAL & VERCEL',
           title: 'Privacidade no navegador e PC compartilhado',
@@ -298,20 +303,15 @@ class _ManualBlock extends StatelessWidget {
     return AxisCard(
       backgroundColor: AxisColors.surface2,
       borderColor: AxisColors.borderStrong,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AxisSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             tag,
-            style: const TextStyle(
-              color: AxisColors.neonBlue,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.85,
-            ),
+            style: AxisTheme.capsLabel(color: AxisColors.accent, size: 10.5),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AxisSpace.xs),
           Text(
             title,
             style: const TextStyle(
@@ -320,7 +320,7 @@ class _ManualBlock extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AxisSpace.sm),
           Text(
             body,
             style: const TextStyle(
@@ -330,7 +330,7 @@ class _ManualBlock extends StatelessWidget {
             ),
           ),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: AxisSpace.md),
             OutlinedButton(
               onPressed: onAction,
               child: Text(actionLabel!),

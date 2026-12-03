@@ -47,7 +47,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<String>(
-                    value: expCats.any((e) => e.id == catId)
+                    initialValue: expCats.any((e) => e.id == catId)
                         ? catId
                         : expCats.first.id,
                     decoration: const InputDecoration(labelText: 'Categoria'),
@@ -67,9 +67,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           },
                   ),
                   if (subs.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AxisSpace.md),
                     DropdownButtonFormField<String?>(
-                      value: subs.any((s) => s.id == subId) ? subId : null,
+                      initialValue:
+                          subs.any((s) => s.id == subId) ? subId : null,
                       decoration: const InputDecoration(
                         labelText: 'Subcategoria (opcional)',
                       ),
@@ -88,9 +89,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           : (v) => setLocal(() => subId = v),
                     ),
                   ],
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AxisSpace.md),
                   TextField(
                     controller: limitCtrl,
+                    style: AxisTheme.mono(size: 13),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
@@ -98,11 +100,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       hintText: 'Ex: 1200,00',
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AxisSpace.sm),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Acumular saldo restante (Rollover)',
-                        style: TextStyle(fontSize: 13)),
+                    title: const Text(
+                      'Acumular saldo restante (Rollover)',
+                      style: TextStyle(fontSize: 13),
+                    ),
                     value: rollover,
                     onChanged: (v) => setLocal(() => rollover = v),
                   ),
@@ -179,17 +183,18 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       }
     }
     final baseIncome = math.max(c.monthIncome, 1.0);
+    final usedPct = totalBudget > 0 ? (totalSpentInBudgets / totalBudget) * 100 : 0.0;
 
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         AxisSectionHeader(
           title: 'Orçamentos — ${AxisFormat.monthYearLabel(c.selectedMonth)}',
           subtitle:
               'Defina tetos mensais por categoria ou subcategoria e acompanhe o ritmo diário',
           trailing: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AxisSpace.sm,
+            runSpacing: AxisSpace.sm,
             children: [
               OutlinedButton.icon(
                 onPressed: () => showAdaptiveAxisSheet(
@@ -217,14 +222,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               ),
               ElevatedButton.icon(
                 onPressed: () => _openBudgetForm(),
-                icon: const Icon(LucideIcons.plus, size: 16),
+                icon: const Icon(LucideIcons.plus, size: 15),
                 label: const Text('Novo Orçamento'),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-
+        const SizedBox(height: AxisSpace.lg),
         ResponsiveKpiGrid(
           desktopColumns: 3,
           tabletColumns: 3,
@@ -234,32 +238,29 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
               label: 'Total Orçado no Mês',
               value: AxisFormat.brl(totalBudget),
               subtitle: '${monthBudgets.length} metas configuradas',
-              icon: LucideIcons.target,
-              accentColor: AxisColors.sky,
+              emphasizeValue: true,
             ),
             AxisKpiTile(
               label: 'Gasto nas Categorias Orçadas',
               value: AxisFormat.brl(totalSpentInBudgets),
               subtitle: totalBudget > 0
-                  ? '${((totalSpentInBudgets / totalBudget) * 100).toStringAsFixed(0)}% do limite'
+                  ? '${usedPct.toStringAsFixed(0)}% do limite'
                   : 'Configure um orçamento',
-              icon: LucideIcons.pieChart,
-              accentColor: totalRemaining < 0 ? AxisColors.rose : AxisColors.amber,
+              deltaText: totalBudget > 0
+                  ? '${usedPct.toStringAsFixed(0)}%'
+                  : null,
+              deltaPositive: totalRemaining >= 0,
             ),
             AxisKpiTile(
               label: 'Disponível por Dia ($remainingDays d)',
               value: AxisFormat.brl(math.max(0, totalRemaining / remainingDays)),
-              subtitle:
-                  'Saldo restante total: ${AxisFormat.brl(totalRemaining, showSign: true)}',
-              icon: LucideIcons.calendar,
-              accentColor:
-                  totalRemaining >= 0 ? AxisColors.emerald : AxisColors.rose,
+              subtitle: 'Saldo restante no período',
+              deltaText: AxisFormat.brl(totalRemaining, showSign: true),
+              deltaPositive: totalRemaining >= 0,
             ),
           ],
         ),
-        const SizedBox(height: 16),
-
-        // Regra 50 / 30 / 20
+        const SizedBox(height: AxisSpace.lg),
         AxisCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,40 +270,41 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 subtitle:
                     'Necessidades (50%) • Desejos/Estilo de Vida (30%) • Dívidas & Reserva (20%)',
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
               _RuleBar(
                 label: 'Necessidades (Moradia, Alimentação, Saúde, Transporte)',
                 actualPct: (needsSpent / baseIncome) * 100,
                 targetPct: c.preferences.budgetRuleNeeds,
                 amount: needsSpent,
-                color: AxisColors.sky,
+                color: AxisColors.accent,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AxisSpace.md),
               _RuleBar(
                 label: 'Desejos & Estilo de Vida (Lazer, Compras, Educação)',
                 actualPct: (wantsSpent / baseIncome) * 100,
                 targetPct: c.preferences.budgetRuleWants,
                 amount: wantsSpent,
-                color: AxisColors.amber,
+                color: AxisColors.slate,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AxisSpace.md),
               _RuleBar(
                 label: 'Dívidas & Parcelas (vs Meta 20% Quitação/Reserva)',
                 actualPct: (debtSpent / baseIncome) * 100,
                 targetPct: c.preferences.budgetRuleSavings,
                 amount: debtSpent,
-                color: AxisColors.rose,
+                color: (debtSpent / baseIncome) * 100 >
+                        c.preferences.budgetRuleSavings
+                    ? AxisColors.rose
+                    : AxisColors.amber,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-
+        const SizedBox(height: AxisSpace.lg),
         if (monthBudgets.isNotEmpty) ...[
           _buildBudgetComparisonCard(c, monthBudgets, expByCat),
-          const SizedBox(height: 16),
+          const SizedBox(height: AxisSpace.lg),
         ],
-
         if (monthBudgets.isEmpty)
           AxisEmptyState(
             icon: LucideIcons.target,
@@ -313,114 +315,156 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             onAction: () => _openBudgetForm(),
           )
         else
-          ...monthBudgets.map((b) {
-            final cat = c.categoryById(b.categoryId);
-            final sub = c.subcategoryById(b.subcategoryId);
-            final spent = b.subcategoryId == null
-                ? (expByCat[b.categoryId] ?? 0.0)
-                : (c.monthExpensesBySubcategory(b.categoryId)[b.subcategoryId!] ??
-                    0.0);
-            final pct = b.limitAmount > 0 ? spent / b.limitAmount : 0.0;
-            final color = pct >= 1.0
-                ? AxisColors.rose
-                : pct >= 0.75
-                    ? AxisColors.amber
-                    : AxisColors.emerald;
-            final remaining = b.limitAmount - spent;
+          AxisCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.lg,
+                    vertical: AxisSpace.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Text('METAS POR CATEGORIA', style: AxisTheme.capsLabel()),
+                      const Spacer(),
+                      Text(
+                        '${monthBudgets.length} ativas',
+                        style: AxisTheme.mono(
+                          size: 11.5,
+                          color: AxisColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, color: AxisColors.border),
+                for (var i = 0; i < monthBudgets.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AxisColors.border),
+                  _buildBudgetRow(c, monthBudgets[i], expByCat, remainingDays),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: AxisSpace.xxl),
+      ],
+    );
+  }
 
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: AxisCard(
-                padding: const EdgeInsets.all(16),
+  Widget _buildBudgetRow(
+    FinanceController c,
+    BudgetModel b,
+    Map<String, double> expByCat,
+    int remainingDays,
+  ) {
+    final cat = c.categoryById(b.categoryId);
+    final sub = c.subcategoryById(b.subcategoryId);
+    final spent = b.subcategoryId == null
+        ? (expByCat[b.categoryId] ?? 0.0)
+        : (c.monthExpensesBySubcategory(b.categoryId)[b.subcategoryId!] ?? 0.0);
+    final pct = b.limitAmount > 0 ? spent / b.limitAmount : 0.0;
+    final color = pct >= 1.0
+        ? AxisColors.rose
+        : pct >= 0.75
+            ? AxisColors.amber
+            : AxisColors.emerald;
+    final remaining = b.limitAmount - spent;
+
+    return Padding(
+      padding: const EdgeInsets.all(AxisSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CategoryIconBadge(
+                iconKey: sub?.iconKey ?? cat?.iconKey ?? 'target',
+                colorHex: cat?.colorHex ?? '#7B8797',
+                size: 32,
+              ),
+              const SizedBox(width: AxisSpace.md),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AxisSpace.sm,
+                      runSpacing: AxisSpace.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        CategoryIconBadge(
-                          iconKey: sub?.iconKey ?? cat?.iconKey ?? 'target',
-                          colorHex: cat?.colorHex ?? '#10B981',
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 4,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  Text(
-                                    '${cat?.name ?? "Categoria"}${sub != null ? " › ${sub.name}" : ""}',
-                                    style: const TextStyle(
-                                      color: AxisColors.textPrimary,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14.5,
-                                    ),
-                                  ),
-                                  AxisStatusPill(
-                                    label: pct >= 1.0
-                                        ? 'Estourado (${(pct * 100).toStringAsFixed(0)}%)'
-                                        : pct >= 0.75
-                                            ? 'Atenção (${(pct * 100).toStringAsFixed(0)}%)'
-                                            : '${(pct * 100).toStringAsFixed(0)}% usado',
-                                    color: color,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${AxisFormat.brl(spent)} gastos de ${AxisFormat.brl(b.limitAmount)}',
-                                style: const TextStyle(
-                                  color: AxisColors.textSecondary,
-                                  fontSize: 12.5,
-                                  fontFeatures: [FontFeature.tabularFigures()],
-                                ),
-                              ),
-                            ],
+                        Text(
+                          '${cat?.name ?? "Categoria"}${sub != null ? " › ${sub.name}" : ""}',
+                          style: const TextStyle(
+                            color: AxisColors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13.5,
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => _openBudgetForm(existing: b),
-                          icon: const Icon(LucideIcons.pencil, size: 15),
-                        ),
-                        IconButton(
-                          onPressed: () => c.deleteBudget(b.id),
-                          icon: const Icon(LucideIcons.trash2,
-                              size: 15, color: AxisColors.textMuted),
+                        AxisStatusPill(
+                          label: pct >= 1.0
+                              ? 'Estourado (${(pct * 100).toStringAsFixed(0)}%)'
+                              : pct >= 0.75
+                                  ? 'Atenção (${(pct * 100).toStringAsFixed(0)}%)'
+                                  : '${(pct * 100).toStringAsFixed(0)}% usado',
+                          color: color,
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: LinearProgressIndicator(
-                        value: pct.clamp(0.0, 1.0),
-                        minHeight: 7,
-                        backgroundColor: AxisColors.surface2,
-                        valueColor: AlwaysStoppedAnimation(color),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AxisSpace.xs),
                     Text(
-                      remaining >= 0
-                          ? 'Restam ${AxisFormat.brl(remaining)} (${AxisFormat.brl(remaining / remainingDays)}/dia)'
-                          : 'Excedeu em ${AxisFormat.brl(remaining.abs())}',
-                      style: TextStyle(
-                        color: remaining >= 0
-                            ? AxisColors.textMuted
-                            : AxisColors.rose,
-                        fontSize: 12,
+                      '${AxisFormat.brl(spent)} / ${AxisFormat.brl(b.limitAmount)}',
+                      style: AxisTheme.mono(
+                        size: 12,
+                        color: AxisColors.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-            );
-          }),
-        const SizedBox(height: 40),
-      ],
+              IconButton(
+                onPressed: () => _openBudgetForm(existing: b),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(LucideIcons.pencil, size: 15),
+                tooltip: 'Editar',
+              ),
+              IconButton(
+                onPressed: () => c.deleteBudget(b.id),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(
+                  LucideIcons.trash2,
+                  size: 15,
+                  color: AxisColors.textMuted,
+                ),
+                tooltip: 'Excluir',
+              ),
+            ],
+          ),
+          const SizedBox(height: AxisSpace.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AxisRadius.sm),
+            child: LinearProgressIndicator(
+              value: pct.clamp(0.0, 1.0),
+              minHeight: 4,
+              backgroundColor: AxisColors.surface2,
+              valueColor: AlwaysStoppedAnimation(color),
+            ),
+          ),
+          const SizedBox(height: AxisSpace.xs),
+          Text(
+            remaining >= 0
+                ? 'Restam ${AxisFormat.brl(remaining)} (${AxisFormat.brl(remaining / remainingDays)}/dia)'
+                : 'Excedeu em ${AxisFormat.brl(remaining.abs())}',
+            style: AxisTheme.mono(
+              size: 11.5,
+              color: remaining >= 0 ? AxisColors.textMuted : AxisColors.rose,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -447,15 +491,14 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     maxY *= 1.18;
 
     return AxisCard(
-      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AxisCenteredHeader(
-            title: 'Orçado vs Realizado (Comparativo)',
-            subtitle: 'Teto planejado (azul) contra gasto real (verde OK / vermelho estouro)',
+          const AxisSectionHeader(
+            title: 'Orçado vs Realizado',
+            subtitle: 'Teto planejado vs gasto real por categoria',
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AxisSpace.lg),
           SizedBox(
             height: 205,
             child: BarChart(
@@ -463,15 +506,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 maxY: maxY,
                 gridData: FlGridData(
                   show: true,
-                  drawVerticalLine: true,
+                  drawVerticalLine: false,
                   getDrawingHorizontalLine: (_) => const FlLine(
                     color: AxisColors.border,
-                    strokeWidth: 0.5,
+                    strokeWidth: 0.6,
                     dashArray: [3, 4],
-                  ),
-                  getDrawingVerticalLine: (_) => const FlLine(
-                    color: AxisColors.surface2,
-                    strokeWidth: 0.5,
                   ),
                 ),
                 borderData: FlBorderData(show: false),
@@ -480,13 +519,13 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     getTooltipColor: (_) => AxisColors.surface3,
                     getTooltipItem: (group, _, rod, rodIndex) {
                       final r = rows[group.x.toInt()];
-                      final kind = rodIndex == 0 ? 'Orçado' : 'Gasto Real';
+                      final kind = rodIndex == 0 ? 'Orçado' : 'Real';
                       return BarTooltipItem(
                         '${r.label}\n$kind: ${AxisFormat.brl(rod.toY)}',
-                        const TextStyle(
+                        AxisTheme.mono(
+                          size: 11,
+                          weight: FontWeight.w600,
                           color: AxisColors.textPrimary,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
                         ),
                       );
                     },
@@ -503,10 +542,10 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                       reservedSize: 50,
                       getTitlesWidget: (v, _) => Text(
                         AxisFormat.brlCompact(v),
-                        style: const TextStyle(
+                        style: AxisTheme.mono(
+                          size: 10,
+                          weight: FontWeight.w400,
                           color: AxisColors.textMuted,
-                          fontSize: 10,
-                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
@@ -520,7 +559,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                           return const SizedBox.shrink();
                         }
                         return Padding(
-                          padding: const EdgeInsets.only(top: 6),
+                          padding: const EdgeInsets.only(top: AxisSpace.xs),
                           child: Text(
                             rows[idx].label,
                             style: const TextStyle(
@@ -547,31 +586,17 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                     barRods: [
                       BarChartRodData(
                         toY: r.limit,
-                        width: 7,
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            AxisColors.neonBlue.withValues(alpha: 0.7),
-                            AxisColors.neonBlue.withValues(alpha: 0.12),
-                          ],
-                        ),
+                        width: 8,
+                        color: AxisColors.surface3,
                         borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(2)),
+                            top: Radius.circular(AxisRadius.sm)),
                       ),
                       BarChartRodData(
                         toY: r.spent,
-                        width: 7,
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            actualColor.withValues(alpha: 0.9),
-                            actualColor.withValues(alpha: 0.2),
-                          ],
-                        ),
+                        width: 8,
+                        color: actualColor,
                         borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(2)),
+                            top: Radius.circular(AxisRadius.sm)),
                       ),
                     ],
                   );
@@ -609,32 +634,33 @@ class _RuleBar extends StatelessWidget {
           width: double.infinity,
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
-            spacing: 8,
-            runSpacing: 2,
+            spacing: AxisSpace.sm,
+            runSpacing: AxisSpace.xs,
             children: [
               Text(
                 label,
                 style: const TextStyle(
-                    color: AxisColors.textSecondary, fontSize: 12.5),
+                  color: AxisColors.textSecondary,
+                  fontSize: 12.5,
+                ),
               ),
               Text(
                 '${AxisFormat.brl(amount)} • ${actualPct.toStringAsFixed(0)}% (meta ${targetPct.toStringAsFixed(0)}%)',
-                style: const TextStyle(
+                style: AxisTheme.mono(
+                  size: 12,
+                  weight: FontWeight.w600,
                   color: AxisColors.textPrimary,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: AxisSpace.xs),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AxisRadius.sm),
           child: LinearProgressIndicator(
             value: (actualPct / 100).clamp(0.0, 1.0),
-            minHeight: 6,
+            minHeight: 4,
             backgroundColor: AxisColors.surface2,
             valueColor: AlwaysStoppedAnimation(color),
           ),

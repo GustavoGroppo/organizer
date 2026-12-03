@@ -131,7 +131,7 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                     decoration: const InputDecoration(
                         labelText: 'Nome (ex: Caixinha Reserva)'),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.md),
                   Row(
                     children: [
                       Expanded(
@@ -141,7 +141,7 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                               labelText: 'Banco / Corretora'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: type,
@@ -149,14 +149,22 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                           decoration: const InputDecoration(labelText: 'Tipo'),
                           items: const [
                             DropdownMenuItem(
-                                value: 'caixinha', child: Text('Caixinha / Cofrinho')),
+                              value: 'caixinha',
+                              child: Text('Caixinha / Cofrinho'),
+                            ),
                             DropdownMenuItem(value: 'cdb', child: Text('CDB')),
                             DropdownMenuItem(
-                                value: 'lci_lca', child: Text('LCI / LCA')),
+                              value: 'lci_lca',
+                              child: Text('LCI / LCA'),
+                            ),
                             DropdownMenuItem(
-                                value: 'tesouro', child: Text('Tesouro Selic')),
+                              value: 'tesouro',
+                              child: Text('Tesouro Selic'),
+                            ),
                             DropdownMenuItem(
-                                value: 'poupanca', child: Text('Poupança')),
+                              value: 'poupanca',
+                              child: Text('Poupança'),
+                            ),
                           ],
                           onChanged: (v) => setLocal(() {
                             type = v ?? 'caixinha';
@@ -168,49 +176,55 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  const Text('Modo de Rendimento',
-                      style: TextStyle(
-                          color: AxisColors.textSecondary, fontSize: 12)),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AxisSpace.md),
+                  Text('MODO DE RENDIMENTO', style: AxisTheme.capsLabel()),
+                  const SizedBox(height: AxisSpace.sm),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<String>(
                       segments: const [
                         ButtonSegment(value: 'cdi', label: Text('% do CDI')),
-                        ButtonSegment(value: 'monthly', label: Text('% ao Mês')),
+                        ButtonSegment(
+                          value: 'monthly',
+                          label: Text('% ao Mês'),
+                        ),
                       ],
                       selected: {rateMode},
                       onSelectionChanged: (s) =>
                           setLocal(() => rateMode = s.first),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.md),
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: balCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          decoration:
-                              const InputDecoration(labelText: 'Saldo Atual (R\$)'),
+                          decoration: const InputDecoration(
+                              labelText: 'Saldo Atual (R\$)'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: rateMode == 'cdi'
                             ? TextField(
                                 controller: cdiPctCtrl,
-                                keyboardType: const TextInputType.numberWithOptions(
-                                    decimal: true),
+                                style: AxisTheme.mono(size: 13),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true),
                                 decoration: const InputDecoration(
                                     labelText: 'Rendimento (% CDI)'),
                               )
                             : TextField(
                                 controller: monthlyRateCtrl,
-                                keyboardType: const TextInputType.numberWithOptions(
-                                    decimal: true),
+                                style: AxisTheme.mono(size: 13),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true),
                                 decoration: const InputDecoration(
                                     labelText: 'Taxa (% ao mês)'),
                               ),
@@ -218,66 +232,82 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                     ],
                   ),
                   if (rateMode == 'cdi') ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AxisSpace.sm),
                     Wrap(
-                      spacing: 6,
+                      spacing: AxisSpace.sm,
+                      runSpacing: AxisSpace.xs,
                       children: [90, 100, 102, 105, 110, 115, 120]
                           .map((pct) => ActionChip(
-                                label: Text('$pct% CDI'),
+                                label: Text(
+                                  '$pct% CDI',
+                                  style: AxisTheme.mono(
+                                    size: 11.5,
+                                    color: AxisColors.textSecondary,
+                                  ),
+                                ),
                                 onPressed: () =>
                                     setLocal(() => cdiPctCtrl.text = '$pct'),
                               ))
                           .toList(),
                     ),
                   ],
-                  const SizedBox(height: 12),
-                  const Text('Contagem dos Dias no Rendimento Diário',
-                      style: TextStyle(
-                          color: AxisColors.textSecondary, fontSize: 12)),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AxisSpace.md),
+                  Text(
+                    'CONTAGEM DOS DIAS NO RENDIMENTO DIÁRIO',
+                    style: AxisTheme.capsLabel(),
+                  ),
+                  const SizedBox(height: AxisSpace.sm),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<bool>(
                       segments: const [
                         ButtonSegment(
-                            value: true, label: Text('Dias Úteis (252/ano)')),
+                          value: true,
+                          label: Text('Dias Úteis (252/ano)'),
+                        ),
                         ButtonSegment(
-                            value: false, label: Text('Todos os Dias (365/ano)')),
+                          value: false,
+                          label: Text('Todos os Dias (365/ano)'),
+                        ),
                       ],
                       selected: {countBusinessDaysOnly},
                       onSelectionChanged: (s) =>
                           setLocal(() => countBusinessDaysOnly = s.first),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.md),
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: contribCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           decoration: const InputDecoration(
                               labelText: 'Aporte Mensal (R\$)'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: TextField(
                           controller: goalCtrl,
+                          style: AxisTheme.mono(size: 13),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          decoration:
-                              const InputDecoration(labelText: 'Meta (opcional)'),
+                          decoration: const InputDecoration(
+                              labelText: 'Meta (opcional)'),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AxisSpace.sm),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Isento de Imposto de Renda (LCI/LCA)',
-                        style: TextStyle(fontSize: 13)),
+                    title: const Text(
+                      'Isento de Imposto de Renda (LCI/LCA)',
+                      style: TextStyle(fontSize: 13),
+                    ),
                     value: taxExempt,
                     onChanged: (v) => setLocal(() => taxExempt = v),
                   ),
@@ -295,7 +325,13 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                         if (picked != null) setLocal(() => startDate = picked);
                       },
                       icon: const Icon(LucideIcons.calendar, size: 15),
-                      label: Text('Aplicado desde ${AxisFormat.dateShort(startDate)}'),
+                      label: Text(
+                        'Aplicado desde ${AxisFormat.dateShort(startDate)}',
+                        style: AxisTheme.mono(
+                          size: 12,
+                          color: AxisColors.textPrimary,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -349,6 +385,7 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
         title: Text('Aporte / Resgate — ${inv.name}'),
         content: TextField(
           controller: ctrl,
+          style: AxisTheme.mono(size: 13),
           keyboardType:
               const TextInputType.numberWithOptions(decimal: true, signed: true),
           decoration: const InputDecoration(
@@ -426,15 +463,15 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
     totalProjected = aggSeries.isNotEmpty ? aggSeries.last : 0;
 
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         AxisSectionHeader(
           title: 'Investimentos & Caixinhas',
           subtitle:
               'CDI: ${cdiRate.toStringAsFixed(2)}% a.a. • Selic: ${c.preferences.selicAnnualRate.toStringAsFixed(2)}% a.a.',
           trailing: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AxisSpace.sm,
+            runSpacing: AxisSpace.sm,
             children: [
               OutlinedButton.icon(
                 onPressed: _fetchingBcb
@@ -456,7 +493,8 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                  content: Text('Não foi possível consultar BCB: $e')),
+                                  content: Text(
+                                      'Não foi possível consultar BCB: $e')),
                             );
                           }
                         } finally {
@@ -473,14 +511,13 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
               ),
               ElevatedButton.icon(
                 onPressed: () => _openInvestmentForm(),
-                icon: const Icon(LucideIcons.plus, size: 16),
+                icon: const Icon(LucideIcons.plus, size: 15),
                 label: const Text('Nova Caixinha'),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
-
+        const SizedBox(height: AxisSpace.lg),
         ResponsiveKpiGrid(
           desktopColumns: 4,
           tabletColumns: 2,
@@ -489,36 +526,33 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
             AxisKpiTile(
               label: 'Total Investido',
               value: AxisFormat.brl(c.totalInvested),
-              subtitle:
-                  'Aporte: ${AxisFormat.brl(totalMonthlyContrib)}/mês',
-              icon: LucideIcons.piggyBank,
-              accentColor: AxisColors.teal,
+              subtitle: 'Aporte: ${AxisFormat.brl(totalMonthlyContrib)}/mês',
+              emphasizeValue: true,
             ),
             AxisKpiTile(
               label: 'Rendimento Diário (Líq.)',
               value: AxisFormat.brl(totalDailyNet),
               subtitle: 'Conforme dias úteis/corridos de cada ativo',
-              icon: LucideIcons.zap,
-              accentColor: AxisColors.emerald,
+              deltaText: totalDailyNet > 0 ? 'Líquido/dia' : null,
+              deltaPositive: true,
             ),
             AxisKpiTile(
               label: 'Rendimento Mensal (Líq.)',
               value: AxisFormat.brl(totalMonthlyNet),
               subtitle: 'Após IR regressivo ou isenção',
-              icon: LucideIcons.trendingUp,
-              accentColor: AxisColors.emerald,
+              deltaText: c.totalInvested > 0
+                  ? '${((totalMonthlyNet / c.totalInvested) * 100).toStringAsFixed(2)}% a.m.'
+                  : null,
+              deltaPositive: true,
             ),
             AxisKpiTile(
               label: 'Projeção em $_projectionYears ano(s)',
               value: AxisFormat.brl(totalProjected),
               subtitle: 'Com juros compostos + aportes',
-              icon: LucideIcons.sparkles,
-              accentColor: AxisColors.sky,
             ),
           ],
         ),
-        const SizedBox(height: 16),
-
+        const SizedBox(height: AxisSpace.lg),
         if (c.investments.isNotEmpty) ...[
           AxisCard(
             child: Column(
@@ -538,7 +572,7 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                         setState(() => _projectionYears = s.first),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AxisSpace.lg),
                 SizedBox(
                   height: 195,
                   child: LineChart(
@@ -550,22 +584,25 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                         drawVerticalLine: false,
                         getDrawingHorizontalLine: (_) => const FlLine(
                           color: AxisColors.border,
-                          strokeWidth: 0.8,
+                          strokeWidth: 0.6,
+                          dashArray: [3, 4],
                         ),
                       ),
                       borderData: FlBorderData(show: false),
                       lineTouchData: LineTouchData(
                         touchTooltipData: LineTouchTooltipData(
-                          getTooltipColor: (_) => AxisColors.surface2,
+                          getTooltipColor: (_) => AxisColors.surface3,
                           getTooltipItems: (spots) => spots
-                              .map((s) => LineTooltipItem(
-                                    'Mês ${s.x.toInt()}: ${AxisFormat.brl(s.y)}',
-                                    const TextStyle(
-                                      color: AxisColors.teal,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12,
-                                    ),
-                                  ))
+                              .map(
+                                (s) => LineTooltipItem(
+                                  'Mês ${s.x.toInt()}: ${AxisFormat.brl(s.y)}',
+                                  AxisTheme.mono(
+                                    size: 11,
+                                    weight: FontWeight.w600,
+                                    color: AxisColors.textPrimary,
+                                  ),
+                                ),
+                              )
                               .toList(),
                         ),
                       ),
@@ -577,11 +614,13 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                         leftTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
-                            reservedSize: 56,
+                            reservedSize: 52,
                             getTitlesWidget: (v, _) => Text(
                               AxisFormat.brlCompact(v),
-                              style: const TextStyle(
-                                  color: AxisColors.textMuted, fontSize: 10.5),
+                              style: AxisTheme.mono(
+                                size: 10,
+                                color: AxisColors.textMuted,
+                              ),
                             ),
                           ),
                         ),
@@ -590,11 +629,13 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                             showTitles: true,
                             interval: math.max(3, (months / 6).floorToDouble()),
                             getTitlesWidget: (v, _) => Padding(
-                              padding: const EdgeInsets.only(top: 6),
+                              padding: const EdgeInsets.only(top: AxisSpace.xs),
                               child: Text(
                                 'M${v.toInt()}',
-                                style: const TextStyle(
-                                    color: AxisColors.textMuted, fontSize: 10.5),
+                                style: AxisTheme.mono(
+                                  size: 10,
+                                  color: AxisColors.textMuted,
+                                ),
                               ),
                             ),
                           ),
@@ -607,12 +648,13 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
                             (i) => FlSpot(i.toDouble(), aggSeries[i]),
                           ),
                           isCurved: true,
-                          color: AxisColors.teal,
-                          barWidth: 2.5,
+                          curveSmoothness: 0.2,
+                          color: AxisColors.accent,
+                          barWidth: 1.8,
                           dotData: const FlDotData(show: false),
                           belowBarData: BarAreaData(
                             show: true,
-                            color: AxisColors.teal.withValues(alpha: 0.14),
+                            color: AxisColors.accentSoft,
                           ),
                         ),
                       ],
@@ -622,9 +664,8 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AxisSpace.lg),
         ],
-
         if (c.investments.isEmpty)
           AxisEmptyState(
             icon: LucideIcons.piggyBank,
@@ -635,122 +676,172 @@ class _InvestmentsScreenState extends State<InvestmentsScreen> {
             onAction: () => _openInvestmentForm(),
           )
         else
-          ...c.investments.map((inv) {
-            final sum = summaries[inv.id]!;
-            final goalPct = inv.goalAmount > 0
-                ? (inv.currentBalance / inv.goalAmount).clamp(0.0, 1.0)
-                : null;
-            final rateLabel = inv.rateMode == 'monthly'
-                ? '${inv.monthlyRatePercent.toStringAsFixed(2)}% a.m.'
-                : '${inv.cdiPercentage.toStringAsFixed(0)}% CDI';
-            final dayLabel =
-                inv.countBusinessDaysOnly ? 'Dias úteis' : 'Todos os dias';
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: AxisCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                inv.name,
-                                style: const TextStyle(
-                                  color: AxisColors.textPrimary,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${inv.institution} • $rateLabel • $dayLabel • ${inv.taxExempt ? "Isento IR" : "IR ${sum.irRatePercent.toStringAsFixed(1)}%"}',
-                                style: const TextStyle(
-                                    color: AxisColors.textMuted, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          AxisFormat.brl(inv.currentBalance),
-                          style: const TextStyle(
-                            color: AxisColors.textPrimary,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 16,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          'Por dia: +${AxisFormat.brl(sum.dailyNetEarnings)}',
-                          style: const TextStyle(
-                              color: AxisColors.emerald, fontSize: 12.5),
-                        ),
-                        Text(
-                          'Por mês: +${AxisFormat.brl(sum.monthlyNetEarnings)}',
-                          style: const TextStyle(
-                              color: AxisColors.emerald,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600),
-                        ),
-                        Text(
-                          '12 meses: ${AxisFormat.brl(sum.projected12MonthsTotal)}',
-                          style: const TextStyle(
-                              color: AxisColors.textSecondary, fontSize: 12.5),
-                        ),
-                      ],
-                    ),
-                    if (goalPct != null) ...[
-                      const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: goalPct,
-                          minHeight: 5,
-                          backgroundColor: AxisColors.surface2,
-                          valueColor: const AlwaysStoppedAnimation(AxisColors.teal),
+          AxisCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.lg,
+                    vertical: AxisSpace.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Text('ATIVOS & CAIXINHAS', style: AxisTheme.capsLabel()),
+                      const Spacer(),
+                      Text(
+                        '${c.investments.length} ativos',
+                        style: AxisTheme.mono(
+                          size: 11.5,
+                          color: AxisColors.textMuted,
                         ),
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () => _quickAporte(inv),
-                          icon: const Icon(LucideIcons.plus, size: 14),
-                          label: const Text('Aporte / Resgate'),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          onPressed: () => _openInvestmentForm(existing: inv),
-                          icon: const Icon(LucideIcons.pencil, size: 15),
-                        ),
-                        IconButton(
-                          onPressed: () => c.deleteInvestment(inv.id),
-                          icon: const Icon(LucideIcons.trash2,
-                              size: 15, color: AxisColors.rose),
-                        ),
-                      ],
+                  ),
+                ),
+                const Divider(height: 1, color: AxisColors.border),
+                for (var i = 0; i < c.investments.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AxisColors.border),
+                  _buildInvestmentRow(c, c.investments[i], summaries[c.investments[i].id]!),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: AxisSpace.xxl),
+      ],
+    );
+  }
+
+  Widget _buildInvestmentRow(
+    FinanceController c,
+    InvestmentModel inv,
+    InvestmentYieldSummary sum,
+  ) {
+    final goalPct = inv.goalAmount > 0
+        ? (inv.currentBalance / inv.goalAmount).clamp(0.0, 1.0)
+        : null;
+    final rateLabel = inv.rateMode == 'monthly'
+        ? '${inv.monthlyRatePercent.toStringAsFixed(2)}% a.m.'
+        : '${inv.cdiPercentage.toStringAsFixed(0)}% CDI';
+    final dayLabel =
+        inv.countBusinessDaysOnly ? 'Dias úteis' : 'Todos os dias';
+
+    return Padding(
+      padding: const EdgeInsets.all(AxisSpace.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      inv.name,
+                      style: const TextStyle(
+                        color: AxisColors.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: AxisSpace.xs),
+                    Text(
+                      '${inv.institution} • $rateLabel • $dayLabel • ${inv.taxExempt ? "Isento IR" : "IR ${sum.irRatePercent.toStringAsFixed(1)}%"}',
+                      style: AxisTheme.mono(
+                        size: 11.5,
+                        color: AxisColors.textMuted,
+                      ),
                     ),
                   ],
                 ),
               ),
-            );
-          }),
-        const SizedBox(height: 40),
-      ],
+              const SizedBox(width: AxisSpace.md),
+              Text(
+                AxisFormat.brl(inv.currentBalance),
+                style: AxisTheme.mono(
+                  size: 15,
+                  weight: FontWeight.w600,
+                  color: AxisColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AxisSpace.md),
+          Wrap(
+            spacing: AxisSpace.lg,
+            runSpacing: AxisSpace.xs,
+            children: [
+              Text(
+                'Dia: +${AxisFormat.brl(sum.dailyNetEarnings)}',
+                style: AxisTheme.mono(
+                  size: 12,
+                  color: AxisColors.emerald,
+                ),
+              ),
+              Text(
+                'Mês: +${AxisFormat.brl(sum.monthlyNetEarnings)}',
+                style: AxisTheme.mono(
+                  size: 12,
+                  weight: FontWeight.w600,
+                  color: AxisColors.emerald,
+                ),
+              ),
+              Text(
+                '12 meses: ${AxisFormat.brl(sum.projected12MonthsTotal)}',
+                style: AxisTheme.mono(
+                  size: 12,
+                  color: AxisColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+          if (goalPct != null) ...[
+            const SizedBox(height: AxisSpace.md),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AxisRadius.sm),
+              child: LinearProgressIndicator(
+                value: goalPct,
+                minHeight: 4,
+                backgroundColor: AxisColors.surface2,
+                valueColor: const AlwaysStoppedAnimation(AxisColors.accent),
+              ),
+            ),
+          ],
+          const SizedBox(height: AxisSpace.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _quickAporte(inv),
+                icon: const Icon(LucideIcons.plus, size: 14),
+                label: const Text('Aporte / Resgate'),
+              ),
+              const SizedBox(width: AxisSpace.xs),
+              IconButton(
+                onPressed: () => _openInvestmentForm(existing: inv),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(LucideIcons.pencil, size: 15),
+                tooltip: 'Editar',
+              ),
+              IconButton(
+                onPressed: () => c.deleteInvestment(inv.id),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(
+                  LucideIcons.trash2,
+                  size: 15,
+                  color: AxisColors.rose,
+                ),
+                tooltip: 'Excluir',
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

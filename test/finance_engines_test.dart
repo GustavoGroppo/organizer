@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:axis_finance/core/finance/clt_calculator.dart';
 import 'package:axis_finance/core/finance/csv_importer.dart';
 import 'package:axis_finance/core/finance/debt_calculator.dart';
@@ -224,6 +226,76 @@ void main() {
       expect(candidates[2].type, TransactionType.income);
       expect(candidates[2].amount, closeTo(1250.00, 0.01));
       expect(AxisFormat.parseMoney('R\$ 1.234,56'), closeTo(1234.56, 0.001));
+      expect(AxisFormat.parseMoney('−R\$ 35,73'), closeTo(-35.73, 0.001));
+      expect(AxisFormat.parseMoney('−R\$\u00A035,73'), closeTo(-35.73, 0.001));
+      expect(AxisFormat.parseMoney('+R\$ 1.430,15'), closeTo(1430.15, 0.001));
+    });
+
+    test('parses PicPay extrato with Unicode minus (débito), plus (crédito), empty origem/destino, and hora dedup', () {
+      const picpaySample = '''data,hora,tipo,"origem / destino",valor,"forma de pagamento"
+2026-12-02,17:37,"Pagamento realizado","ITAPEVA XI MULTICARTEIRA FUNDO DE INVEST","−R\$ 35,73","Com cartão"
+2026-12-01,13:13,"Compra realizada","Eucompraria Sorocaba Bra","−R\$ 2,98","Com saldo"
+2026-12-01,09:14,"Compra realizada","Eucompraria Sorocaba Bra","−R\$ 2,98","Com saldo"
+2026-11-30,21:40,"Dinheiro resgatado","Do cofrinho Cofrinho do Cartão","+R\$ 300,00",
+2026-11-30,19:59,"Pix recebido","Nathalia Dos Santos Groppo","+R\$ 20,00",
+2026-11-30,18:34,"Compra realizada","Delta Supermercados Tatui Bra","−R\$ 17,97","Com saldo"
+2026-11-30,07:50,"TED recebido",,"+R\$ 1.430,15",
+''';
+      final decoded = CsvImporter.decodeBytes(
+        Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(picpaySample)]),
+      );
+      final preview = CsvImporter.parseRawText(decoded);
+      expect(preview.detectedPreset, 'PicPay Extrato');
+      expect(preview.dateColumn, 0);
+      expect(preview.descriptionColumn, 3);
+      expect(preview.amountColumn, 4);
+      expect(preview.typeColumn, 2);
+      expect(preview.timeColumn, 1);
+      expect(preview.paymentMethodColumn, 5);
+
+      final cats = DemoSeedData.defaultCategories();
+      final subs = DemoSeedData.defaultSubcategories();
+      final candidates = CsvImporter.buildCandidates(
+        preview: preview,
+        dateColumn: preview.dateColumn,
+        descriptionColumn: preview.descriptionColumn,
+        amountColumn: preview.amountColumn,
+        negativeIsExpense: true,
+        treatAllAsExpense: false,
+        categories: cats,
+        subcategories: subs,
+        existingHashes: {},
+      );
+
+      expect(candidates.length, 7);
+
+      // Negativo (U+2212 −) => débito/despesa, cartão
+      expect(candidates[0].type, TransactionType.expense);
+      expect(candidates[0].amount, closeTo(35.73, 0.01));
+      expect(candidates[0].suggestedPaymentMethod, 'credit');
+
+      // Duas compras iguais no mesmo dia em horários diferentes têm hashes distintos
+      expect(candidates[1].type, TransactionType.expense);
+      expect(candidates[2].type, TransactionType.expense);
+      expect(candidates[1].externalHash, isNot(equals(candidates[2].externalHash)));
+      expect(candidates[1].suggestedPaymentMethod, 'debit');
+
+      // Positivos (+) => crédito/receita
+      expect(candidates[3].type, TransactionType.income);
+      expect(candidates[3].amount, closeTo(300.00, 0.01));
+      expect(candidates[4].type, TransactionType.income);
+      expect(candidates[4].amount, closeTo(20.00, 0.01));
+      expect(candidates[4].suggestedPaymentMethod, 'pix');
+
+      // Supermercado => alimentação
+      expect(candidates[5].type, TransactionType.expense);
+      expect(candidates[5].suggestedCategoryId, 'cat_alimentacao');
+
+      // TED recebido com "origem / destino" vazia usa "tipo" como descrição e entra como receita (crédito)
+      expect(candidates[6].type, TransactionType.income);
+      expect(candidates[6].amount, closeTo(1430.15, 0.01));
+      expect(candidates[6].description, 'TED recebido');
+      expect(candidates[6].suggestedPaymentMethod, 'debit');
     });
   });
 

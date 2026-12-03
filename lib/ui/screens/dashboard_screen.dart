@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/utils/icon_registry.dart';
 import '../../data/state/finance_controller.dart';
 import '../widgets/axis_components.dart';
 
@@ -56,8 +55,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           SnackBar(
             content: Text(
               c.supabaseConfig.isAuthenticated
-                  ? 'Dados zerados localmente e no Supabase!'
-                  : 'Dados zerados! Pronto para seus lançamentos.',
+                  ? 'Dados zerados localmente e no Supabase.'
+                  : 'Dados zerados.',
             ),
           ),
         );
@@ -65,12 +64,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Widget _symmetricPair(bool isWide, Widget left, Widget right) {
+  Widget _pair(bool isWide, Widget left, Widget right) {
     if (!isWide) {
       return Column(
         children: [
           left,
-          const SizedBox(height: 14),
+          const SizedBox(height: AxisSpace.md),
           right,
         ],
       );
@@ -80,7 +79,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: left),
-          const SizedBox(width: 14),
+          const SizedBox(width: AxisSpace.md),
           Expanded(child: right),
         ],
       ),
@@ -115,139 +114,139 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     final kpis = [
       AxisKpiTile(
-        label: 'SALDO LÍQUIDO',
+        label: 'Saldo do mês',
         value: AxisFormat.brl(c.monthNetBalance, showSign: true),
-        subtitle: c.monthIncome > 0
-            ? 'Poupança ${c.monthSavingsRate.toStringAsFixed(0)}% • Rec ${AxisFormat.brlCompact(c.monthIncome)}'
-            : 'Entradas ${AxisFormat.brlCompact(c.monthIncome)}',
+        emphasizeValue: true,
+        deltaText: c.monthIncome > 0
+            ? '${c.monthSavingsRate.toStringAsFixed(0)}%'
+            : null,
+        deltaPositive: c.monthIncome > 0 ? c.monthSavingsRate >= 0 : null,
+        subtitle: 'Rec ${AxisFormat.brlCompact(c.monthIncome)}',
         icon: LucideIcons.wallet,
-        centerAligned: true,
-        accentColor:
-            c.monthNetBalance >= 0 ? AxisColors.emerald : AxisColors.rose,
         onTap: () => widget.onNavigateTab(1),
       ),
       AxisKpiTile(
-        label: 'DESPESAS DO MÊS',
+        label: 'Despesas do mês',
         value: AxisFormat.brl(totalExp),
+        deltaText: budgetTarget > 0
+            ? '${((totalExp / budgetTarget) * 100).toStringAsFixed(0)}%'
+            : null,
+        deltaPositive:
+            budgetTarget > 0 ? totalExp <= budgetTarget : null,
         subtitle:
             'Fixas ${fixedPct.toStringAsFixed(0)}% • Pendente ${AxisFormat.brlCompact(c.monthExpensesPending)}',
         icon: LucideIcons.receipt,
-        centerAligned: true,
-        accentColor: totalExp > budgetTarget && budgetTarget > 0
-            ? AxisColors.rose
-            : AxisColors.neonBlue,
         onTap: () => widget.onNavigateTab(1),
       ),
       AxisKpiTile(
-        label: 'PROJEÇÃO FECHAMENTO',
+        label: 'Projeção do mês',
         value: AxisFormat.brl(projectedExp),
-        subtitle: budgetTarget > 0
+        deltaText: budgetTarget > 0
             ? (projOver <= 0
-                ? 'Dentro da meta (-${AxisFormat.brlCompact(projOver.abs())})'
-                : 'Risco +${AxisFormat.brlCompact(projOver)} acima da meta')
-            : 'Defina metas em Orçamentos',
+                ? '-${AxisFormat.brlCompact(projOver.abs())}'
+                : '+${AxisFormat.brlCompact(projOver)}')
+            : null,
+        deltaPositive: budgetTarget > 0 ? projOver <= 0 : null,
+        subtitle: budgetTarget > 0
+            ? 'Meta ${AxisFormat.brlCompact(budgetTarget)}'
+            : 'Sem meta definida',
         icon: LucideIcons.activity,
-        centerAligned: true,
-        accentColor: projOver > 0
-            ? AxisColors.rose
-            : budgetTarget > 0
-                ? AxisColors.emerald
-                : AxisColors.neonBlue,
         onTap: () => widget.onNavigateTab(2),
       ),
       AxisKpiTile(
-        label: 'PATRIMÔNIO LÍQUIDO',
+        label: 'Patrimônio líquido',
         value: AxisFormat.brl(c.netWorth, showSign: true),
-        subtitle:
-            'CDI +${AxisFormat.brlCompact(c.totalInvestmentMonthlyNetYield)}/m • Dív ${AxisFormat.brlCompact(c.totalAllActiveDebts)}',
+        deltaText: c.totalInvestmentMonthlyNetYield > 0
+            ? '+${AxisFormat.brlCompact(c.totalInvestmentMonthlyNetYield)}/m'
+            : null,
+        deltaPositive: c.totalInvestmentMonthlyNetYield > 0 ? true : null,
+        subtitle: 'Dívidas ${AxisFormat.brlCompact(c.totalAllActiveDebts)}',
         icon: LucideIcons.trendingUp,
-        centerAligned: true,
-        accentColor: c.netWorth >= 0 ? AxisColors.emerald : AxisColors.rose,
         onTap: () => widget.onNavigateTab(4),
       ),
     ];
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1360),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (c.isDemoMode)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: AxisCard(
-                    backgroundColor: AxisColors.surface2,
-                    borderColor: AxisColors.neonBlueBorder,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
-                    child: Row(
-                      children: [
-                        const Icon(LucideIcons.database,
-                            size: 15, color: AxisColors.neonBlue),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text(
-                            'Base de exemplo ativa. Limpe quando quiser começar seus lançamentos reais.',
-                            style: TextStyle(
-                                color: AxisColors.textSecondary,
-                                fontSize: 12.5),
+              if (c.isDemoMode) ...[
+                AxisCard(
+                  backgroundColor: AxisColors.surface2,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.lg,
+                    vertical: AxisSpace.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(LucideIcons.database,
+                          size: 15, color: AxisColors.textMuted),
+                      const SizedBox(width: AxisSpace.sm),
+                      const Expanded(
+                        child: Text(
+                          'Dados de exemplo ativos. Limpe quando quiser iniciar sua base.',
+                          style: TextStyle(
+                            color: AxisColors.textSecondary,
+                            fontSize: 12.5,
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        OutlinedButton.icon(
-                          onPressed: () => _confirmWipeData(c),
-                          icon: const Icon(LucideIcons.trash2, size: 13),
-                          label: const Text('Limpar Exemplo'),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: AxisSpace.md),
+                      OutlinedButton.icon(
+                        onPressed: () => _confirmWipeData(c),
+                        icon: const Icon(LucideIcons.trash2, size: 13),
+                        label: const Text('Limpar exemplo'),
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(height: AxisSpace.md),
+              ],
 
-              // 4 KPIs Centralizados
               ResponsiveKpiGrid(
                 desktopColumns: 4,
                 tabletColumns: 2,
                 mobileColumns: 1,
                 children: kpis,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
 
-              // Linha 1 (Simétrica): Fluxo de Caixa (Curvas Área) | Saúde Financeira (0-100)
-              _symmetricPair(
+              _pair(
                 isWide,
-                _buildCashflowChartCard(c),
-                _buildExecutiveHealthCard(c),
+                _buildCashflowCard(c),
+                _buildHealthCard(c),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
 
-              // Linha 2 (Simétrica): Ritmo Diário & Tendência | Distribuição por Categoria
-              _symmetricPair(
+              _pair(
                 isWide,
-                _buildDailyBurnDownCard(c),
-                _buildCategoryDonutCard(
-                    c, sortedCategories, activeDrillCatId, totalExp),
+                _buildDailyPaceCard(c),
+                _buildCategoryBreakdownCard(
+                  c,
+                  sortedCategories,
+                  activeDrillCatId,
+                  totalExp,
+                ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
 
-              // Linha 3 (Simétrica): Rigidez & Maiores Drenos | Padrão Semanal & Pagamentos
-              _symmetricPair(
+              _pair(
                 isWide,
                 _buildTopDrainsCard(c),
-                _buildBehaviorCard(c),
+                _buildWeekdayAndMethodsCard(c),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
 
-              // Linha 4 (Simétrica): Comprometimento 12M | Agenda & Posição
-              _symmetricPair(
+              _pair(
                 isWide,
                 _buildFutureCommitmentCard(c),
                 _buildBillsAndPositionCard(c),
               ),
-              const SizedBox(height: 36),
+              const SizedBox(height: AxisSpace.xxl),
             ],
           ),
         ),
@@ -255,7 +254,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildCashflowChartCard(FinanceController c) {
+  Widget _buildCashflowCard(FinanceController c) {
     final series = c.cashflowSeries(months: 6);
     double maxY = 1000;
     for (final p in series) {
@@ -269,44 +268,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
             series.length;
 
     return AxisCard(
-      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisCenteredHeader(
-            title: 'Fluxo de Caixa — 6 Meses',
+          AxisSectionHeader(
+            title: 'Fluxo de caixa (6 meses)',
             subtitle:
                 'Saldo médio: ${AxisFormat.brl(avgNet, showSign: true)}/mês',
-            legend: const Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 14,
-              runSpacing: 4,
+            trailing: const Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _LegendDot(color: AxisColors.emerald, label: 'Entradas'),
-                _LegendDot(color: AxisColors.rose, label: 'Saídas'),
+                _LegendDot(color: AxisColors.emerald, label: 'Receitas'),
+                SizedBox(width: AxisSpace.md),
+                _LegendDot(color: AxisColors.rose, label: 'Despesas'),
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AxisSpace.lg),
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: AxisSpace.sm),
             child: SizedBox(
-              height: 205,
+              height: 196,
               child: LineChart(
                 LineChartData(
                   minY: 0,
                   maxY: maxY,
                   gridData: FlGridData(
                     show: true,
-                    drawVerticalLine: true,
+                    drawVerticalLine: false,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AxisColors.border,
-                      strokeWidth: 0.5,
+                      strokeWidth: 0.6,
                       dashArray: [3, 4],
-                    ),
-                    getDrawingVerticalLine: (_) => const FlLine(
-                      color: AxisColors.surface2,
-                      strokeWidth: 0.5,
                     ),
                   ),
                   borderData: FlBorderData(show: false),
@@ -318,12 +311,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         final p = series[idx];
                         final isInc = s.barIndex == 0;
                         return LineTooltipItem(
-                          '${p.label} • ${isInc ? "Entradas" : "Saídas"}\n${AxisFormat.brl(s.y)}',
-                          TextStyle(
+                          '${p.label} • ${isInc ? "Receitas" : "Despesas"}\n${AxisFormat.brl(s.y)}',
+                          AxisTheme.mono(
+                            size: 11,
+                            weight: FontWeight.w600,
                             color:
                                 isInc ? AxisColors.emerald : AxisColors.rose,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
                           ),
                         );
                       }).toList(),
@@ -337,13 +330,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 50,
+                        reservedSize: 52,
                         getTitlesWidget: (v, _) => Text(
                           AxisFormat.brlCompact(v),
-                          style: const TextStyle(
+                          style: AxisTheme.mono(
+                            size: 10,
+                            weight: FontWeight.w400,
                             color: AxisColors.textMuted,
-                            fontSize: 10,
-                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -358,12 +351,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             return const SizedBox.shrink();
                           }
                           return Padding(
-                            padding: const EdgeInsets.only(top: 6),
+                            padding: const EdgeInsets.only(top: AxisSpace.xs),
                             child: Text(
                               series[idx].label,
-                              style: const TextStyle(
+                              style: AxisTheme.mono(
+                                size: 10,
+                                weight: FontWeight.w500,
                                 color: AxisColors.textSecondary,
-                                fontSize: 10.5,
                               ),
                             ),
                           );
@@ -377,21 +371,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         series.length,
                         (i) => FlSpot(i.toDouble(), series[i].income),
                       ),
-                      isCurved: true,
-                      curveSmoothness: 0.22,
+                      isCurved: false,
                       color: AxisColors.emerald,
-                      barWidth: 2,
+                      barWidth: 1.8,
                       dotData: const FlDotData(show: true),
                       belowBarData: BarAreaData(
                         show: true,
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            AxisColors.emerald.withValues(alpha: 0.14),
-                            AxisColors.emerald.withValues(alpha: 0.0),
-                          ],
-                        ),
+                        color: AxisColors.emerald.withValues(alpha: 0.08),
                       ),
                     ),
                     LineChartBarData(
@@ -399,21 +385,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         series.length,
                         (i) => FlSpot(i.toDouble(), series[i].expense),
                       ),
-                      isCurved: true,
-                      curveSmoothness: 0.22,
+                      isCurved: false,
                       color: AxisColors.rose,
-                      barWidth: 2,
+                      barWidth: 1.8,
                       dotData: const FlDotData(show: true),
                       belowBarData: BarAreaData(
                         show: true,
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            AxisColors.rose.withValues(alpha: 0.12),
-                            AxisColors.rose.withValues(alpha: 0.0),
-                          ],
-                        ),
+                        color: AxisColors.rose.withValues(alpha: 0.06),
                       ),
                     ),
                   ],
@@ -421,7 +399,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
-          const Divider(height: 22),
+          const Divider(height: AxisSpace.xl),
           Row(
             children: series.map((p) {
               final net = p.income - p.expense;
@@ -430,20 +408,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   children: [
                     Text(
-                      p.label,
-                      style: const TextStyle(
-                          color: AxisColors.textMuted, fontSize: 10),
+                      p.label.toUpperCase(),
+                      style: AxisTheme.capsLabel(size: 9.5),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AxisSpace.xs),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         AxisFormat.brlCompact(net),
-                        style: TextStyle(
-                          color: positive ? AxisColors.emerald : AxisColors.rose,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                        style: AxisTheme.mono(
+                          size: 11,
+                          weight: FontWeight.w600,
+                          color:
+                              positive ? AxisColors.emerald : AxisColors.rose,
                         ),
                       ),
                     ),
@@ -457,146 +434,97 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildExecutiveHealthCard(FinanceController c) {
+  Widget _buildHealthCard(FinanceController c) {
     final h = c.financialHealthSummary;
     final scoreColor = h.score >= 70
         ? AxisColors.emerald
         : h.score >= 50
-            ? AxisColors.neonBlue
+            ? AxisColors.accent
             : AxisColors.rose;
 
-    final savingsOk = h.savingsRate >= 15;
-    final budgetOk = h.budgetUsagePct <= 100 && h.budgetUsagePct > 0;
-    final fixedOk = h.fixedPct <= 60;
-    final reserveOk = h.emergencyMonths >= 3;
-
     return AxisCard(
-      topAccentColor: scoreColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisCenteredHeader(
-            title: 'Índice de Saúde Financeira',
-            subtitle: 'Equilíbrio de caixa, orçamento e reserva',
-            legend: AxisStatusPill(
-              label: 'Nível: ${h.status}',
+          AxisSectionHeader(
+            title: 'Saúde financeira',
+            subtitle: 'Caixa, orçamento, rigidez fixa e reserva',
+            trailing: AxisStatusPill(
+              label: '${h.score}/100 • ${h.status}',
               color: scoreColor,
             ),
           ),
-          const SizedBox(height: 16),
-          Center(
-            child: SizedBox(
-              width: 150,
-              height: 150,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  PieChart(
-                    PieChartData(
-                      startDegreeOffset: 270,
-                      centerSpaceRadius: 58,
-                      sectionsSpace: 0,
-                      sections: [
-                        PieChartSectionData(
-                          value: h.score.toDouble(),
-                          color: scoreColor,
-                          radius: 9,
-                          showTitle: false,
-                        ),
-                        PieChartSectionData(
-                          value: math.max(0.0, 100.0 - h.score),
-                          color: AxisColors.surface3,
-                          radius: 7,
-                          showTitle: false,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${h.score}',
-                        style: TextStyle(
-                          color: scoreColor,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w700,
-                          height: 1.0,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      const Text(
-                        'DE 100',
-                        style: TextStyle(
-                          color: AxisColors.textMuted,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.8,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+          const SizedBox(height: AxisSpace.lg),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${h.score}',
+                style: AxisTheme.mono(
+                  size: 28,
+                  weight: FontWeight.w600,
+                  color: scoreColor,
+                ),
               ),
+              const SizedBox(width: AxisSpace.xs),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(
+                  '/ 100 pts',
+                  style: AxisTheme.mono(
+                    size: 12,
+                    weight: FontWeight.w400,
+                    color: AxisColors.textMuted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AxisSpace.sm),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AxisRadius.sm),
+            child: LinearProgressIndicator(
+              value: (h.score / 100.0).clamp(0.0, 1.0),
+              minHeight: 5,
+              backgroundColor: AxisColors.surface2,
+              valueColor: AlwaysStoppedAnimation(scoreColor),
             ),
           ),
-          const SizedBox(height: 16),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _HealthMetricBox(
-                    label: 'POUPANÇA MÊS',
-                    value: '${h.savingsRate.toStringAsFixed(0)}%',
-                    hint: savingsOk ? 'Meta >= 15%' : 'Abaixo de 15%',
-                    isGood: h.savingsRate >= 10,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _HealthMetricBox(
-                    label: 'USO DO TETO',
-                    value: '${h.budgetUsagePct.toStringAsFixed(0)}%',
-                    hint: budgetOk ? 'Dentro do teto' : 'Acima do limite',
-                    isGood: h.budgetUsagePct <= 100,
-                  ),
-                ),
-              ],
-            ),
+          const SizedBox(height: AxisSpace.lg),
+          const Divider(height: 1),
+          _MetricTableRow(
+            label: 'Taxa de poupança',
+            benchmark: 'Meta >= 15%',
+            value: '${h.savingsRate.toStringAsFixed(0)}%',
+            isGood: h.savingsRate >= 10,
           ),
-          const SizedBox(height: 8),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _HealthMetricBox(
-                    label: 'CUSTO FIXO',
-                    value: '${h.fixedPct.toStringAsFixed(0)}%',
-                    hint: fixedOk ? 'Estrutura leve' : 'Rigidez alta',
-                    isGood: h.fixedPct <= 65,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _HealthMetricBox(
-                    label: 'RESERVA CDI',
-                    value: '${h.emergencyMonths.toStringAsFixed(1)}m',
-                    hint: reserveOk ? 'Reserva sólida' : 'Meta: 3–6 meses',
-                    isGood: h.emergencyMonths >= 2,
-                  ),
-                ),
-              ],
-            ),
+          const Divider(height: 1),
+          _MetricTableRow(
+            label: 'Uso do orçamento',
+            benchmark: 'Teto <= 100%',
+            value: '${h.budgetUsagePct.toStringAsFixed(0)}%',
+            isGood: h.budgetUsagePct <= 100,
+          ),
+          const Divider(height: 1),
+          _MetricTableRow(
+            label: 'Comprometimento fixo',
+            benchmark: 'Ideal <= 60%',
+            value: '${h.fixedPct.toStringAsFixed(0)}%',
+            isGood: h.fixedPct <= 65,
+          ),
+          const Divider(height: 1),
+          _MetricTableRow(
+            label: 'Cobertura em reserva CDI',
+            benchmark: 'Meta >= 3 meses',
+            value: '${h.emergencyMonths.toStringAsFixed(1)} meses',
+            isGood: h.emergencyMonths >= 2,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDailyBurnDownCard(FinanceController c) {
+  Widget _buildDailyPaceCard(FinanceController c) {
     final series = c.dailyBurnDownSeries();
     final now = DateTime.now();
     final isCurrentMonth =
@@ -632,34 +560,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final trendColor = delta > 0 ? AxisColors.rose : AxisColors.emerald;
 
     return AxisCard(
-      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisCenteredHeader(
-            title: 'Ritmo Diário & Projeção 30d',
+          AxisSectionHeader(
+            title: 'Ritmo diário vs meta',
             subtitle: idealTotal > 0
                 ? (delta <= 0
-                    ? 'Projeção favorável: -${AxisFormat.brl(delta.abs())} abaixo da meta'
-                    : 'Alerta: projeta estourar em +${AxisFormat.brl(delta)}')
-                : 'Acumulado diário de saídas no mês',
-            legend: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 4,
+                    ? 'Tendência -${AxisFormat.brl(delta.abs())} abaixo da meta'
+                    : 'Projeção +${AxisFormat.brl(delta)} acima da meta')
+                : 'Acumulado diário de despesas',
+            trailing: Wrap(
+              spacing: AxisSpace.md,
               children: [
-                const _LegendDot(color: AxisColors.neonBlue, label: 'Real'),
-                _LegendDot(
-                  color: trendColor,
-                  label: delta > 0 ? 'Tendência (Estouro)' : 'Tendência (OK)',
-                ),
+                const _LegendDot(color: AxisColors.accent, label: 'Real'),
+                _LegendDot(color: trendColor, label: 'Tendência'),
                 const _LegendDot(color: AxisColors.textMuted, label: 'Meta'),
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AxisSpace.lg),
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: AxisSpace.sm),
             child: SizedBox(
               height: 210,
               child: LineChart(
@@ -668,15 +590,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   maxY: maxY,
                   gridData: FlGridData(
                     show: true,
-                    drawVerticalLine: true,
+                    drawVerticalLine: false,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AxisColors.border,
-                      strokeWidth: 0.5,
+                      strokeWidth: 0.6,
                       dashArray: [3, 4],
-                    ),
-                    getDrawingVerticalLine: (_) => const FlLine(
-                      color: AxisColors.surface2,
-                      strokeWidth: 0.5,
                     ),
                   ),
                   borderData: FlBorderData(show: false),
@@ -686,14 +604,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       getTooltipItems: (spots) => spots
                           .map((s) => LineTooltipItem(
                                 'Dia ${s.x.toInt()}: ${AxisFormat.brl(s.y)}',
-                                TextStyle(
+                                AxisTheme.mono(
+                                  size: 11,
+                                  weight: FontWeight.w600,
                                   color: s.barIndex == 0
-                                      ? AxisColors.neonBlue
+                                      ? AxisColors.accent
                                       : s.barIndex == 2
                                           ? trendColor
                                           : AxisColors.textSecondary,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
                                 ),
                               ))
                           .toList(),
@@ -707,13 +625,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 50,
+                        reservedSize: 52,
                         getTitlesWidget: (v, _) => Text(
                           AxisFormat.brlCompact(v),
-                          style: const TextStyle(
+                          style: AxisTheme.mono(
+                            size: 10,
+                            weight: FontWeight.w400,
                             color: AxisColors.textMuted,
-                            fontSize: 10,
-                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -723,11 +641,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         showTitles: true,
                         interval: 5,
                         getTitlesWidget: (v, _) => Padding(
-                          padding: const EdgeInsets.only(top: 6),
+                          padding: const EdgeInsets.only(top: AxisSpace.xs),
                           child: Text(
                             'D${v.toInt()}',
-                            style: const TextStyle(
-                                color: AxisColors.textMuted, fontSize: 10),
+                            style: AxisTheme.mono(
+                              size: 10,
+                              weight: FontWeight.w400,
+                              color: AxisColors.textMuted,
+                            ),
                           ),
                         ),
                       ),
@@ -737,19 +658,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     LineChartBarData(
                       spots: realSpots,
                       isCurved: false,
-                      color: AxisColors.neonBlue,
+                      color: AxisColors.accent,
                       barWidth: 2.0,
                       dotData: const FlDotData(show: false),
                       belowBarData: BarAreaData(
                         show: true,
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            AxisColors.neonBlue.withValues(alpha: 0.16),
-                            AxisColors.neonBlue.withValues(alpha: 0.0),
-                          ],
-                        ),
+                        color: AxisColors.accent.withValues(alpha: 0.08),
                       ),
                     ),
                     LineChartBarData(
@@ -758,7 +672,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           .toList(),
                       isCurved: false,
                       color: AxisColors.textMuted,
-                      barWidth: 1.1,
+                      barWidth: 1.2,
                       dashArray: [4, 4],
                       dotData: const FlDotData(show: false),
                     ),
@@ -781,7 +695,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildCategoryDonutCard(
+  Widget _buildCategoryBreakdownCard(
     FinanceController c,
     List<MapEntry<String, double>> sortedCategories,
     String? activeCatId,
@@ -793,23 +707,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final sortedSubs = subMap.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final activeCat = c.categoryById(activeCatId);
-    final activeTotal = activeCatId != null
-        ? (c.monthExpensesByCategory[activeCatId] ?? 0.0)
-        : 0.0;
+    final maxCat =
+        sortedCategories.isNotEmpty ? sortedCategories.first.value : 1.0;
 
     return AxisCard(
-      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AxisCenteredHeader(
-            title: 'Distribuição por Categoria',
-            subtitle: 'Selecione uma fatia para detalhar subcategorias',
+          AxisSectionHeader(
+            title: 'Despesas por categoria',
+            subtitle: 'Toque para detalhar subcategorias',
+            trailing: Text(
+              AxisFormat.brl(totalExp),
+              style: AxisTheme.mono(
+                size: 13,
+                weight: FontWeight.w600,
+                color: AxisColors.textPrimary,
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AxisSpace.md),
           if (sortedCategories.isEmpty)
             SizedBox(
-              height: 210,
+              height: 190,
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -818,199 +738,137 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       'Sem despesas lançadas neste mês.',
                       style: TextStyle(color: AxisColors.textMuted),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AxisSpace.md),
                     OutlinedButton.icon(
                       onPressed: widget.onOpenQuickAdd,
                       icon: const Icon(LucideIcons.plus, size: 15),
-                      label: const Text('Lançar primeira despesa'),
+                      label: const Text('Lançar despesa'),
                     ),
                   ],
                 ),
               ),
             )
           else ...[
-            Center(
-              child: SizedBox(
-                width: 152,
-                height: 152,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    PieChart(
-                      PieChartData(
-                        centerSpaceRadius: 54,
-                        sectionsSpace: 2,
-                        pieTouchData: PieTouchData(
-                          touchCallback: (event, resp) {
-                            if (!event.isInterestedForInteractions) return;
-                            final idx =
-                                resp?.touchedSection?.touchedSectionIndex;
-                            if (idx != null &&
-                                idx >= 0 &&
-                                idx < sortedCategories.length) {
-                              setState(() {
-                                _selectedCategoryId =
-                                    sortedCategories[idx].key;
-                              });
-                            }
-                          },
-                        ),
-                        sections: List.generate(sortedCategories.length, (i) {
-                          final entry = sortedCategories[i];
-                          final cat = c.categoryById(entry.key);
-                          final color =
-                              AxisColors.fromHex(cat?.colorHex ?? '#00C2FF')
-                                  .withValues(alpha: 0.85);
-                          final isSelected = entry.key == activeCatId;
-                          return PieChartSectionData(
-                            value: entry.value,
-                            color: color,
-                            radius: isSelected ? 15 : 10,
-                            showTitle: false,
-                          );
-                        }),
-                      ),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          activeCat?.name ?? 'Total',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AxisColors.textMuted,
-                            fontSize: 10,
-                          ),
-                        ),
-                        Text(
-                          AxisFormat.brlCompact(activeTotal),
-                          style: const TextStyle(
-                            color: AxisColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Center(
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 6,
-                runSpacing: 6,
-                children: sortedCategories.take(6).map((entry) {
-                  final cat = c.categoryById(entry.key);
-                  final pct =
-                      totalExp > 0 ? (entry.value / totalExp) * 100 : 0.0;
-                  final selected = entry.key == activeCatId;
-                  final color =
-                      AxisColors.fromHex(cat?.colorHex ?? '#00C2FF');
-                  return InkWell(
-                    onTap: () =>
-                        setState(() => _selectedCategoryId = entry.key),
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AxisColors.neonBlueSoft
-                            : AxisColors.surface2,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: selected
-                              ? AxisColors.neonBlueBorder
-                              : AxisColors.border,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                                color: color, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            '${cat?.name ?? "Outros"} ${pct.toStringAsFixed(0)}%',
-                            style: TextStyle(
-                              color: selected
-                                  ? AxisColors.textPrimary
-                                  : AxisColors.textSecondary,
-                              fontSize: 11,
-                              fontWeight: selected
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures()
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            if (activeCat != null && sortedSubs.isNotEmpty) ...[
-              const Divider(height: 20),
-              ...sortedSubs.take(3).map((se) {
-                final sub = se.key == '_sem_sub'
-                    ? null
-                    : c.subcategoryById(se.key);
-                final catTotal =
-                    c.monthExpensesByCategory[activeCat.id] ?? 1.0;
-                final ratio = (se.value / catTotal).clamp(0.0, 1.0);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 7),
+            ...sortedCategories.take(6).map((entry) {
+              final cat = c.categoryById(entry.key);
+              final pct = totalExp > 0 ? (entry.value / totalExp) * 100 : 0.0;
+              final barRatio =
+                  maxCat > 0 ? (entry.value / maxCat).clamp(0.02, 1.0) : 0.0;
+              final selected = entry.key == activeCatId;
+              final color = AxisColors.fromHex(cat?.colorHex ?? '#3DA5C4');
+
+              return InkWell(
+                onTap: () => setState(() => _selectedCategoryId = entry.key),
+                borderRadius: BorderRadius.circular(AxisRadius.sm),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.sm,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? AxisColors.accentSoft
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(AxisRadius.sm),
+                  ),
                   child: Column(
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            AxisIcons.resolve(
-                                sub?.iconKey ?? activeCat.iconKey),
-                            size: 12,
-                            color: AxisColors.neonBlue,
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: color,
+                              borderRadius:
+                                  BorderRadius.circular(AxisRadius.sm),
+                            ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AxisSpace.sm),
                           Expanded(
                             child: Text(
-                              sub?.name ?? 'Geral',
-                              style: const TextStyle(
-                                  color: AxisColors.textPrimary, fontSize: 12),
+                              cat?.name ?? 'Outros',
+                              style: TextStyle(
+                                color: selected
+                                    ? AxisColors.textPrimary
+                                    : AxisColors.textSecondary,
+                                fontSize: 12.5,
+                                fontWeight: selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Text(
-                            AxisFormat.brl(se.value),
-                            style: const TextStyle(
+                            AxisFormat.brl(entry.value),
+                            style: AxisTheme.mono(
+                              size: 12,
+                              weight: FontWeight.w600,
                               color: AxisColors.textPrimary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          const SizedBox(width: AxisSpace.sm),
+                          SizedBox(
+                            width: 34,
+                            child: Text(
+                              '${pct.toStringAsFixed(0)}%',
+                              textAlign: TextAlign.right,
+                              style: AxisTheme.mono(
+                                size: 11,
+                                weight: FontWeight.w400,
+                                color: AxisColors.textMuted,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AxisSpace.xs),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(AxisRadius.sm),
                         child: LinearProgressIndicator(
-                          value: ratio,
-                          minHeight: 2.5,
+                          value: barRatio,
+                          minHeight: 4,
                           backgroundColor: AxisColors.surface2,
-                          valueColor: const AlwaysStoppedAnimation(
-                              AxisColors.neonBlue),
+                          valueColor: AlwaysStoppedAnimation(color),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            if (activeCat != null && sortedSubs.isNotEmpty) ...[
+              const Divider(height: AxisSpace.lg),
+              Text(
+                'SUBCATEGORIAS • ${activeCat.name.toUpperCase()}',
+                style: AxisTheme.capsLabel(size: 10.5),
+              ),
+              const SizedBox(height: AxisSpace.sm),
+              ...sortedSubs.take(4).map((se) {
+                final sub = se.key == '_sem_sub'
+                    ? null
+                    : c.subcategoryById(se.key);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: AxisSpace.xs),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          sub?.name ?? 'Geral',
+                          style: const TextStyle(
+                            color: AxisColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(
+                        AxisFormat.brl(se.value),
+                        style: AxisTheme.mono(
+                          size: 12,
+                          weight: FontWeight.w500,
+                          color: AxisColors.textPrimary,
                         ),
                       ),
                     ],
@@ -1033,74 +891,70 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final highRigidity = fixedPct > 65;
 
     return AxisCard(
-      topAccentColor: highRigidity ? AxisColors.rose : AxisColors.emerald,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisCenteredHeader(
-            title: 'Rigidez & Maiores Drenos',
-            subtitle: 'Economia anual estimada cortando 20% dos maiores gastos',
-            legend: AxisStatusPill(
-              label: highRigidity
-                  ? 'Fixo alto (${fixedPct.toStringAsFixed(0)}%)'
-                  : 'Rigidez controlada (${fixedPct.toStringAsFixed(0)}%)',
-              color: highRigidity ? AxisColors.rose : AxisColors.emerald,
+          AxisSectionHeader(
+            title: 'Maiores gastos e rigidez',
+            subtitle: 'Fixo/parcelado vs variável e economia anual (-20%)',
+            trailing: AxisStatusPill(
+              label: '${fixedPct.toStringAsFixed(0)}% fixo',
+              color: highRigidity ? AxisColors.amber : AxisColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AxisSpace.md),
           ClipRRect(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(AxisRadius.sm),
             child: SizedBox(
-              height: 5,
+              height: 6,
               child: Row(
                 children: [
                   Expanded(
                     flex: math.max(1, fixedPct.round()),
                     child: Container(
-                      color:
-                          highRigidity ? AxisColors.rose : AxisColors.neonBlue,
+                      color: highRigidity ? AxisColors.amber : AxisColors.accent,
                     ),
                   ),
                   Expanded(
                     flex: math.max(1, (100 - fixedPct).round()),
-                    child: Container(color: AxisColors.emerald),
+                    child: Container(color: AxisColors.surface3),
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AxisSpace.xs),
           SizedBox(
             width: double.infinity,
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
-              spacing: 8,
-              runSpacing: 4,
+              spacing: AxisSpace.sm,
+              runSpacing: AxisSpace.xs,
               children: [
                 Text(
                   'Fixo/Parc.: ${AxisFormat.brlCompact(split.fixed)}',
-                  style: const TextStyle(
+                  style: AxisTheme.mono(
+                    size: 11,
+                    weight: FontWeight.w400,
                     color: AxisColors.textSecondary,
-                    fontSize: 11,
-                    fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
                 Text(
                   'Variável: ${AxisFormat.brlCompact(split.variable)}',
-                  style: const TextStyle(
-                    color: AxisColors.emerald,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                  style: AxisTheme.mono(
+                    size: 11,
+                    weight: FontWeight.w400,
+                    color: AxisColors.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 20),
+          const SizedBox(height: AxisSpace.md),
+          const Divider(height: 1),
           if (drains.isEmpty)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
+              padding: EdgeInsets.symmetric(vertical: AxisSpace.xl),
               child: Center(
                 child: Text(
                   'Sem despesas no mês selecionado.',
@@ -1109,64 +963,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             )
           else
-            ...drains.map((d) {
+            ...List.generate(drains.length, (idx) {
+              final d = drains[idx];
               final annualSave20 = d.amount * 0.20 * 12;
-              final isHeavy = d.pctOfExpense >= 25;
-              final barColor = isHeavy ? AxisColors.rose : AxisColors.neonBlue;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              return Container(
+                padding: const EdgeInsets.symmetric(vertical: AxisSpace.sm),
+                decoration: BoxDecoration(
+                  border: idx == drains.length - 1
+                      ? null
+                      : const Border(
+                          bottom:
+                              BorderSide(color: AxisColors.border, width: 1),
+                        ),
+                ),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${d.label} (${d.categoryName})',
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${d.label} • ${d.categoryName}',
                             style: const TextStyle(
                               color: AxisColors.textPrimary,
-                              fontSize: 12,
+                              fontSize: 12.5,
                               fontWeight: FontWeight.w500,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          AxisFormat.brl(d.amount),
-                          style: TextStyle(
-                            color: isHeavy
-                                ? AxisColors.rose
-                                : AxisColors.textPrimary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(2),
-                            child: LinearProgressIndicator(
-                              value: (d.pctOfExpense / 100).clamp(0.03, 1.0),
-                              minHeight: 2.5,
-                              backgroundColor: AxisColors.surface2,
-                              valueColor: AlwaysStoppedAnimation(barColor),
+                          const SizedBox(height: 2),
+                          Text(
+                            '-20% = ${AxisFormat.brlCompact(annualSave20)}/ano',
+                            style: AxisTheme.mono(
+                              size: 11,
+                              weight: FontWeight.w500,
+                              color: AxisColors.emerald,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AxisSpace.sm),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
                         Text(
-                          '-20% = +${AxisFormat.brlCompact(annualSave20)}/ano',
-                          style: const TextStyle(
-                            color: AxisColors.emerald,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                          AxisFormat.brl(d.amount),
+                          style: AxisTheme.mono(
+                            size: 12.5,
+                            weight: FontWeight.w600,
+                            color: AxisColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          '${d.pctOfExpense.toStringAsFixed(0)}%',
+                          style: AxisTheme.mono(
+                            size: 10.5,
+                            weight: FontWeight.w400,
+                            color: AxisColors.textMuted,
                           ),
                         ),
                       ],
@@ -1180,7 +1034,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildBehaviorCard(FinanceController c) {
+  Widget _buildWeekdayAndMethodsCard(FinanceController c) {
     final weekdays = c.monthExpensesByWeekday;
     double maxDay = 100;
     for (final w in weekdays) {
@@ -1196,41 +1050,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final other = math.max(0.0, methodTotal - credit - pix - debit);
 
     return AxisCard(
-      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AxisCenteredHeader(
-            title: 'Gastos por Dia da Semana & Pagamentos',
-            subtitle: 'Concentração semanal e uso de cartão',
-            legend: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              children: [
-                _LegendDot(color: AxisColors.neonBlue, label: 'Seg–Qui'),
-                _LegendDot(color: AxisColors.rose, label: 'Sex–Dom'),
-              ],
-            ),
+          const AxisSectionHeader(
+            title: 'Gastos por dia da semana',
+            subtitle: 'Distribuição semanal e meios de pagamento',
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AxisSpace.lg),
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: AxisSpace.sm),
             child: SizedBox(
-              height: 165,
+              height: 168,
               child: BarChart(
                 BarChartData(
                   maxY: maxDay,
                   gridData: FlGridData(
                     show: true,
-                    drawVerticalLine: true,
+                    drawVerticalLine: false,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AxisColors.border,
-                      strokeWidth: 0.5,
+                      strokeWidth: 0.6,
                       dashArray: [3, 4],
-                    ),
-                    getDrawingVerticalLine: (_) => const FlLine(
-                      color: AxisColors.surface2,
-                      strokeWidth: 0.5,
                     ),
                   ),
                   borderData: FlBorderData(show: false),
@@ -1241,10 +1082,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         final w = weekdays[group.x.toInt()];
                         return BarTooltipItem(
                           '${w.label}: ${AxisFormat.brl(rod.toY)}',
-                          const TextStyle(
+                          AxisTheme.mono(
+                            size: 11,
+                            weight: FontWeight.w600,
                             color: AxisColors.textPrimary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
                           ),
                         );
                       },
@@ -1261,10 +1102,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         reservedSize: 48,
                         getTitlesWidget: (v, _) => Text(
                           AxisFormat.brlCompact(v),
-                          style: const TextStyle(
+                          style: AxisTheme.mono(
+                            size: 10,
+                            weight: FontWeight.w400,
                             color: AxisColors.textMuted,
-                            fontSize: 10,
-                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -1278,14 +1119,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             return const SizedBox.shrink();
                           }
                           return Padding(
-                            padding: const EdgeInsets.only(top: 6),
+                            padding: const EdgeInsets.only(top: AxisSpace.xs),
                             child: Text(
                               weekdays[idx].label,
-                              style: TextStyle(
+                              style: AxisTheme.mono(
+                                size: 10,
+                                weight: FontWeight.w500,
                                 color: idx >= 4
-                                    ? AxisColors.rose
+                                    ? AxisColors.amber
                                     : AxisColors.textSecondary,
-                                fontSize: 10.5,
                               ),
                             ),
                           );
@@ -1295,23 +1137,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   barGroups: List.generate(weekdays.length, (i) {
                     final w = weekdays[i];
-                    final c = i >= 4 ? AxisColors.rose : AxisColors.neonBlue;
                     return BarChartGroupData(
                       x: i,
                       barRods: [
                         BarChartRodData(
                           toY: w.amount,
-                          width: 9,
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              c.withValues(alpha: 0.9),
-                              c.withValues(alpha: 0.14),
-                            ],
-                          ),
+                          width: 12,
+                          color: i >= 4
+                              ? AxisColors.amber.withValues(alpha: 0.85)
+                              : AxisColors.accent,
                           borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(2)),
+                            top: Radius.circular(AxisRadius.sm),
+                          ),
                         ),
                       ],
                     );
@@ -1320,40 +1157,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
-          const Divider(height: 22),
-          Center(
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 6,
-              children: [
-                _PaymentChip(
-                  label: 'Crédito',
-                  amount: credit,
+          const Divider(height: AxisSpace.xl),
+          Wrap(
+            spacing: AxisSpace.lg,
+            runSpacing: AxisSpace.sm,
+            children: [
+              _PaymentSummaryItem(
+                label: 'Crédito',
+                amount: credit,
+                total: methodTotal,
+              ),
+              _PaymentSummaryItem(
+                label: 'Pix',
+                amount: pix,
+                total: methodTotal,
+              ),
+              _PaymentSummaryItem(
+                label: 'Débito',
+                amount: debit,
+                total: methodTotal,
+              ),
+              if (other > 0)
+                _PaymentSummaryItem(
+                  label: 'Outros',
+                  amount: other,
                   total: methodTotal,
-                  color: AxisColors.rose,
                 ),
-                _PaymentChip(
-                  label: 'Pix',
-                  amount: pix,
-                  total: methodTotal,
-                  color: AxisColors.emerald,
-                ),
-                _PaymentChip(
-                  label: 'Débito',
-                  amount: debit,
-                  total: methodTotal,
-                  color: AxisColors.neonBlue,
-                ),
-                if (other > 0)
-                  _PaymentChip(
-                    label: 'Outros',
-                    amount: other,
-                    total: methodTotal,
-                    color: AxisColors.textMuted,
-                  ),
-              ],
-            ),
+            ],
           ),
         ],
       ),
@@ -1371,27 +1201,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     maxY *= 1.18;
 
     return AxisCard(
-      topAccentColor: yearTotal > 0 ? AxisColors.rose : AxisColors.emerald,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AxisCenteredHeader(
-            title: 'Comprometimento Futuro (12M)',
-            subtitle: 'Total comprometido: ${AxisFormat.brl(yearTotal)}',
-            legend: const Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 4,
+          AxisSectionHeader(
+            title: 'Comprometimento futuro (12 meses)',
+            subtitle: 'Total em 12 meses: ${AxisFormat.brl(yearTotal)}',
+            trailing: const Wrap(
+              spacing: AxisSpace.md,
               children: [
-                _LegendDot(color: AxisColors.neonBlue, label: 'Parcelas'),
-                _LegendDot(color: AxisColors.teal, label: 'Financiamentos'),
-                _LegendDot(color: AxisColors.rose, label: 'Consignado/Acordo'),
+                _LegendDot(color: AxisColors.accent, label: 'Parc.'),
+                _LegendDot(color: AxisColors.slate, label: 'Financ.'),
+                _LegendDot(color: AxisColors.rose, label: 'Consig.'),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AxisSpace.lg),
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: AxisSpace.sm),
             child: SizedBox(
               height: 205,
               child: BarChart(
@@ -1399,29 +1226,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   maxY: maxY,
                   gridData: FlGridData(
                     show: true,
-                    drawVerticalLine: true,
+                    drawVerticalLine: false,
                     getDrawingHorizontalLine: (_) => const FlLine(
                       color: AxisColors.border,
-                      strokeWidth: 0.5,
+                      strokeWidth: 0.6,
                       dashArray: [3, 4],
-                    ),
-                    getDrawingVerticalLine: (_) => const FlLine(
-                      color: AxisColors.surface2,
-                      strokeWidth: 0.5,
                     ),
                   ),
                   borderData: FlBorderData(show: false),
                   barTouchData: BarTouchData(
                     touchTooltipData: BarTouchTooltipData(
                       getTooltipColor: (_) => AxisColors.surface3,
-                      getTooltipItem: (group, _, __, ___) {
+                      getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         final p = series[group.x.toInt()];
                         return BarTooltipItem(
-                          '${p.label}\nTotal: ${AxisFormat.brl(p.total)}',
-                          const TextStyle(
+                          '${p.label}\n${AxisFormat.brl(p.total)}',
+                          AxisTheme.mono(
+                            size: 11,
+                            weight: FontWeight.w600,
                             color: AxisColors.textPrimary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
                           ),
                         );
                       },
@@ -1438,10 +1261,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         reservedSize: 48,
                         getTitlesWidget: (v, _) => Text(
                           AxisFormat.brlCompact(v),
-                          style: const TextStyle(
+                          style: AxisTheme.mono(
+                            size: 10,
+                            weight: FontWeight.w400,
                             color: AxisColors.textMuted,
-                            fontSize: 10,
-                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
                       ),
@@ -1455,11 +1278,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             return const SizedBox.shrink();
                           }
                           return Padding(
-                            padding: const EdgeInsets.only(top: 5),
+                            padding: const EdgeInsets.only(top: AxisSpace.xs),
                             child: Text(
                               series[idx].label,
-                              style: const TextStyle(
-                                  color: AxisColors.textMuted, fontSize: 10),
+                              style: AxisTheme.mono(
+                                size: 10,
+                                weight: FontWeight.w400,
+                                color: AxisColors.textMuted,
+                              ),
                             ),
                           );
                         },
@@ -1473,28 +1299,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       barRods: [
                         BarChartRodData(
                           toY: p.total,
-                          width: 8,
+                          width: 10,
                           borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(2)),
+                            top: Radius.circular(AxisRadius.sm),
+                          ),
                           rodStackItems: [
                             BarChartRodStackItem(
-                              0,
-                              p.installments,
-                              AxisColors.neonBlue.withValues(alpha: 0.85),
-                            ),
+                                0, p.installments, AxisColors.accent),
                             BarChartRodStackItem(
-                              p.installments,
-                              p.installments + p.financing,
-                              AxisColors.teal.withValues(alpha: 0.85),
-                            ),
+                                p.installments,
+                                p.installments + p.financing,
+                                AxisColors.slate),
                             BarChartRodStackItem(
-                              p.installments + p.financing,
-                              p.installments +
-                                  p.financing +
-                                  p.consignado +
-                                  p.agreements,
-                              AxisColors.rose.withValues(alpha: 0.85),
-                            ),
+                                p.installments + p.financing,
+                                p.installments +
+                                    p.financing +
+                                    p.consignado +
+                                    p.agreements,
+                                AxisColors.rose),
                           ],
                         ),
                       ],
@@ -1513,83 +1335,75 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final bills = c.upcomingDueExpenses.take(4).toList();
     final clt = c.cltResult;
     return AxisCard(
-      topAccentColor: AxisColors.neonBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AxisCenteredHeader(
-            title: 'Agenda & Posição Consolidada',
-            subtitle: 'Vencimentos próximos, CLT, CDI e dívidas',
+          AxisSectionHeader(
+            title: 'Próximos vencimentos',
+            subtitle: 'Contas a vencer e resumo patrimonial',
+            trailing: TextButton(
+              onPressed: () => widget.onNavigateTab(1),
+              child: const Text('Ver todos'),
+            ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AxisSpace.md),
+          const Divider(height: 1),
           _SummaryRow(
-            icon: LucideIcons.briefcase,
-            color: AxisColors.emerald,
-            label: 'Pacote CLT (Líq + VR/VA)',
+            label: 'Salário líq. + VR/VA (CLT)',
             value: clt != null
                 ? AxisFormat.brl(clt.totalCompensationPackage)
                 : 'R\$ 0,00',
+            valueColor: AxisColors.textPrimary,
             onTap: () => widget.onNavigateTab(3),
           ),
+          const Divider(height: 1),
           _SummaryRow(
-            icon: LucideIcons.piggyBank,
-            color: AxisColors.emerald,
             label:
-                'Caixinhas (${c.preferences.cdiAnnualRate.toStringAsFixed(2)}% CDI)',
+                'Investido (${c.preferences.cdiAnnualRate.toStringAsFixed(2)}% CDI)',
             value:
                 '${AxisFormat.brlCompact(c.totalInvested)} (+${AxisFormat.brlCompact(c.totalInvestmentMonthlyNetYield)}/m)',
+            valueColor: AxisColors.emerald,
             onTap: () => widget.onNavigateTab(4),
           ),
+          const Divider(height: 1),
           _SummaryRow(
-            icon: LucideIcons.shieldAlert,
-            color: AxisColors.rose,
-            label: 'Dívidas Ativas (Totais)',
+            label: 'Dívidas ativas',
             value: AxisFormat.brl(c.totalAllActiveDebts),
+            valueColor: c.totalAllActiveDebts > 0
+                ? AxisColors.rose
+                : AxisColors.emerald,
             onTap: () => widget.onNavigateTab(5),
           ),
-          const Divider(height: 18),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'PRÓXIMOS VENCIMENTOS',
-                  style: TextStyle(
-                    color: AxisColors.neonBlue,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.7,
-                  ),
-                ),
-              ),
-              TextButton(
-                onPressed: () => widget.onNavigateTab(1),
-                child: const Text('Ver todos'),
-              ),
-            ],
+          const Divider(height: AxisSpace.lg),
+          Text(
+            'CONTAS EM ABERTO',
+            style: AxisTheme.capsLabel(size: 10.5),
           ),
+          const SizedBox(height: AxisSpace.xs),
           if (bills.isEmpty)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+              padding: EdgeInsets.symmetric(vertical: AxisSpace.md),
               child: Text(
                 'Nenhuma conta pendente.',
-                textAlign: TextAlign.center,
                 style: TextStyle(color: AxisColors.textMuted, fontSize: 12.5),
               ),
             )
           else
-            ...bills.map((tx) {
-              final cat = c.categoryById(tx.categoryId);
+            ...List.generate(bills.length, (i) {
+              final tx = bills[i];
               final due = AxisFormat.parseIsoDate(tx.dueDate);
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+              return Container(
+                padding: const EdgeInsets.symmetric(vertical: AxisSpace.xs),
+                decoration: BoxDecoration(
+                  border: i == bills.length - 1
+                      ? null
+                      : const Border(
+                          bottom:
+                              BorderSide(color: AxisColors.border, width: 1),
+                        ),
+                ),
                 child: Row(
                   children: [
-                    CategoryIconBadge(
-                      iconKey: cat?.iconKey ?? 'receipt',
-                      colorHex: cat?.colorHex ?? '#00C2FF',
-                      size: 30,
-                    ),
-                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1598,31 +1412,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             tx.description,
                             style: const TextStyle(
                               color: AxisColors.textPrimary,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                               fontSize: 12.5,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            'Vence ${AxisFormat.dateShort(due)}',
-                            style: TextStyle(
+                            'Venc. ${AxisFormat.dateShort(due)}',
+                            style: AxisTheme.mono(
+                              size: 11,
+                              weight: FontWeight.w400,
                               color: tx.isOverdue
                                   ? AxisColors.rose
                                   : AxisColors.textMuted,
-                              fontSize: 11,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AxisSpace.sm),
                     Text(
                       AxisFormat.brl(tx.amount),
-                      style: const TextStyle(
-                        color: AxisColors.rose,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                      style: AxisTheme.mono(
+                        size: 12.5,
+                        weight: FontWeight.w600,
+                        color: tx.isOverdue
+                            ? AxisColors.rose
+                            : AxisColors.textPrimary,
                       ),
                     ),
                     IconButton(
@@ -1641,61 +1457,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 }
 
-class _HealthMetricBox extends StatelessWidget {
+class _MetricTableRow extends StatelessWidget {
   final String label;
+  final String benchmark;
   final String value;
-  final String hint;
   final bool isGood;
 
-  const _HealthMetricBox({
+  const _MetricTableRow({
     required this.label,
+    required this.benchmark,
     required this.value,
-    required this.hint,
     required this.isGood,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = isGood ? AxisColors.emerald : AxisColors.rose;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color: AxisColors.surface2,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AxisColors.border, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AxisSpace.sm),
+      child: Row(
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              color: AxisColors.textMuted,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.65,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: AxisColors.textPrimary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  benchmark,
+                  style: const TextStyle(
+                    color: AxisColors.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 4),
           Text(
             value,
-            style: TextStyle(
-              color: color,
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+            style: AxisTheme.mono(
+              size: 13,
+              weight: FontWeight.w600,
+              color: isGood ? AxisColors.emerald : AxisColors.rose,
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            hint,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                color: AxisColors.textSecondary, fontSize: 10.5),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -1717,9 +1526,12 @@ class _LegendDot extends StatelessWidget {
         Container(
           width: 7,
           height: 7,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(AxisRadius.sm),
+          ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AxisSpace.xs),
         Text(
           label,
           style: const TextStyle(color: AxisColors.textSecondary, fontSize: 11),
@@ -1729,56 +1541,52 @@ class _LegendDot extends StatelessWidget {
   }
 }
 
-class _PaymentChip extends StatelessWidget {
+class _PaymentSummaryItem extends StatelessWidget {
   final String label;
   final double amount;
   final double total;
-  final Color color;
 
-  const _PaymentChip({
+  const _PaymentSummaryItem({
     required this.label,
     required this.amount,
     required this.total,
-    required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     final pct = total > 0 ? (amount / total) * 100 : 0.0;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 5),
-        Text(
-          '$label ${pct.toStringAsFixed(0)}% (${AxisFormat.brlCompact(amount)})',
-          style: const TextStyle(
-            color: AxisColors.textSecondary,
-            fontSize: 11,
-            fontFeatures: [FontFeature.tabularFigures()],
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '$label: ',
+            style: const TextStyle(color: AxisColors.textMuted, fontSize: 11.5),
           ),
-        ),
-      ],
+          TextSpan(
+            text:
+                '${pct.toStringAsFixed(0)}% (${AxisFormat.brlCompact(amount)})',
+            style: AxisTheme.mono(
+              size: 11.5,
+              weight: FontWeight.w500,
+              color: AxisColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _SummaryRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
   final String label;
   final String value;
+  final Color valueColor;
   final VoidCallback onTap;
 
   const _SummaryRow({
-    required this.icon,
-    required this.color,
     required this.label,
     required this.value,
+    required this.valueColor,
     required this.onTap,
   });
 
@@ -1786,22 +1594,21 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
+        padding: const EdgeInsets.symmetric(vertical: AxisSpace.sm),
         child: Row(
           children: [
-            Icon(icon, size: 15, color: color),
-            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 label,
                 style: const TextStyle(
-                    color: AxisColors.textSecondary, fontSize: 12),
+                  color: AxisColors.textSecondary,
+                  fontSize: 12.5,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AxisSpace.sm),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 185),
               child: FittedBox(
@@ -1809,11 +1616,10 @@ class _SummaryRow extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: Text(
                   value,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  style: AxisTheme.mono(
+                    size: 12.5,
+                    weight: FontWeight.w600,
+                    color: valueColor,
                   ),
                 ),
               ),

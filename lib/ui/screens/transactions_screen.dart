@@ -68,7 +68,12 @@ class _TransactionsScreenState extends State<TransactionsScreen>
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(isWide ? 24 : 16, 16, isWide ? 24 : 16, 8),
+          padding: EdgeInsets.fromLTRB(
+            isWide ? AxisSpace.xl : AxisSpace.lg,
+            AxisSpace.lg,
+            isWide ? AxisSpace.xl : AxisSpace.lg,
+            AxisSpace.sm,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -76,8 +81,8 @@ class _TransactionsScreenState extends State<TransactionsScreen>
                   controller: _tabController,
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
-                  dividerColor: Colors.transparent,
-                  indicatorColor: AxisColors.emerald,
+                  dividerColor: AxisColors.border,
+                  indicatorColor: AxisColors.accent,
                   labelColor: AxisColors.textPrimary,
                   unselectedLabelColor: AxisColors.textMuted,
                   tabs: [
@@ -87,6 +92,7 @@ class _TransactionsScreenState extends State<TransactionsScreen>
                 ),
               ),
               if (isWide) ...[
+                const SizedBox(width: AxisSpace.md),
                 OutlinedButton.icon(
                   onPressed: () => showAdaptiveAxisSheet(
                     context: context,
@@ -96,16 +102,16 @@ class _TransactionsScreenState extends State<TransactionsScreen>
                   icon: const Icon(LucideIcons.layers, size: 15),
                   label: const Text('Categorias'),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AxisSpace.sm),
                 OutlinedButton.icon(
                   onPressed: _openCsvModal,
                   icon: const Icon(LucideIcons.upload, size: 15),
                   label: const Text('Subir CSV'),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AxisSpace.sm),
                 ElevatedButton.icon(
                   onPressed: () => _openAddModal(),
-                  icon: const Icon(LucideIcons.plus, size: 16),
+                  icon: const Icon(LucideIcons.plus, size: 15),
                   label: const Text('Novo Lançamento'),
                 ),
               ],
@@ -114,23 +120,26 @@ class _TransactionsScreenState extends State<TransactionsScreen>
         ),
         if (!isWide)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AxisSpace.lg,
+              vertical: AxisSpace.xs,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: AxisSpace.sm,
+                runSpacing: AxisSpace.sm,
                 children: [
                   ElevatedButton.icon(
                     onPressed: () => _openAddModal(),
                     icon: const Icon(LucideIcons.plus, size: 15),
                     label: const Text('Lançar'),
                   ),
-                  const SizedBox(width: 8),
                   OutlinedButton.icon(
                     onPressed: _openCsvModal,
                     icon: const Icon(LucideIcons.upload, size: 15),
                     label: const Text('CSV'),
                   ),
-                  const SizedBox(width: 8),
                   OutlinedButton.icon(
                     onPressed: () => showAdaptiveAxisSheet(
                       context: context,
@@ -189,12 +198,17 @@ class _TransactionsScreenState extends State<TransactionsScreen>
       }
     }).toList();
 
+    final filteredNet = filtered.fold<double>(
+      0,
+      (s, tx) => s + (tx.type == TransactionType.income ? tx.amount : -tx.amount),
+    );
+
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: AxisSpace.md,
+          runSpacing: AxisSpace.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             SizedBox(
@@ -208,7 +222,7 @@ class _TransactionsScreenState extends State<TransactionsScreen>
               ),
             ),
             SizedBox(
-              width: isWide ? 210 : double.infinity,
+              width: isWide ? 220 : double.infinity,
               child: DropdownButtonFormField<String?>(
                 initialValue: _filterCategoryId,
                 isExpanded: true,
@@ -230,7 +244,7 @@ class _TransactionsScreenState extends State<TransactionsScreen>
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AxisSpace.md),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -244,7 +258,7 @@ class _TransactionsScreenState extends State<TransactionsScreen>
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.lg),
         if (filtered.isEmpty)
           AxisEmptyState(
             icon: LucideIcons.receipt,
@@ -255,125 +269,192 @@ class _TransactionsScreenState extends State<TransactionsScreen>
             onAction: () => _openAddModal(),
           )
         else
-          ...filtered.map((tx) {
-            final cat = c.categoryById(tx.categoryId);
-            final sub = c.subcategoryById(tx.subcategoryId);
-            final acc = c.accountById(tx.accountId);
-            final due = AxisFormat.parseIsoDate(tx.dueDate);
-            final isExp = tx.type == TransactionType.expense;
-
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: AxisCard(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                onTap: () => _openAddModal(editing: tx),
-                child: Row(
-                  children: [
-                    CategoryIconBadge(
-                      iconKey: sub?.iconKey ?? cat?.iconKey ?? 'receipt',
-                      colorHex: cat?.colorHex ?? '#94A3B8',
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                tx.description,
-                                style: const TextStyle(
-                                  color: AxisColors.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14,
-                                ),
-                              ),
-                              if (tx.isInstallment)
-                                AxisStatusPill(
-                                  label:
-                                      '${tx.installmentNumber}/${tx.installmentTotal}',
-                                  color: AxisColors.amber,
-                                ),
-                              if (tx.isRecurring)
-                                const AxisStatusPill(
-                                  label: 'Fixa',
-                                  color: AxisColors.sky,
-                                ),
-                              if (tx.source == 'csv')
-                                const AxisStatusPill(
-                                  label: 'CSV',
-                                  color: AxisColors.teal,
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '${cat?.name ?? "Sem categoria"}${sub != null ? " › ${sub.name}" : ""}'
-                            ' • Venc: ${AxisFormat.dateShort(due)}'
-                            '${acc != null ? " • ${acc.name}" : ""}',
-                            style: const TextStyle(
-                                color: AxisColors.textMuted, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+          AxisCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.lg,
+                    vertical: AxisSpace.md,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AxisSpace.sm,
+                      runSpacing: AxisSpace.xs,
                       children: [
                         Text(
-                          AxisFormat.brl(isExp ? -tx.amount : tx.amount,
-                              showSign: true),
-                          style: TextStyle(
-                            color: isExp ? AxisColors.rose : AxisColors.emerald,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                          '${filtered.length} LANÇAMENTOS',
+                          style: AxisTheme.capsLabel(),
                         ),
-                        const SizedBox(height: 4),
-                        InkWell(
-                          onTap: () => c.toggleTransactionPaid(tx),
-                          borderRadius: BorderRadius.circular(999),
-                          child: AxisStatusPill(
-                            label: tx.isPaid
-                                ? (isExp ? 'Pago' : 'Recebido')
-                                : (tx.isOverdue ? 'Atrasado' : 'A pagar'),
-                            color: tx.isPaid
+                        Text(
+                          'Líquido: ${AxisFormat.brl(filteredNet, showSign: true)}',
+                          style: AxisTheme.mono(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: filteredNet >= 0
                                 ? AxisColors.emerald
-                                : (tx.isOverdue
-                                    ? AxisColors.rose
-                                    : AxisColors.amber),
+                                : AxisColors.rose,
                           ),
                         ),
                       ],
                     ),
-                    IconButton(
-                      onPressed: () async {
-                        await c.deleteTransaction(tx.id);
-                      },
-                      icon: const Icon(LucideIcons.trash2,
-                          size: 16, color: AxisColors.textMuted),
-                      tooltip: 'Excluir',
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            );
-          }),
-        const SizedBox(height: 50),
+                const Divider(height: 1, color: AxisColors.border),
+                for (var i = 0; i < filtered.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AxisColors.border),
+                  _buildTransactionRow(c, filtered[i]),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: AxisSpace.xxl),
       ],
+    );
+  }
+
+  Widget _buildTransactionRow(FinanceController c, TransactionModel tx) {
+    final cat = c.categoryById(tx.categoryId);
+    final sub = c.subcategoryById(tx.subcategoryId);
+    final acc = c.accountById(tx.accountId);
+    final due = AxisFormat.parseIsoDate(tx.dueDate);
+    final isExp = tx.type == TransactionType.expense;
+
+    return InkWell(
+      onTap: () => _openAddModal(editing: tx),
+      borderRadius: BorderRadius.circular(AxisRadius.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AxisSpace.lg,
+          vertical: AxisSpace.md,
+        ),
+        child: Row(
+          children: [
+            CategoryIconBadge(
+              iconKey: sub?.iconKey ?? cat?.iconKey ?? 'receipt',
+              colorHex: cat?.colorHex ?? '#7B8797',
+              size: 32,
+            ),
+            const SizedBox(width: AxisSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: AxisSpace.xs,
+                    runSpacing: AxisSpace.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        tx.description,
+                        style: const TextStyle(
+                          color: AxisColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                      if (tx.isInstallment)
+                        AxisStatusPill(
+                          label:
+                              '${tx.installmentNumber}/${tx.installmentTotal}',
+                          color: AxisColors.amber,
+                        ),
+                      if (tx.isRecurring)
+                        const AxisStatusPill(
+                          label: 'Fixa',
+                          color: AxisColors.slate,
+                        ),
+                      if (tx.source == 'csv')
+                        const AxisStatusPill(
+                          label: 'CSV',
+                          color: AxisColors.accent,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AxisSpace.xs),
+                  Text.rich(
+                    TextSpan(
+                      style: const TextStyle(
+                        color: AxisColors.textMuted,
+                        fontSize: 11.5,
+                      ),
+                      children: [
+                        TextSpan(
+                          text:
+                              '${cat?.name ?? "Sem categoria"}${sub != null ? " › ${sub.name}" : ""}',
+                        ),
+                        const TextSpan(text: '  •  '),
+                        TextSpan(
+                          text: AxisFormat.dateShort(due),
+                          style: AxisTheme.mono(
+                            size: 11,
+                            color: AxisColors.textMuted,
+                          ),
+                        ),
+                        if (acc != null) TextSpan(text: '  •  ${acc.name}'),
+                      ],
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AxisSpace.sm),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  AxisFormat.brl(isExp ? -tx.amount : tx.amount, showSign: true),
+                  style: AxisTheme.mono(
+                    size: 13,
+                    weight: FontWeight.w600,
+                    color: isExp ? AxisColors.rose : AxisColors.emerald,
+                  ),
+                ),
+                const SizedBox(height: AxisSpace.xs),
+                InkWell(
+                  onTap: () => c.toggleTransactionPaid(tx),
+                  borderRadius: BorderRadius.circular(AxisRadius.sm),
+                  child: AxisStatusPill(
+                    label: tx.isPaid
+                        ? (isExp ? 'Pago' : 'Recebido')
+                        : (tx.isOverdue ? 'Atrasado' : 'A pagar'),
+                    color: tx.isPaid
+                        ? AxisColors.emerald
+                        : (tx.isOverdue ? AxisColors.rose : AxisColors.amber),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: AxisSpace.xs),
+            IconButton(
+              onPressed: () async => c.deleteTransaction(tx.id),
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+              padding: EdgeInsets.zero,
+              icon: const Icon(
+                LucideIcons.trash2,
+                size: 15,
+                color: AxisColors.textMuted,
+              ),
+              tooltip: 'Excluir',
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _filterChip(String label, String key) {
     final selected = _filterMode == key;
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: AxisSpace.sm),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,
@@ -386,7 +467,7 @@ class _TransactionsScreenState extends State<TransactionsScreen>
     final groups = c.installmentGroups;
     if (groups.isEmpty) {
       return ListView(
-        padding: EdgeInsets.all(isWide ? 24 : 16),
+        padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
         children: [
           AxisEmptyState(
             icon: LucideIcons.calendar,
@@ -401,9 +482,9 @@ class _TransactionsScreenState extends State<TransactionsScreen>
     }
 
     return ListView.separated(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       itemCount: groups.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => const SizedBox(height: AxisSpace.md),
       itemBuilder: (_, idx) {
         final g = groups[idx];
         final cat = c.categoryById(g.categoryId);
@@ -413,13 +494,14 @@ class _TransactionsScreenState extends State<TransactionsScreen>
             : 'Todas pagas';
 
         return AxisCard(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AxisSpace.lg),
           child: ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            childrenPadding: const EdgeInsets.only(top: 10),
+            childrenPadding: const EdgeInsets.only(top: AxisSpace.sm),
             leading: CategoryIconBadge(
               iconKey: cat?.iconKey ?? 'credit_card',
-              colorHex: cat?.colorHex ?? '#F59E0B',
+              colorHex: cat?.colorHex ?? '#C99A2E',
+              size: 32,
             ),
             title: Row(
               children: [
@@ -429,10 +511,11 @@ class _TransactionsScreenState extends State<TransactionsScreen>
                     style: const TextStyle(
                       color: AxisColors.textPrimary,
                       fontWeight: FontWeight.w600,
-                      fontSize: 15,
+                      fontSize: 14,
                     ),
                   ),
                 ),
+                const SizedBox(width: AxisSpace.sm),
                 AxisStatusPill(
                   label: '${g.paidCount}/${g.totalCount} pagas',
                   color: g.remainingAmount <= 0
@@ -442,31 +525,38 @@ class _TransactionsScreenState extends State<TransactionsScreen>
               ],
             ),
             subtitle: Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: AxisSpace.xs),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Parcela: ${AxisFormat.brl(g.installmentAmount)} • Restante: ${AxisFormat.brl(g.remainingAmount)} • Próx. venc.: $nextDue',
-                    style: const TextStyle(
-                        color: AxisColors.textSecondary, fontSize: 12.5),
+                    'Parcela: ${AxisFormat.brl(g.installmentAmount)} • Restante: ${AxisFormat.brl(g.remainingAmount)} • Próx.: $nextDue',
+                    style: AxisTheme.mono(
+                      size: 11.5,
+                      color: AxisColors.textSecondary,
+                    ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AxisSpace.sm),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AxisRadius.sm),
                     child: LinearProgressIndicator(
                       value: progress,
-                      minHeight: 5,
+                      minHeight: 4,
                       backgroundColor: AxisColors.surface2,
-                      valueColor: const AlwaysStoppedAnimation(AxisColors.amber),
+                      valueColor: AlwaysStoppedAnimation(
+                        g.remainingAmount <= 0
+                            ? AxisColors.emerald
+                            : AxisColors.accent,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: AxisSpace.sm,
                 children: [
                   if (g.remainingAmount > 0)
                     TextButton.icon(
@@ -476,58 +566,71 @@ class _TransactionsScreenState extends State<TransactionsScreen>
                     ),
                   TextButton.icon(
                     onPressed: () => c.deleteInstallmentGroup(g.groupId),
-                    icon: const Icon(LucideIcons.trash2,
-                        size: 15, color: AxisColors.rose),
-                    label: const Text('Excluir parcelamento',
-                        style: TextStyle(color: AxisColors.rose)),
+                    icon: const Icon(
+                      LucideIcons.trash2,
+                      size: 15,
+                      color: AxisColors.rose,
+                    ),
+                    label: const Text(
+                      'Excluir parcelamento',
+                      style: TextStyle(color: AxisColors.rose),
+                    ),
                   ),
                 ],
               ),
-              const Divider(height: 12),
-              ...g.items.map((item) {
-                final due = AxisFormat.parseIsoDate(item.dueDate);
-                return ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  leading: IconButton(
-                    icon: Icon(
-                      item.isPaid
-                          ? LucideIcons.checkCircle2
-                          : LucideIcons.clock,
-                      size: 18,
-                      color: item.isPaid
-                          ? AxisColors.emerald
-                          : (item.isOverdue
-                              ? AxisColors.rose
-                              : AxisColors.amber),
-                    ),
-                    onPressed: () => c.toggleTransactionPaid(item),
-                  ),
-                  title: Text(
-                    'Parcela ${item.installmentNumber}/${item.installmentTotal} — Vencimento ${AxisFormat.dateShort(due)}',
-                    style: TextStyle(
-                      color: item.isPaid
-                          ? AxisColors.textMuted
-                          : AxisColors.textPrimary,
-                      fontSize: 13,
-                      decoration:
-                          item.isPaid ? TextDecoration.lineThrough : null,
-                    ),
-                  ),
-                  trailing: Text(
-                    AxisFormat.brl(item.amount),
-                    style: const TextStyle(
-                      color: AxisColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                );
-              }),
+              const Divider(height: 1, color: AxisColors.border),
+              for (var j = 0; j < g.items.length; j++) ...[
+                if (j > 0) const Divider(height: 1, color: AxisColors.border),
+                _buildInstallmentItemRow(c, g.items[j]),
+              ],
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildInstallmentItemRow(FinanceController c, TransactionModel item) {
+    final due = AxisFormat.parseIsoDate(item.dueDate);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AxisSpace.sm),
+      child: Row(
+        children: [
+          IconButton(
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            padding: EdgeInsets.zero,
+            icon: Icon(
+              item.isPaid ? LucideIcons.checkCircle2 : LucideIcons.clock,
+              size: 16,
+              color: item.isPaid
+                  ? AxisColors.emerald
+                  : (item.isOverdue ? AxisColors.rose : AxisColors.amber),
+            ),
+            onPressed: () => c.toggleTransactionPaid(item),
+          ),
+          const SizedBox(width: AxisSpace.sm),
+          Expanded(
+            child: Text(
+              'Parcela ${item.installmentNumber}/${item.installmentTotal} — ${AxisFormat.dateShort(due)}',
+              style: TextStyle(
+                color: item.isPaid
+                    ? AxisColors.textMuted
+                    : AxisColors.textPrimary,
+                fontSize: 12.5,
+                decoration: item.isPaid ? TextDecoration.lineThrough : null,
+              ),
+            ),
+          ),
+          Text(
+            AxisFormat.brl(item.amount),
+            style: AxisTheme.mono(
+              size: 12.5,
+              weight: FontWeight.w600,
+              color: AxisColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

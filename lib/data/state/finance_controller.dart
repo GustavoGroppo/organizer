@@ -857,7 +857,7 @@ class FinanceController extends ChangeNotifier {
               categoryId: c.suggestedCategoryId,
               subcategoryId: c.suggestedSubcategoryId,
               accountId: accountId,
-              paymentMethod: paymentMethod,
+              paymentMethod: c.suggestedPaymentMethod ?? paymentMethod,
               source: 'csv',
               externalHash: c.externalHash,
               updatedAt: nowIso,

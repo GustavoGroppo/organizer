@@ -48,94 +48,111 @@ class _CategoryManagerDialogState extends State<CategoryManagerDialog> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<TransactionType>(
-                          value: type,
+                          initialValue: type,
+                          isExpanded: true,
                           decoration: const InputDecoration(labelText: 'Tipo'),
                           items: const [
                             DropdownMenuItem(
-                                value: TransactionType.expense,
-                                child: Text('Despesa')),
+                              value: TransactionType.expense,
+                              child: Text('Despesa'),
+                            ),
                             DropdownMenuItem(
-                                value: TransactionType.income,
-                                child: Text('Receita')),
+                              value: TransactionType.income,
+                              child: Text('Receita'),
+                            ),
                           ],
-                          onChanged: (v) =>
-                              setLocal(() => type = v ?? TransactionType.expense),
+                          onChanged: (v) => setLocal(
+                              () => type = v ?? TransactionType.expense),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AxisSpace.md),
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: group,
-                          decoration: const InputDecoration(labelText: 'Grupo 50/30/20'),
+                          initialValue: group,
+                          isExpanded: true,
+                          decoration:
+                              const InputDecoration(labelText: 'Grupo 50/30/20'),
                           items: const [
-                            DropdownMenuItem(value: 'needs', child: Text('Necessidades (50%)')),
-                            DropdownMenuItem(value: 'wants', child: Text('Desejos (30%)')),
-                            DropdownMenuItem(value: 'debt', child: Text('Dívidas / Parcelas')),
-                            DropdownMenuItem(value: 'savings', child: Text('Reserva / Invest.')),
+                            DropdownMenuItem(
+                              value: 'needs',
+                              child: Text('Necessidades (50%)'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'wants',
+                              child: Text('Desejos (30%)'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'debt',
+                              child: Text('Dívidas / Parcelas'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'savings',
+                              child: Text('Reserva / Invest.'),
+                            ),
                           ],
                           onChanged: (v) => setLocal(() => group = v ?? 'wants'),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  const Text('Cor',
-                      style: TextStyle(fontSize: 12.5, color: AxisColors.textSecondary)),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AxisSpace.md),
+                  Text('COR', style: AxisTheme.capsLabel()),
+                  const SizedBox(height: AxisSpace.sm),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: AxisSpace.sm,
+                    runSpacing: AxisSpace.sm,
                     children: AxisColors.categoryPaletteHex.map((hex) {
                       final color = AxisColors.fromHex(hex);
                       final sel = hex == colorHex;
                       return InkWell(
                         onTap: () => setLocal(() => colorHex = hex),
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(AxisRadius.sm),
                         child: Container(
-                          width: 28,
-                          height: 28,
+                          width: 26,
+                          height: 26,
                           decoration: BoxDecoration(
                             color: color,
-                            shape: BoxShape.circle,
+                            borderRadius: BorderRadius.circular(AxisRadius.sm),
                             border: Border.all(
-                              color: sel ? Colors.white : Colors.transparent,
-                              width: 2.5,
+                              color: sel
+                                  ? AxisColors.textPrimary
+                                  : Colors.transparent,
+                              width: 2,
                             ),
                           ),
                         ),
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 14),
-                  const Text('Ícone',
-                      style: TextStyle(fontSize: 12.5, color: AxisColors.textSecondary)),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AxisSpace.md),
+                  Text('ÍCONE', style: AxisTheme.capsLabel()),
+                  const SizedBox(height: AxisSpace.sm),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                    spacing: AxisSpace.sm,
+                    runSpacing: AxisSpace.sm,
                     children: AxisIcons.categoryIcons.map((opt) {
                       final sel = opt.key == iconKey;
                       final activeColor = AxisColors.fromHex(colorHex);
                       return InkWell(
                         onTap: () => setLocal(() => iconKey = opt.key),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AxisRadius.md),
                         child: Tooltip(
                           message: opt.label,
                           child: Container(
-                            width: 38,
-                            height: 38,
+                            width: 36,
+                            height: 36,
                             decoration: BoxDecoration(
                               color: sel
-                                  ? activeColor.withValues(alpha: 0.18)
+                                  ? activeColor.withValues(alpha: 0.16)
                                   : AxisColors.surface2,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(AxisRadius.md),
                               border: Border.all(
                                 color: sel ? activeColor : AxisColors.border,
                               ),
                             ),
                             child: Icon(
                               opt.icon,
-                              size: 17,
+                              size: 16,
                               color: sel ? activeColor : AxisColors.textSecondary,
                             ),
                           ),
@@ -199,7 +216,8 @@ class _CategoryManagerDialogState extends State<CategoryManagerDialog> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(existing == null ? 'Nova Subcategoria' : 'Editar Subcategoria'),
+          title:
+              Text(existing == null ? 'Nova Subcategoria' : 'Editar Subcategoria'),
           content: SizedBox(
             width: 400,
             child: SingleChildScrollView(
@@ -209,31 +227,37 @@ class _CategoryManagerDialogState extends State<CategoryManagerDialog> {
                 children: [
                   TextField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(labelText: 'Nome da subcategoria'),
+                    decoration: const InputDecoration(
+                        labelText: 'Nome da subcategoria'),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AxisSpace.md),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                    spacing: AxisSpace.sm,
+                    runSpacing: AxisSpace.sm,
                     children: AxisIcons.categoryIcons.map((opt) {
                       final sel = opt.key == iconKey;
                       return InkWell(
                         onTap: () => setLocal(() => iconKey = opt.key),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AxisRadius.md),
                         child: Container(
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
-                            color: sel ? AxisColors.emeraldSoft : AxisColors.surface2,
-                            borderRadius: BorderRadius.circular(8),
+                            color: sel
+                                ? AxisColors.accentSoft
+                                : AxisColors.surface2,
+                            borderRadius: BorderRadius.circular(AxisRadius.md),
                             border: Border.all(
-                              color: sel ? AxisColors.emerald : AxisColors.border,
+                              color:
+                                  sel ? AxisColors.accent : AxisColors.border,
                             ),
                           ),
                           child: Icon(
                             opt.icon,
                             size: 16,
-                            color: sel ? AxisColors.emerald : AxisColors.textSecondary,
+                            color: sel
+                                ? AxisColors.accent
+                                : AxisColors.textSecondary,
                           ),
                         ),
                       );
@@ -283,165 +307,212 @@ class _CategoryManagerDialogState extends State<CategoryManagerDialog> {
   @override
   Widget build(BuildContext context) {
     final cats = widget.controller.categories;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 680),
+      child: Padding(
+        padding: const EdgeInsets.all(AxisSpace.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Categorias & Subcategorias',
+                        style: TextStyle(
+                          color: AxisColors.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Personalize ícones, cores e subníveis para seus relatórios',
+                        style:
+                            TextStyle(color: AxisColors.textMuted, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AxisSpace.sm),
+                ElevatedButton.icon(
+                  onPressed: () => _openCategoryForm(),
+                  icon: const Icon(LucideIcons.plus, size: 15),
+                  label: const Text('Categoria'),
+                ),
+                const SizedBox(width: AxisSpace.xs),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  constraints:
+                      const BoxConstraints(minWidth: 32, minHeight: 32),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(LucideIcons.x, size: 18),
+                ),
+              ],
+            ),
+            const SizedBox(height: AxisSpace.md),
+            Flexible(
+              child: SingleChildScrollView(
+                child: AxisCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var idx = 0; idx < cats.length; idx++) ...[
+                        if (idx > 0)
+                          const Divider(height: 1, color: AxisColors.border),
+                        _buildCategoryRow(cats, cats[idx]),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryRow(List<CategoryModel> cats, CategoryModel cat) {
+    final subs = widget.controller.subcategoriesFor(cat.id);
+    final expanded = _expandedCatId == cat.id;
+    final sameTypeCount = cats.where((c) => c.type == cat.type).length;
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AxisSpace.md),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Categorias & Subcategorias',
-                      style: TextStyle(
-                        color: AxisColors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+              CategoryIconBadge(
+                iconKey: cat.iconKey,
+                colorHex: cat.colorHex,
+                size: 32,
+              ),
+              const SizedBox(width: AxisSpace.sm),
+              Expanded(
+                child: InkWell(
+                  onTap: () => setState(() {
+                    _expandedCatId = expanded ? null : cat.id;
+                  }),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        cat.name,
+                        style: const TextStyle(
+                          color: AxisColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13.5,
+                        ),
                       ),
-                    ),
-                    Text(
-                      'Personalize ícones, cores e subníveis para seus relatórios',
-                      style: TextStyle(color: AxisColors.textMuted, fontSize: 12),
-                    ),
-                  ],
+                      Text(
+                        '${cat.type == TransactionType.income ? "Receita" : "Despesa"} • ${subs.length} sub',
+                        style: AxisTheme.mono(
+                          size: 11.5,
+                          color: AxisColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              ElevatedButton.icon(
-                onPressed: () => _openCategoryForm(),
-                icon: const Icon(LucideIcons.plus, size: 15),
-                label: const Text('Categoria'),
+              TextButton.icon(
+                onPressed: () async {
+                  await _openSubcategoryForm(cat.id);
+                  if (mounted) {
+                    setState(() => _expandedCatId = cat.id);
+                  }
+                },
+                style: TextButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AxisSpace.sm,
+                    vertical: AxisSpace.xs,
+                  ),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: const Icon(LucideIcons.plus, size: 13.5),
+                label: const Text('Sub'),
               ),
-              const SizedBox(width: 6),
               IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(LucideIcons.x, size: 18),
+                onPressed: () => _openCategoryForm(existing: cat),
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                padding: EdgeInsets.zero,
+                icon: const Icon(LucideIcons.pencil, size: 14.5),
+                tooltip: 'Editar categoria',
+              ),
+              if (sameTypeCount > 1)
+                IconButton(
+                  onPressed: () async {
+                    for (final s in subs) {
+                      await widget.controller.deleteSubcategory(s.id);
+                    }
+                    await widget.controller.deleteCategory(cat.id);
+                    if (mounted) setState(() {});
+                  },
+                  constraints:
+                      const BoxConstraints(minWidth: 28, minHeight: 28),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(
+                    LucideIcons.trash2,
+                    size: 14.5,
+                    color: AxisColors.rose,
+                  ),
+                  tooltip: 'Excluir categoria',
+                ),
+              IconButton(
+                onPressed: () => setState(() {
+                  _expandedCatId = expanded ? null : cat.id;
+                }),
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                padding: EdgeInsets.zero,
+                icon: Icon(
+                  expanded
+                      ? LucideIcons.chevronLeft
+                      : LucideIcons.chevronRight,
+                  size: 15.5,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-            Expanded(
-              child: ListView.separated(
-                itemCount: cats.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (_, idx) {
-                  final cat = cats[idx];
-                  final subs = widget.controller.subcategoriesFor(cat.id);
-                  final expanded = _expandedCatId == cat.id;
-                  final sameTypeCount = cats.where((c) => c.type == cat.type).length;
-                  return AxisCard(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            CategoryIconBadge(
-                              iconKey: cat.iconKey,
-                              colorHex: cat.colorHex,
-                              size: 34,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: InkWell(
-                                onTap: () => setState(() {
-                                  _expandedCatId = expanded ? null : cat.id;
-                                }),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      cat.name,
-                                      style: const TextStyle(
-                                        color: AxisColors.textPrimary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${cat.type == TransactionType.income ? "Receita" : "Despesa"} • ${subs.length} subcategorias',
-                                      style: const TextStyle(
-                                          color: AxisColors.textMuted, fontSize: 12),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            TextButton.icon(
-                              onPressed: () async {
-                                await _openSubcategoryForm(cat.id);
-                                if (mounted) {
-                                  setState(() => _expandedCatId = cat.id);
-                                }
-                              },
-                              icon: const Icon(LucideIcons.plus, size: 14),
-                              label: const Text('Sub'),
-                            ),
-                            IconButton(
-                              onPressed: () => _openCategoryForm(existing: cat),
-                              icon: const Icon(LucideIcons.pencil, size: 15),
-                              tooltip: 'Editar categoria',
-                            ),
-                            if (sameTypeCount > 1)
-                              IconButton(
-                                onPressed: () async {
-                                  for (final s in subs) {
-                                    await widget.controller.deleteSubcategory(s.id);
-                                  }
-                                  await widget.controller.deleteCategory(cat.id);
-                                  if (mounted) setState(() {});
-                                },
-                                icon: const Icon(LucideIcons.trash2,
-                                    size: 15, color: AxisColors.rose),
-                                tooltip: 'Excluir categoria',
-                              ),
-                            IconButton(
-                              onPressed: () => setState(() {
-                                _expandedCatId = expanded ? null : cat.id;
-                              }),
-                              icon: Icon(
-                                expanded
-                                    ? LucideIcons.chevronLeft
-                                    : LucideIcons.chevronRight,
-                                size: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (expanded) ...[
-                          const Divider(height: 18),
-                          if (subs.isEmpty)
-                            const Text(
-                              'Nenhuma subcategoria ainda. Clique em "+ Sub" acima.',
-                              style: TextStyle(
-                                  color: AxisColors.textMuted, fontSize: 12),
-                            )
-                          else
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: subs
-                                  .map(
-                                    (s) => Chip(
-                                      avatar: Icon(AxisIcons.resolve(s.iconKey),
-                                          size: 14),
-                                      label: Text(s.name),
-                                      onDeleted: () async {
-                                        await widget.controller
-                                            .deleteSubcategory(s.id);
-                                        if (mounted) setState(() {});
-                                      },
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-                        ],
-                      ],
-                    ),
-                  );
-                },
-              ),
+          if (expanded) ...[
+            const Divider(
+              height: AxisSpace.lg,
+              color: AxisColors.border,
             ),
+            if (subs.isEmpty)
+              const Text(
+                'Nenhuma subcategoria ainda. Clique em "+ Sub" acima.',
+                style: TextStyle(
+                  color: AxisColors.textMuted,
+                  fontSize: 12,
+                ),
+              )
+            else
+              Wrap(
+                spacing: AxisSpace.sm,
+                runSpacing: AxisSpace.sm,
+                children: subs
+                    .map(
+                      (s) => Chip(
+                        avatar: Icon(
+                          AxisIcons.resolve(s.iconKey),
+                          size: 14,
+                        ),
+                        label: Text(s.name),
+                        onDeleted: () async {
+                          await widget.controller.deleteSubcategory(s.id);
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                    )
+                    .toList(),
+              ),
+          ],
         ],
       ),
     );

@@ -68,7 +68,7 @@ class _AppShellState extends State<AppShell> {
     );
     if (count != null && count > 0 && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$count lançamentos importados via CSV!')),
+        SnackBar(content: Text('$count lançamentos importados via CSV.')),
       );
     }
   }
@@ -84,26 +84,26 @@ class _AppShellState extends State<AppShell> {
       useSafeArea: true,
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AxisSpace.md),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AxisSpace.sm,
+                  vertical: AxisSpace.xs,
+                ),
                 child: Text(
-                  'Módulos & Ferramentas',
-                  style: TextStyle(
-                    color: AxisColors.textPrimary,
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  'MÓDULOS',
+                  style: AxisTheme.capsLabel(),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AxisSpace.xs),
               ListTile(
                 dense: true,
-                leading: const Icon(LucideIcons.briefcase, color: AxisColors.emerald),
+                leading: const Icon(LucideIcons.briefcase,
+                    size: 18, color: AxisColors.textSecondary),
                 title: const Text('Folha CLT, 13º & Férias'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -112,7 +112,8 @@ class _AppShellState extends State<AppShell> {
               ),
               ListTile(
                 dense: true,
-                leading: const Icon(LucideIcons.piggyBank, color: AxisColors.teal),
+                leading: const Icon(LucideIcons.piggyBank,
+                    size: 18, color: AxisColors.textSecondary),
                 title: const Text('Investimentos & Caixinhas'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -121,7 +122,8 @@ class _AppShellState extends State<AppShell> {
               ),
               ListTile(
                 dense: true,
-                leading: const Icon(LucideIcons.bot, color: AxisColors.neonBlue),
+                leading: const Icon(LucideIcons.bot,
+                    size: 18, color: AxisColors.textSecondary),
                 title: const Text('Consultor IA Financeiro'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -130,7 +132,8 @@ class _AppShellState extends State<AppShell> {
               ),
               ListTile(
                 dense: true,
-                leading: const Icon(LucideIcons.upload, color: AxisColors.amber),
+                leading: const Icon(LucideIcons.upload,
+                    size: 18, color: AxisColors.textSecondary),
                 title: const Text('Importar Extrato / Fatura CSV'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -139,7 +142,8 @@ class _AppShellState extends State<AppShell> {
               ),
               ListTile(
                 dense: true,
-                leading: const Icon(LucideIcons.bookOpen, color: AxisColors.neonBlue),
+                leading: const Icon(LucideIcons.bookOpen,
+                    size: 18, color: AxisColors.textSecondary),
                 title: const Text('Manual de Uso Completo'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -148,7 +152,8 @@ class _AppShellState extends State<AppShell> {
               ),
               ListTile(
                 dense: true,
-                leading: const Icon(LucideIcons.settings, color: AxisColors.textSecondary),
+                leading: const Icon(LucideIcons.settings,
+                    size: 18, color: AxisColors.textSecondary),
                 title: const Text('Configurações, Limpeza & Nuvem'),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -245,10 +250,15 @@ class _AppShellState extends State<AppShell> {
                   ? null
                   : FloatingActionButton(
                       onPressed: _openQuickAdd,
-                      backgroundColor: AxisColors.neonBlueGlow,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AxisColors.accent,
+                      foregroundColor: const Color(0xFF0A1014),
+                      elevation: 0,
+                      highlightElevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AxisRadius.lg),
+                      ),
                       tooltip: 'Novo lançamento',
-                      child: const Icon(LucideIcons.plus),
+                      child: const Icon(LucideIcons.plus, size: 20),
                     ),
               bottomNavigationBar: isDesktop ? null : _buildMobileBottomBar(),
             ),
@@ -260,7 +270,7 @@ class _AppShellState extends State<AppShell> {
 
   Widget _buildDesktopSidebar(FinanceController c) {
     return Container(
-      width: 244,
+      width: 232,
       decoration: const BoxDecoration(
         color: AxisColors.bgRail,
         border: Border(right: BorderSide(color: AxisColors.border, width: 1)),
@@ -270,55 +280,46 @@ class _AppShellState extends State<AppShell> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+              padding: const EdgeInsets.fromLTRB(
+                AxisSpace.lg,
+                AxisSpace.lg,
+                AxisSpace.lg,
+                AxisSpace.md,
+              ),
               child: Row(
                 children: [
                   Container(
-                    width: 34,
-                    height: 34,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [AxisColors.neonBlue, AxisColors.neonBlueGlow],
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AxisColors.neonBlue.withValues(alpha: 0.28),
-                          blurRadius: 10,
-                        ),
-                      ],
+                      color: AxisColors.surface2,
+                      borderRadius: BorderRadius.circular(AxisRadius.md),
+                      border: Border.all(color: AxisColors.borderStrong, width: 1),
                     ),
                     child: const Icon(
                       LucideIcons.trendingUp,
-                      size: 18,
-                      color: Colors.white,
+                      size: 15,
+                      color: AxisColors.accent,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  const Expanded(
+                  const SizedBox(width: AxisSpace.sm),
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           'Áxis Finance',
                           style: TextStyle(
                             color: AxisColors.textPrimary,
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
                             letterSpacing: -0.2,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'GESTÃO FINANCEIRA',
-                          style: TextStyle(
-                            color: AxisColors.neonBlue,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.85,
-                          ),
+                          'FINANÇAS PESSOAIS',
+                          style: AxisTheme.capsLabel(size: 9.5),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -328,50 +329,62 @@ class _AppShellState extends State<AppShell> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AxisSpace.md,
+                vertical: AxisSpace.xs,
+              ),
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _openQuickAdd,
-                  icon: const Icon(LucideIcons.plus, size: 16),
+                  icon: const Icon(LucideIcons.plus, size: 15),
                   label: const Text('Lançar (Ctrl+N)'),
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AxisSpace.sm),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AxisSpace.sm,
+                  vertical: AxisSpace.xs,
+                ),
                 children: _items.map((item) {
                   final selected = item.index == _selectedIndex;
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
+                    padding: const EdgeInsets.only(bottom: 2),
                     child: InkWell(
                       onTap: () => _navigateTo(item.index),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AxisRadius.md),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                        height: 38,
                         decoration: BoxDecoration(
                           color: selected
-                              ? AxisColors.neonBlueSoft
+                              ? AxisColors.accentSoft
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                          border: selected
-                              ? Border.all(
-                                  color: AxisColors.neonBlueBorder, width: 0.9)
-                              : null,
+                          borderRadius: BorderRadius.circular(AxisRadius.md),
                         ),
                         child: Row(
                           children: [
+                            Container(
+                              width: 2.5,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? AxisColors.accent
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(AxisRadius.sm),
+                              ),
+                            ),
+                            const SizedBox(width: AxisSpace.md),
                             Icon(
                               item.icon,
-                              size: 17,
+                              size: 18,
                               color: selected
-                                  ? AxisColors.neonBlue
-                                  : AxisColors.textSecondary,
+                                  ? AxisColors.accent
+                                  : AxisColors.textMuted,
                             ),
-                            const SizedBox(width: 11),
+                            const SizedBox(width: AxisSpace.md),
                             Expanded(
                               child: Text(
                                 item.label,
@@ -379,7 +392,7 @@ class _AppShellState extends State<AppShell> {
                                   color: selected
                                       ? AxisColors.textPrimary
                                       : AxisColors.textSecondary,
-                                  fontSize: 13.5,
+                                  fontSize: 13,
                                   fontWeight: selected
                                       ? FontWeight.w600
                                       : FontWeight.w500,
@@ -395,12 +408,15 @@ class _AppShellState extends State<AppShell> {
                 }).toList(),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(14),
+            Container(
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AxisColors.border, width: 1)),
+              ),
+              padding: const EdgeInsets.all(AxisSpace.md),
               child: OutlinedButton.icon(
                 onPressed: _openCsvImport,
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(40),
+                  minimumSize: const Size.fromHeight(38),
                 ),
                 icon: const Icon(LucideIcons.upload, size: 15),
                 label: const Text('Subir CSV'),
@@ -419,7 +435,9 @@ class _AppShellState extends State<AppShell> {
   ) {
     return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: isDesktop ? 24 : 14, vertical: 10),
+        horizontal: isDesktop ? AxisSpace.xl : AxisSpace.md,
+        vertical: AxisSpace.sm,
+      ),
       decoration: const BoxDecoration(
         color: AxisColors.bgCanvas,
         border: Border(bottom: BorderSide(color: AxisColors.border, width: 1)),
@@ -433,46 +451,50 @@ class _AppShellState extends State<AppShell> {
                 currentItem.label,
                 style: const TextStyle(
                   color: AxisColors.textPrimary,
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: -0.2,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             MonthSelectorBar(controller: c),
-            const SizedBox(width: 6),
+            const SizedBox(width: AxisSpace.sm),
             IconButton(
               onPressed: _openManual,
               tooltip: 'Manual de Uso',
-              icon: const Icon(LucideIcons.bookOpen, size: 16),
+              icon: const Icon(LucideIcons.bookOpen, size: 17),
               style: IconButton.styleFrom(
-                foregroundColor: AxisColors.textSecondary,
-                backgroundColor: AxisColors.surface1,
-                side: const BorderSide(color: AxisColors.border),
+                foregroundColor: _selectedIndex == 8
+                    ? AxisColors.accent
+                    : AxisColors.textSecondary,
+                backgroundColor: AxisColors.surface2,
+                minimumSize: const Size(36, 36),
+                side: const BorderSide(color: AxisColors.border, width: 1),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AxisRadius.md),
                 ),
               ),
             ),
             if (c.hasAppPin) ...[
-              const SizedBox(width: 6),
+              const SizedBox(width: AxisSpace.xs),
               IconButton(
                 onPressed: c.lockApp,
                 tooltip: 'Bloquear tela (PIN)',
                 icon: const Icon(LucideIcons.lock, size: 16),
                 style: IconButton.styleFrom(
                   foregroundColor: AxisColors.textSecondary,
-                  backgroundColor: AxisColors.surface1,
-                  side: const BorderSide(color: AxisColors.border),
+                  backgroundColor: AxisColors.surface2,
+                  minimumSize: const Size(36, 36),
+                  side: const BorderSide(color: AxisColors.border, width: 1),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AxisRadius.md),
                   ),
                 ),
               ),
             ],
-            const SizedBox(width: 8),
-            if (isDesktop)
+            if (isDesktop) ...[
+              const SizedBox(width: AxisSpace.sm),
               SyncStatusBadge(
                 controller: c,
                 onTap: () {
@@ -483,6 +505,7 @@ class _AppShellState extends State<AppShell> {
                   }
                 },
               ),
+            ],
           ],
         ),
       ),
@@ -490,7 +513,6 @@ class _AppShellState extends State<AppShell> {
   }
 
   Widget _buildMobileBottomBar() {
-    // Mapeia os 4 principais + "Mais"
     final barIdx = switch (_selectedIndex) {
       0 => 0,
       1 => 1,
@@ -505,7 +527,7 @@ class _AppShellState extends State<AppShell> {
       ),
       child: NavigationBar(
         selectedIndex: barIdx,
-        height: 64,
+        height: 60,
         onDestinationSelected: (dest) {
           switch (dest) {
             case 0:
@@ -527,23 +549,23 @@ class _AppShellState extends State<AppShell> {
         },
         destinations: const [
           NavigationDestination(
-            icon: Icon(LucideIcons.layoutDashboard),
+            icon: Icon(LucideIcons.layoutDashboard, size: 19),
             label: 'Início',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.receipt),
+            icon: Icon(LucideIcons.receipt, size: 19),
             label: 'Gastos',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.target),
+            icon: Icon(LucideIcons.target, size: 19),
             label: 'Orçamento',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.shieldAlert),
+            icon: Icon(LucideIcons.shieldAlert, size: 19),
             label: 'Dívidas',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.menu),
+            icon: Icon(LucideIcons.menu, size: 19),
             label: 'Mais',
           ),
         ],
@@ -585,51 +607,57 @@ class _PinLockScreenState extends State<_PinLockScreen> {
       backgroundColor: AxisColors.bgCanvas,
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AxisSpace.xl),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
             child: AxisCard(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(AxisSpace.xl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: AxisColors.emeraldSoft,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: AxisColors.emerald.withValues(alpha: 0.35)),
-                    ),
-                    child: const Icon(LucideIcons.lock,
-                        color: AxisColors.emerald, size: 22),
+                  Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AxisColors.surface2,
+                          borderRadius: BorderRadius.circular(AxisRadius.md),
+                          border:
+                              Border.all(color: AxisColors.borderStrong, width: 1),
+                        ),
+                        child: const Icon(LucideIcons.lock,
+                            color: AxisColors.accent, size: 18),
+                      ),
+                      const SizedBox(width: AxisSpace.md),
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Áxis Finance',
+                            style: TextStyle(
+                              color: AxisColors.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            'Sessão bloqueada por PIN',
+                            style: TextStyle(
+                              color: AxisColors.textMuted,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Áxis Finance',
-                    style: TextStyle(
-                      color: AxisColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Digite seu PIN para desbloquear',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: AxisColors.textSecondary,
-                      fontSize: 12.5,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: AxisSpace.lg),
                   TextField(
                     controller: _pinCtrl,
                     obscureText: _obscure,
                     autofocus: true,
-                    textAlign: TextAlign.center,
                     keyboardType: TextInputType.visiblePassword,
                     onSubmitted: (_) => _tryUnlock(),
                     onChanged: (_) {
@@ -648,14 +676,11 @@ class _PinLockScreenState extends State<_PinLockScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: _tryUnlock,
-                      icon: const Icon(LucideIcons.key, size: 16),
-                      label: const Text('Desbloquear'),
-                    ),
+                  const SizedBox(height: AxisSpace.md),
+                  ElevatedButton.icon(
+                    onPressed: _tryUnlock,
+                    icon: const Icon(LucideIcons.key, size: 15),
+                    label: const Text('Desbloquear'),
                   ),
                 ],
               ),

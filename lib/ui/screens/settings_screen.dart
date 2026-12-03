@@ -153,27 +153,29 @@ create extension if not exists "pgcrypto";
                   'Protege a abertura casual no navegador ou PC compartilhado. Escolha de 4 a 12 caracteres.',
                   style: TextStyle(color: AxisColors.textSecondary, fontSize: 12.5),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AxisSpace.md),
                 TextField(
                   controller: pinCtrl,
                   obscureText: true,
+                  style: AxisTheme.mono(size: 13),
                   keyboardType: TextInputType.visiblePassword,
                   decoration: const InputDecoration(
                     labelText: 'Novo PIN',
                     hintText: 'Ex: 4829',
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AxisSpace.md),
                 TextField(
                   controller: confirmCtrl,
                   obscureText: true,
+                  style: AxisTheme.mono(size: 13),
                   keyboardType: TextInputType.visiblePassword,
                   decoration: const InputDecoration(
                     labelText: 'Confirmar PIN',
                   ),
                 ),
                 if (errorMsg != null) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AxisSpace.sm),
                   Text(
                     errorMsg!,
                     style: const TextStyle(color: AxisColors.rose, fontSize: 12),
@@ -203,7 +205,8 @@ create extension if not exists "pgcrypto";
                 if (ctx.mounted) Navigator.of(ctx).pop();
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('PIN de acesso salvo neste dispositivo!')),
+                    const SnackBar(
+                        content: Text('PIN de acesso salvo neste dispositivo!')),
                   );
                 }
               },
@@ -222,30 +225,32 @@ create extension if not exists "pgcrypto";
     final sb = c.supabaseConfig;
 
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         const AxisSectionHeader(
           title: 'Sincronização em Nuvem & Configurações',
           subtitle:
               'Mantenha PC do trabalho, PC de casa e Celular Android sincronizados em tempo real',
         ),
-        const SizedBox(height: 16),
-
-        // Card Supabase Cloud Sync
+        const SizedBox(height: AxisSpace.lg),
         AxisCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(LucideIcons.cloud, color: AxisColors.emerald, size: 18),
-                  const SizedBox(width: 8),
+                  const Icon(
+                    LucideIcons.cloud,
+                    color: AxisColors.accent,
+                    size: 18,
+                  ),
+                  const SizedBox(width: AxisSpace.sm),
                   const Expanded(
                     child: Text(
                       'Sincronização Multi-aparelho (Supabase Free)',
                       style: TextStyle(
                         color: AxisColors.textPrimary,
-                        fontSize: 15.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -258,19 +263,22 @@ create extension if not exists "pgcrypto";
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AxisSpace.sm),
               const Text(
                 '1) Crie um projeto grátis no Supabase • 2) Rode o script SQL (docs/supabase_schema.sql) • 3) Entre com seu e-mail e senha nos 3 aparelhos.',
-                style: TextStyle(color: AxisColors.textSecondary, fontSize: 12.5),
+                style: TextStyle(
+                  color: AxisColors.textSecondary,
+                  fontSize: 12.5,
+                ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
               if (sb.isAuthenticated) ...[
                 AxisCard(
                   backgroundColor: AxisColors.surface2,
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(AxisSpace.md),
                   child: Wrap(
-                    spacing: 12,
-                    runSpacing: 10,
+                    spacing: AxisSpace.md,
+                    runSpacing: AxisSpace.md,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     alignment: WrapAlignment.spaceBetween,
                     children: [
@@ -280,33 +288,45 @@ create extension if not exists "pgcrypto";
                           Text(
                             'Conta conectada: ${sb.email}',
                             style: const TextStyle(
-                                color: AxisColors.textPrimary,
-                                fontWeight: FontWeight.w600),
+                              color: AxisColors.textPrimary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
                           ),
+                          const SizedBox(height: 2),
                           Text(
                             c.lastSyncStatus ??
                                 (sb.lastSyncedAt != null
                                     ? 'Última sincronização: ${sb.lastSyncedAt}'
                                     : 'Pronto para sincronizar'),
-                            style: const TextStyle(
-                                color: AxisColors.textMuted, fontSize: 12),
+                            style: AxisTheme.mono(
+                              size: 11.5,
+                              color: AxisColors.textMuted,
+                            ),
                           ),
                           if (c.syncError != null)
-                            Text(
-                              c.syncError!,
-                              style: const TextStyle(
-                                  color: AxisColors.rose, fontSize: 12),
+                            Padding(
+                              padding: const EdgeInsets.only(top: AxisSpace.xs),
+                              child: Text(
+                                c.syncError!,
+                                style: const TextStyle(
+                                  color: AxisColors.rose,
+                                  fontSize: 12,
+                                ),
+                              ),
                             ),
                         ],
                       ),
                       Wrap(
-                        spacing: 8,
+                        spacing: AxisSpace.sm,
+                        runSpacing: AxisSpace.sm,
                         children: [
                           ElevatedButton.icon(
                             onPressed: c.isSyncing ? null : () => c.syncNow(),
                             icon: const Icon(LucideIcons.refreshCw, size: 15),
-                            label: Text(
-                                c.isSyncing ? 'Sincronizando...' : 'Sincronizar Agora'),
+                            label: Text(c.isSyncing
+                                ? 'Sincronizando...'
+                                : 'Sincronizar Agora'),
                           ),
                           OutlinedButton(
                             onPressed: c.disconnectSupabase,
@@ -318,56 +338,77 @@ create extension if not exists "pgcrypto";
                   ),
                 ),
               ] else ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _sbUrlCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Supabase Project URL',
-                          hintText: 'https://xxxx.supabase.co',
-                        ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final urlField = TextField(
+                      controller: _sbUrlCtrl,
+                      style: AxisTheme.mono(size: 12.5),
+                      decoration: const InputDecoration(
+                        labelText: 'Supabase Project URL',
+                        hintText: 'https://xxxx.supabase.co',
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: _sbKeyCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Supabase Anon Key',
-                        ),
+                    );
+                    final keyField = TextField(
+                      controller: _sbKeyCtrl,
+                      style: AxisTheme.mono(size: 12.5),
+                      decoration: const InputDecoration(
+                        labelText: 'Supabase Anon Key',
                       ),
-                    ),
-                  ],
+                    );
+                    final emailField = TextField(
+                      controller: _sbEmailCtrl,
+                      decoration:
+                          const InputDecoration(labelText: 'Seu E-mail'),
+                    );
+                    final passField = TextField(
+                      controller: _sbPassCtrl,
+                      obscureText: true,
+                      decoration: const InputDecoration(labelText: 'Senha'),
+                    );
+                    if (constraints.maxWidth >= 520) {
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: urlField),
+                              const SizedBox(width: AxisSpace.md),
+                              Expanded(child: keyField),
+                            ],
+                          ),
+                          const SizedBox(height: AxisSpace.md),
+                          Row(
+                            children: [
+                              Expanded(child: emailField),
+                              const SizedBox(width: AxisSpace.md),
+                              Expanded(child: passField),
+                            ],
+                          ),
+                        ],
+                      );
+                    }
+                    return Column(
+                      children: [
+                        urlField,
+                        const SizedBox(height: AxisSpace.md),
+                        keyField,
+                        const SizedBox(height: AxisSpace.md),
+                        emailField,
+                        const SizedBox(height: AxisSpace.md),
+                        passField,
+                      ],
+                    );
+                  },
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _sbEmailCtrl,
-                        decoration: const InputDecoration(labelText: 'Seu E-mail'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: _sbPassCtrl,
-                        obscureText: true,
-                        decoration: const InputDecoration(labelText: 'Senha'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AxisSpace.md),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: AxisSpace.sm,
+                  runSpacing: AxisSpace.sm,
                   children: [
                     ElevatedButton.icon(
                       onPressed: _authBusy ? null : () => _authAction(false),
                       icon: const Icon(LucideIcons.cloud, size: 15),
-                      label: Text(_authBusy ? 'Conectando...' : 'Entrar e Sincronizar'),
+                      label: Text(
+                          _authBusy ? 'Conectando...' : 'Entrar e Sincronizar'),
                     ),
                     OutlinedButton(
                       onPressed: _authBusy ? null : () => _authAction(true),
@@ -395,36 +436,38 @@ create extension if not exists "pgcrypto";
             ],
           ),
         ),
-        const SizedBox(height: 16),
-
-        // Card Segurança & Acesso Privado (PIN Local + Vercel / Supabase)
+        const SizedBox(height: AxisSpace.lg),
         AxisCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(LucideIcons.shieldCheck,
-                      color: AxisColors.sky, size: 18),
-                  const SizedBox(width: 8),
+                  const Icon(
+                    LucideIcons.shieldCheck,
+                    color: AxisColors.accent,
+                    size: 18,
+                  ),
+                  const SizedBox(width: AxisSpace.sm),
                   const Expanded(
                     child: Text(
                       'Segurança & Acesso Privado',
                       style: TextStyle(
                         color: AxisColors.textPrimary,
-                        fontSize: 15.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                   AxisStatusPill(
                     label: c.hasAppPin ? 'PIN Ativo' : 'Sem PIN',
-                    color:
-                        c.hasAppPin ? AxisColors.emerald : AxisColors.textMuted,
+                    color: c.hasAppPin
+                        ? AxisColors.emerald
+                        : AxisColors.textMuted,
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AxisSpace.sm),
               const Text(
                 '• Seus dados reais ficam protegidos no Supabase por e-mail/senha + RLS: quem abrir a URL pública sem login só vê o ambiente vazio/local.\n'
                 '• Ative um PIN local abaixo para bloquear o app rapidamente no PC do trabalho ou celular.\n'
@@ -432,13 +475,13 @@ create extension if not exists "pgcrypto";
                 style: TextStyle(
                   color: AxisColors.textSecondary,
                   fontSize: 12.5,
-                  height: 1.45,
+                  height: 1.5,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AxisSpace.sm,
+                runSpacing: AxisSpace.sm,
                 children: [
                   ElevatedButton.icon(
                     onPressed: _openPinDialog,
@@ -472,9 +515,7 @@ create extension if not exists "pgcrypto";
             ],
           ),
         ),
-        const SizedBox(height: 16),
-
-        // Card Dados, Limpeza & Manual
+        const SizedBox(height: AxisSpace.lg),
         AxisCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,22 +524,24 @@ create extension if not exists "pgcrypto";
                 'Dados, Limpeza & Manual',
                 style: TextStyle(
                   color: AxisColors.textPrimary,
-                  fontSize: 15.5,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AxisSpace.xs),
               Text(
                 sb.isAuthenticated
                     ? 'A limpeza abaixo zera seus dados neste aparelho e envia a remoção para o Supabase, mantendo categorias e subcategorias.'
                     : 'Zere os dados de exemplo para começar sua base real mantendo categorias e subcategorias.',
                 style: const TextStyle(
-                    color: AxisColors.textSecondary, fontSize: 12.5),
+                  color: AxisColors.textSecondary,
+                  fontSize: 12.5,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AxisSpace.md),
               Wrap(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: AxisSpace.sm,
+                runSpacing: AxisSpace.sm,
                 children: [
                   OutlinedButton.icon(
                     onPressed: () {
@@ -512,8 +555,11 @@ create extension if not exists "pgcrypto";
                         );
                       }
                     },
-                    icon: const Icon(LucideIcons.bookOpen,
-                        size: 15, color: AxisColors.neonBlue),
+                    icon: const Icon(
+                      LucideIcons.bookOpen,
+                      size: 15,
+                      color: AxisColors.accent,
+                    ),
                     label: const Text('Manual de Uso Completo'),
                   ),
                   OutlinedButton.icon(
@@ -573,8 +619,11 @@ create extension if not exists "pgcrypto";
                         }
                       }
                     },
-                    icon: const Icon(LucideIcons.trash2,
-                        size: 15, color: AxisColors.rose),
+                    icon: const Icon(
+                      LucideIcons.trash2,
+                      size: 15,
+                      color: AxisColors.rose,
+                    ),
                     label: Text(
                       sb.isAuthenticated
                           ? 'Limpar Todos os Dados (Local + Nuvem)'
@@ -600,7 +649,7 @@ create extension if not exists "pgcrypto";
             ],
           ),
         ),
-        const SizedBox(height: 40),
+        const SizedBox(height: AxisSpace.xxl),
       ],
     );
   }

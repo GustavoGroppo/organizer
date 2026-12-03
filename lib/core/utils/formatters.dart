@@ -107,14 +107,35 @@ class AxisFormat {
     return DateTime.tryParse(raw) ?? DateTime.now();
   }
 
-  /// Parses Brazilian or US money string into double (e.g. "1.234,56" -> 1234.56, "-45.90" -> -45.90)
+  /// Parses Brazilian or US money string into double (e.g. "1.234,56" -> 1234.56, "-45.90" -> -45.90, "−R$ 35,73" -> -35.73)
   static double? parseMoney(String raw) {
     var cleaned = raw
+        .replaceAll('\u2212', '-') // Unicode minus (−) usado por bancos como PicPay
+        .replaceAll('\u2012', '-')
+        .replaceAll('\u2013', '-')
+        .replaceAll('\u2014', '-')
+        .replaceAll('\uFE63', '-')
+        .replaceAll('\uFF0D', '-')
         .replaceAll('R\$', '')
         .replaceAll('BRL', '')
-        .replaceAll('\u00A0', '')
-        .replaceAll(' ', '')
+        .replaceAll(RegExp(r'[\s\u00A0\u200B-\u200F\u202F\uFEFF]+'), '')
         .trim();
+    if (cleaned.isEmpty) return null;
+
+    var isNeg = false;
+    if (cleaned.startsWith('(') && cleaned.endsWith(')')) {
+      isNeg = true;
+      cleaned = cleaned.substring(1, cleaned.length - 1);
+    }
+    if (cleaned.startsWith('-')) {
+      isNeg = true;
+      cleaned = cleaned.substring(1);
+    } else if (cleaned.endsWith('-')) {
+      isNeg = true;
+      cleaned = cleaned.substring(0, cleaned.length - 1);
+    } else if (cleaned.startsWith('+')) {
+      cleaned = cleaned.substring(1);
+    }
     if (cleaned.isEmpty) return null;
 
     final hasComma = cleaned.contains(',');
@@ -132,6 +153,8 @@ class AxisFormat {
     } else if (hasComma) {
       cleaned = cleaned.replaceAll(',', '.');
     }
-    return double.tryParse(cleaned);
+    final parsed = double.tryParse(cleaned);
+    if (parsed == null) return null;
+    return isNeg ? -parsed : parsed;
   }
 }

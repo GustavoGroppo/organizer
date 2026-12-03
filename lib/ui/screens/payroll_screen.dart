@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/finance/clt_calculator.dart';
@@ -226,13 +225,18 @@ class _PayrollScreenState extends State<PayrollScreen>
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(isWide ? 24 : 16, 12, isWide ? 24 : 16, 4),
+          padding: EdgeInsets.fromLTRB(
+            isWide ? AxisSpace.xl : AxisSpace.lg,
+            AxisSpace.md,
+            isWide ? AxisSpace.xl : AxisSpace.lg,
+            AxisSpace.xs,
+          ),
           child: TabBar(
             controller: _tabController,
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            dividerColor: Colors.transparent,
-            indicatorColor: AxisColors.emerald,
+            dividerColor: AxisColors.border,
+            indicatorColor: AxisColors.accent,
             labelColor: AxisColors.textPrimary,
             unselectedLabelColor: AxisColors.textMuted,
             tabs: const [
@@ -271,50 +275,51 @@ class _PayrollScreenState extends State<PayrollScreen>
         children: [
           const AxisSectionHeader(
             title: 'Folha Salarial CLT',
-            subtitle: 'INSS progressivo, IRRF, VR em %, convênios por vidas e coparticipação',
+            subtitle:
+                'INSS progressivo, IRRF, VR em %, convênios por vidas e coparticipação',
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: AxisSpace.lg),
           TextField(
             controller: _titleCtrl,
             decoration: const InputDecoration(labelText: 'Empresa / Fonte'),
             onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AxisSpace.md),
           Row(
             children: [
               Expanded(child: _moneyField(_grossCtrl, 'Salário Bruto (R\$)')),
-              const SizedBox(width: 10),
-              Expanded(child: _moneyField(_otherTaxCtrl, 'Adicionais / HE (R\$)')),
+              const SizedBox(width: AxisSpace.md),
+              Expanded(
+                  child: _moneyField(_otherTaxCtrl, 'Adicionais / HE (R\$)')),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AxisSpace.md),
           Row(
             children: [
               Expanded(
                 child: TextField(
                   controller: _dependentsCtrl,
+                  style: AxisTheme.mono(size: 13),
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Dependentes IR'),
+                  decoration:
+                      const InputDecoration(labelText: 'Dependentes IR'),
                   onChanged: (_) => setState(() {}),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AxisSpace.md),
               Expanded(child: _moneyField(_alimonyCtrl, 'Pensão (R\$)')),
             ],
           ),
-          const Divider(height: 24),
-          const Text(
-            'Vale Refeição (VR) & Vale Alimentação (VA)',
-            style: TextStyle(
-                color: AxisColors.textPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 13),
+          const Divider(height: AxisSpace.xl, color: AxisColors.border),
+          Text(
+            'VALE REFEIÇÃO (VR) & VALE ALIMENTAÇÃO (VA)',
+            style: AxisTheme.capsLabel(),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AxisSpace.md),
           Row(
             children: [
               Expanded(child: _moneyField(_vrBenefitCtrl, 'VR Recebido (R\$)')),
-              const SizedBox(width: 10),
+              const SizedBox(width: AxisSpace.md),
               Expanded(
                 child: _moneyField(_vrPctCtrl, 'Desconto VR (%)'),
               ),
@@ -322,74 +327,108 @@ class _PayrollScreenState extends State<PayrollScreen>
           ),
           if (draft.vrBenefit > 0)
             Padding(
-              padding: const EdgeInsets.only(top: 5),
+              padding: const EdgeInsets.only(top: AxisSpace.xs),
               child: Text(
                 'Desconto em folha do VR: ${AxisFormat.brl(draft.effectiveVrDeduction)} (${draft.vrDeductionPercent.toStringAsFixed(1)}%)',
-                style: const TextStyle(color: AxisColors.textMuted, fontSize: 11.5),
+                style: AxisTheme.mono(size: 11.5, color: AxisColors.textMuted),
               ),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AxisSpace.md),
           Row(
             children: [
               Expanded(child: _moneyField(_vaBenefitCtrl, 'VA Recebido (R\$)')),
-              const SizedBox(width: 10),
+              const SizedBox(width: AxisSpace.md),
               Expanded(child: _moneyField(_vaDedCtrl, 'Desconto VA (R\$)')),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AxisSpace.md),
           _moneyField(_otherNonTaxCtrl, 'Outros Benefícios Líquidos (R\$)'),
-          const Divider(height: 24),
-          const Text(
-            'Convênio Médico & Odontológico',
-            style: TextStyle(
-                color: AxisColors.textPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 13),
+          const Divider(height: AxisSpace.xl, color: AxisColors.border),
+          Text(
+            'CONVÊNIO MÉDICO & ODONTOLÓGICO',
+            style: AxisTheme.capsLabel(),
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: _moneyField(_healthUnitCtrl, 'Médico: Unitário (R\$)'),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: _healthLivesCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Vidas / Dep.'),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 3,
-                child: _moneyField(_healthCopayCtrl, 'Coparticipação'),
-              ),
-            ],
+          const SizedBox(height: AxisSpace.md),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth >= 430) {
+                return Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child:
+                          _moneyField(_healthUnitCtrl, 'Médico: Unitário (R\$)'),
+                    ),
+                    const SizedBox(width: AxisSpace.sm),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: _healthLivesCtrl,
+                        style: AxisTheme.mono(size: 13),
+                        keyboardType: TextInputType.number,
+                        decoration:
+                            const InputDecoration(labelText: 'Vidas / Dep.'),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    const SizedBox(width: AxisSpace.sm),
+                    Expanded(
+                      flex: 3,
+                      child: _moneyField(_healthCopayCtrl, 'Coparticipação'),
+                    ),
+                  ],
+                );
+              }
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: _moneyField(
+                            _healthUnitCtrl, 'Médico: Unitário (R\$)'),
+                      ),
+                      const SizedBox(width: AxisSpace.sm),
+                      Expanded(
+                        flex: 2,
+                        child: TextField(
+                          controller: _healthLivesCtrl,
+                          style: AxisTheme.mono(size: 13),
+                          keyboardType: TextInputType.number,
+                          decoration:
+                              const InputDecoration(labelText: 'Vidas / Dep.'),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AxisSpace.md),
+                  _moneyField(_healthCopayCtrl, 'Coparticipação Médica (R\$)'),
+                ],
+              );
+            },
           ),
           if (draft.effectiveHealthPlanDeduction > 0)
             Padding(
-              padding: const EdgeInsets.only(top: 5),
+              padding: const EdgeInsets.only(top: AxisSpace.xs),
               child: Text(
                 'Total Convênio Médico: ${AxisFormat.brl(draft.effectiveHealthPlanDeduction)} (${draft.healthPlanLives}x ${AxisFormat.brl(draft.healthPlanUnitValue)} + ${AxisFormat.brl(draft.healthPlanCopay)} copart.)',
-                style: const TextStyle(color: AxisColors.textMuted, fontSize: 11.5),
+                style: AxisTheme.mono(size: 11.5, color: AxisColors.textMuted),
               ),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AxisSpace.md),
           Row(
             children: [
               Expanded(
                 flex: 3,
                 child: _moneyField(_dentalUnitCtrl, 'Odonto: Unitário (R\$)'),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AxisSpace.sm),
               Expanded(
                 flex: 2,
                 child: TextField(
                   controller: _dentalLivesCtrl,
+                  style: AxisTheme.mono(size: 13),
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Vidas / Dep.'),
                   onChanged: (_) => setState(() {}),
@@ -399,48 +438,77 @@ class _PayrollScreenState extends State<PayrollScreen>
           ),
           if (draft.effectiveDentalPlanDeduction > 0)
             Padding(
-              padding: const EdgeInsets.only(top: 5),
+              padding: const EdgeInsets.only(top: AxisSpace.xs),
               child: Text(
                 'Total Convênio Odonto: ${AxisFormat.brl(draft.effectiveDentalPlanDeduction)} (${draft.dentalPlanLives}x ${AxisFormat.brl(draft.dentalPlanUnitValue)})',
-                style: const TextStyle(color: AxisColors.textMuted, fontSize: 11.5),
+                style: AxisTheme.mono(size: 11.5, color: AxisColors.textMuted),
               ),
             ),
-          const Divider(height: 22),
+          const Divider(height: AxisSpace.xl, color: AxisColors.border),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Vale Transporte (6% do bruto)',
-                style: TextStyle(fontSize: 13)),
+            title: const Text(
+              'Vale Transporte (6% do bruto)',
+              style: TextStyle(fontSize: 13),
+            ),
             value: _vtEnabled,
             onChanged: (v) => setState(() => _vtEnabled = v),
           ),
           if (_vtEnabled) ...[
             _moneyField(_vtRecCtrl, 'VT Recebido (teto do desconto)'),
-            const SizedBox(height: 10),
+            const SizedBox(height: AxisSpace.md),
           ],
           _moneyField(_otherDedCtrl, 'Outros descontos (R\$)'),
+          const SizedBox(height: AxisSpace.xs),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Integrar Consignado CLT ativo',
-                style: TextStyle(fontSize: 13)),
+            title: const Text(
+              'Integrar Consignado CLT ativo',
+              style: TextStyle(fontSize: 13),
+            ),
             subtitle: Text(
               'Parcelas ativas: ${AxisFormat.brl(widget.controller.activeConsignadoMonthlyTotal)}',
-              style: const TextStyle(color: AxisColors.textMuted, fontSize: 11.5),
+              style: AxisTheme.mono(size: 11.5, color: AxisColors.textMuted),
             ),
             value: _autoConsignado,
             onChanged: (v) => setState(() => _autoConsignado = v),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AxisSpace.md),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _savePayroll,
-              icon: const Icon(LucideIcons.check, size: 16),
+              icon: const Icon(LucideIcons.check, size: 15),
               label: const Text('Salvar Holerite'),
             ),
           ),
         ],
       ),
     );
+
+    final benefitsAndPlansDiscount = calc.healthPlanDiscount +
+        calc.dentalPlanDiscount +
+        calc.vtDiscount +
+        calc.vrDiscount +
+        calc.vaDiscount +
+        calc.otherDeductions;
+
+    final breakdownRows = <({String label, double value, Color color})>[
+      (label: 'Salário Líquido', value: calc.netSalary, color: AxisColors.emerald),
+      (label: 'INSS', value: calc.inssDiscount, color: AxisColors.amber),
+      (label: 'IRRF', value: calc.irrfDiscount, color: AxisColors.amber),
+      (
+        label: 'Convênios / VR / VT / Outros',
+        value: benefitsAndPlansDiscount,
+        color: AxisColors.slate,
+      ),
+      if (calc.consignadoDiscount > 0)
+        (
+          label: 'Consignado CLT',
+          value: calc.consignadoDiscount,
+          color: AxisColors.rose,
+        ),
+    ];
 
     final summaryCard = Column(
       children: [
@@ -457,7 +525,7 @@ class _PayrollScreenState extends State<PayrollScreen>
                       : () async {
                           await _savePayroll();
                           await widget.controller.postSalaryAndVrToMonth();
-                          if (context.mounted) {
+                          if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
@@ -471,7 +539,7 @@ class _PayrollScreenState extends State<PayrollScreen>
                   label: const Text('Lançar no Mês'),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
               ResponsiveKpiGrid(
                 desktopColumns: 2,
                 tabletColumns: 2,
@@ -481,163 +549,134 @@ class _PayrollScreenState extends State<PayrollScreen>
                     label: 'Salário Líquido em Conta',
                     value: AxisFormat.brl(calc.netSalary),
                     subtitle: 'Descontos: ${AxisFormat.brl(calc.totalDiscounts)}',
-                    icon: LucideIcons.banknote,
-                    accentColor: AxisColors.emerald,
+                    emphasizeValue: true,
                   ),
                   AxisKpiTile(
                     label: 'Pacote Total (Líq + VR/VA)',
                     value: AxisFormat.brl(calc.totalCompensationPackage),
                     subtitle:
                         'VR+VA líq.: ${AxisFormat.brl(calc.vrNetBenefit + calc.vaNetBenefit)}',
-                    icon: LucideIcons.wallet,
-                    accentColor: AxisColors.teal,
+                    deltaText: calc.grossTotal > 0
+                        ? '${((calc.netSalary / calc.grossTotal) * 100).toStringAsFixed(0)}% líq.'
+                        : null,
+                    deltaPositive: true,
                   ),
                 ],
               ),
               if (calc.grossTotal > 0) ...[
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 150,
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 135,
-                        child: PieChart(
-                          PieChartData(
-                            centerSpaceRadius: 34,
-                            sectionsSpace: 2,
-                            sections: [
-                              PieChartSectionData(
-                                value: calc.netSalary,
-                                color: AxisColors.emerald,
-                                radius: 20,
-                                showTitle: false,
-                              ),
-                              PieChartSectionData(
-                                value: calc.inssDiscount + calc.irrfDiscount,
-                                color: AxisColors.amber,
-                                radius: 20,
-                                showTitle: false,
-                              ),
-                              PieChartSectionData(
-                                value: calc.healthPlanDiscount +
-                                    calc.dentalPlanDiscount +
-                                    calc.vtDiscount +
-                                    calc.vrDiscount +
-                                    calc.vaDiscount +
-                                    calc.otherDeductions,
-                                color: AxisColors.sky,
-                                radius: 20,
-                                showTitle: false,
-                              ),
-                              if (calc.consignadoDiscount > 0)
-                                PieChartSectionData(
-                                  value: calc.consignadoDiscount,
-                                  color: AxisColors.rose,
-                                  radius: 20,
-                                  showTitle: false,
+                const SizedBox(height: AxisSpace.lg),
+                Text('COMPOSIÇÃO DO BRUTO', style: AxisTheme.capsLabel()),
+                const SizedBox(height: AxisSpace.sm),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AxisRadius.sm),
+                  child: SizedBox(
+                    height: 8,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < breakdownRows.length; i++)
+                          if (breakdownRows[i].value > 0)
+                            Expanded(
+                              flex: (((breakdownRows[i].value /
+                                              calc.grossTotal) *
+                                          1000)
+                                      .round())
+                                  .clamp(1, 1000),
+                              child: Container(
+                                margin: EdgeInsets.only(
+                                  right: i < breakdownRows.length - 1 ? 1.5 : 0,
                                 ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _HolLine('Líquido', calc.netSalary, AxisColors.emerald),
-                            _HolLine('INSS', calc.inssDiscount, AxisColors.amber),
-                            _HolLine('IRRF', calc.irrfDiscount, AxisColors.amber),
-                            _HolLine(
-                                'Convênios / VR / VT',
-                                calc.healthPlanDiscount +
-                                    calc.dentalPlanDiscount +
-                                    calc.vtDiscount +
-                                    calc.vrDiscount +
-                                    calc.vaDiscount +
-                                    calc.otherDeductions,
-                                AxisColors.sky),
-                            if (calc.consignadoDiscount > 0)
-                              _HolLine('Consignado', calc.consignadoDiscount,
-                                  AxisColors.rose),
-                          ],
-                        ),
-                      ),
-                    ],
+                                color: breakdownRows[i].color,
+                              ),
+                            ),
+                      ],
+                    ),
                   ),
                 ),
-                const Divider(height: 20),
+                const SizedBox(height: AxisSpace.md),
+                for (var i = 0; i < breakdownRows.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AxisColors.border),
+                  _HolLine(
+                    breakdownRows[i].label,
+                    breakdownRows[i].value,
+                    calc.grossTotal > 0
+                        ? (breakdownRows[i].value / calc.grossTotal) * 100
+                        : 0,
+                    breakdownRows[i].color,
+                  ),
+                ],
+                const Divider(height: AxisSpace.lg, color: AxisColors.border),
                 Text(
                   calc.usedSimplifiedDiscount
                       ? 'IRRF com Desconto Simplificado (R\$ 564,80).'
                       : 'IRRF pelas Deduções Legais (INSS + Dep. + Pensão).',
                   style: const TextStyle(
-                      color: AxisColors.textSecondary, fontSize: 12),
+                    color: AxisColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.md),
         AxisCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Margem Consignável (35%) & FGTS',
-                style: TextStyle(
-                    color: AxisColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14),
+              Text(
+                'MARGEM CONSIGNÁVEL (35%) & FGTS',
+                style: AxisTheme.capsLabel(),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AxisSpace.md),
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       'Usada: ${AxisFormat.brl(calc.consignadoUsedMargin)} / ${AxisFormat.brl(calc.consignadoMaxMargin)}',
-                      style: const TextStyle(
-                          color: AxisColors.textSecondary, fontSize: 12.5),
+                      style: AxisTheme.mono(
+                        size: 12,
+                        color: AxisColors.textSecondary,
+                      ),
                     ),
                   ),
                   Text(
                     'Livre: ${AxisFormat.brl(calc.consignadoAvailableMargin)}',
-                    style: const TextStyle(
+                    style: AxisTheme.mono(
+                      size: 12,
+                      weight: FontWeight.w600,
                       color: AxisColors.emerald,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AxisSpace.sm),
               ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AxisRadius.sm),
                 child: LinearProgressIndicator(
                   value: marginUsedPct,
-                  minHeight: 6,
+                  minHeight: 4,
                   backgroundColor: AxisColors.surface2,
                   valueColor: AlwaysStoppedAnimation(
-                    marginUsedPct > 0.8 ? AxisColors.rose : AxisColors.sky,
+                    marginUsedPct > 0.8 ? AxisColors.rose : AxisColors.accent,
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const Divider(height: AxisSpace.xl, color: AxisColors.border),
               Row(
                 children: [
                   const Expanded(
-                    child: Text('Depósito FGTS mensal (8%)',
-                        style: TextStyle(
-                            color: AxisColors.textMuted, fontSize: 12)),
+                    child: Text(
+                      'Depósito FGTS mensal (8%)',
+                      style: TextStyle(color: AxisColors.textMuted, fontSize: 12),
+                    ),
                   ),
                   Text(
                     AxisFormat.brl(calc.fgtsMonthly),
-                    style: const TextStyle(
+                    style: AxisTheme.mono(
+                      size: 13,
+                      weight: FontWeight.w600,
                       color: AxisColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                 ],
@@ -649,23 +688,23 @@ class _PayrollScreenState extends State<PayrollScreen>
     );
 
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         if (isWide)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(flex: 5, child: formCard),
-              const SizedBox(width: 16),
+              const SizedBox(width: AxisSpace.lg),
               Expanded(flex: 6, child: summaryCard),
             ],
           )
         else ...[
           summaryCard,
-          const SizedBox(height: 16),
+          const SizedBox(height: AxisSpace.lg),
           formCard,
         ],
-        const SizedBox(height: 40),
+        const SizedBox(height: AxisSpace.xxl),
       ],
     );
   }
@@ -680,7 +719,7 @@ class _PayrollScreenState extends State<PayrollScreen>
     );
 
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         AxisCard(
           child: Column(
@@ -691,42 +730,57 @@ class _PayrollScreenState extends State<PayrollScreen>
                 subtitle:
                     'Calcula 1ª parcela (sem descontos) e 2ª parcela (com INSS e IRRF exclusivos)',
               ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: AxisSpace.md),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final sliderCol = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Meses trabalhados no ano: $_months13th/12',
+                        style: AxisTheme.mono(
+                          size: 12,
+                          color: AxisColors.textSecondary,
+                        ),
+                      ),
+                      Slider(
+                        value: _months13th.toDouble(),
+                        min: 1,
+                        max: 12,
+                        divisions: 11,
+                        activeColor: AxisColors.accent,
+                        label: '$_months13th meses',
+                        onChanged: (v) =>
+                            setState(() => _months13th = v.round()),
+                      ),
+                    ],
+                  );
+                  final extrasField = _moneyField(
+                    _extrasAvgCtrl,
+                    'Média de Extras/Comissões (R\$)',
+                  );
+                  if (constraints.maxWidth >= 520) {
+                    return Row(
                       children: [
-                        Text(
-                          'Meses trabalhados no ano: $_months13th/12',
-                          style: const TextStyle(
-                              color: AxisColors.textSecondary, fontSize: 12.5),
-                        ),
-                        Slider(
-                          value: _months13th.toDouble(),
-                          min: 1,
-                          max: 12,
-                          divisions: 11,
-                          activeColor: AxisColors.emerald,
-                          label: '$_months13th meses',
-                          onChanged: (v) =>
-                              setState(() => _months13th = v.round()),
-                        ),
+                        Expanded(child: sliderCol),
+                        const SizedBox(width: AxisSpace.md),
+                        Expanded(child: extrasField),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _moneyField(
-                        _extrasAvgCtrl, 'Média de Extras/Comissões (R\$)'),
-                  ),
-                ],
+                    );
+                  }
+                  return Column(
+                    children: [
+                      sliderCol,
+                      const SizedBox(height: AxisSpace.md),
+                      extrasField,
+                    ],
+                  );
+                },
               ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.lg),
         ResponsiveKpiGrid(
           desktopColumns: 3,
           tabletColumns: 3,
@@ -736,27 +790,23 @@ class _PayrollScreenState extends State<PayrollScreen>
               label: '1ª Parcela (até 30/Nov)',
               value: AxisFormat.brl(res.firstInstallment),
               subtitle: '50% do bruto proporcional',
-              icon: LucideIcons.arrowDownLeft,
-              accentColor: AxisColors.sky,
             ),
             AxisKpiTile(
               label: '2ª Parcela (até 20/Dez)',
               value: AxisFormat.brl(res.secondInstallment),
               subtitle:
                   'INSS ${AxisFormat.brl(res.inssDiscount)} • IRRF ${AxisFormat.brl(res.irrfDiscount)}',
-              icon: LucideIcons.banknote,
-              accentColor: AxisColors.emerald,
             ),
             AxisKpiTile(
               label: 'Total Líquido do 13º',
               value: AxisFormat.brl(res.totalNet),
               subtitle:
                   'Bruto: ${AxisFormat.brl(res.proportionalGross)} • FGTS: ${AxisFormat.brl(res.fgtsTotal)}',
-              icon: LucideIcons.wallet,
-              accentColor: AxisColors.teal,
+              emphasizeValue: true,
             ),
           ],
         ),
+        const SizedBox(height: AxisSpace.xxl),
       ],
     );
   }
@@ -773,7 +823,7 @@ class _PayrollScreenState extends State<PayrollScreen>
     );
 
     return ListView(
-      padding: EdgeInsets.all(isWide ? 24 : 16),
+      padding: EdgeInsets.all(isWide ? AxisSpace.xl : AxisSpace.lg),
       children: [
         AxisCard(
           child: Column(
@@ -784,15 +834,19 @@ class _PayrollScreenState extends State<PayrollScreen>
                 subtitle:
                     'Inclui 1/3 constitucional, venda de 10 dias (abono isento) e adiantamento do 13º',
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AxisSpace.md),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AxisSpace.sm,
+                runSpacing: AxisSpace.sm,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('Dias de descanso:',
-                      style: TextStyle(
-                          color: AxisColors.textSecondary, fontSize: 13)),
+                  const Text(
+                    'Dias de descanso:',
+                    style: TextStyle(
+                      color: AxisColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
                   for (final d in [10, 15, 20, 30])
                     ChoiceChip(
                       label: Text('$d dias'),
@@ -801,11 +855,13 @@ class _PayrollScreenState extends State<PayrollScreen>
                     ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AxisSpace.md),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Vender 10 dias (Abono Pecuniário — isento de IR/INSS)',
-                    style: TextStyle(fontSize: 13)),
+                title: const Text(
+                  'Vender 10 dias (Abono Pecuniário — isento de IR/INSS)',
+                  style: TextStyle(fontSize: 13),
+                ),
                 value: _sellTenDays,
                 onChanged: (v) => setState(() {
                   _sellTenDays = v;
@@ -814,15 +870,17 @@ class _PayrollScreenState extends State<PayrollScreen>
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Adiantar 1ª parcela do 13º nas férias',
-                    style: TextStyle(fontSize: 13)),
+                title: const Text(
+                  'Adiantar 1ª parcela do 13º nas férias',
+                  style: TextStyle(fontSize: 13),
+                ),
                 value: _advance13thInVacation,
                 onChanged: (v) => setState(() => _advance13thInVacation = v),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AxisSpace.lg),
         ResponsiveKpiGrid(
           desktopColumns: 3,
           tabletColumns: 3,
@@ -834,16 +892,12 @@ class _PayrollScreenState extends State<PayrollScreen>
                   res.vacationGross + res.constitutionalOneThird),
               subtitle:
                   'Base ${AxisFormat.brl(res.vacationGross)} + 1/3 ${AxisFormat.brl(res.constitutionalOneThird)}',
-              icon: LucideIcons.plane,
-              accentColor: AxisColors.sky,
             ),
             AxisKpiTile(
               label: 'Descontos (INSS + IRRF)',
               value: AxisFormat.brl(res.inssDiscount + res.irrfDiscount),
               subtitle:
                   'INSS ${AxisFormat.brl(res.inssDiscount)} • IRRF ${AxisFormat.brl(res.irrfDiscount)}',
-              icon: LucideIcons.percent,
-              accentColor: AxisColors.amber,
             ),
             AxisKpiTile(
               label: 'Líquido das Férias',
@@ -853,11 +907,11 @@ class _PayrollScreenState extends State<PayrollScreen>
                   : (res.advance13thFirst
                       ? 'Inclui 13º: ${AxisFormat.brl(res.thirteenthAdvance)}'
                       : 'Valor líquido a cair na conta'),
-              icon: LucideIcons.wallet,
-              accentColor: AxisColors.emerald,
+              emphasizeValue: true,
             ),
           ],
         ),
+        const SizedBox(height: AxisSpace.xxl),
       ],
     );
   }
@@ -865,6 +919,7 @@ class _PayrollScreenState extends State<PayrollScreen>
   Widget _moneyField(TextEditingController ctrl, String label) {
     return TextField(
       controller: ctrl,
+      style: AxisTheme.mono(size: 13),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       decoration: InputDecoration(labelText: label, hintText: '0,00'),
       onChanged: (_) => setState(() {}),
@@ -875,37 +930,48 @@ class _PayrollScreenState extends State<PayrollScreen>
 class _HolLine extends StatelessWidget {
   final String label;
   final double value;
+  final double pct;
   final Color color;
 
-  const _HolLine(this.label, this.value, this.color);
+  const _HolLine(this.label, this.value, this.pct, this.color);
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
+      padding: const EdgeInsets.symmetric(vertical: AxisSpace.sm),
       child: Row(
         children: [
           Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(AxisRadius.sm),
+            ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: AxisSpace.sm),
           Expanded(
             child: Text(
               label,
-              style:
-                  const TextStyle(color: AxisColors.textSecondary, fontSize: 12),
+              style: const TextStyle(
+                color: AxisColors.textSecondary,
+                fontSize: 12.5,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: AxisSpace.sm),
+          Text(
+            '${pct.toStringAsFixed(1)}%',
+            style: AxisTheme.mono(size: 11, color: AxisColors.textMuted),
+          ),
+          const SizedBox(width: AxisSpace.md),
           Text(
             AxisFormat.brl(value),
-            style: const TextStyle(
+            style: AxisTheme.mono(
+              size: 12.5,
+              weight: FontWeight.w600,
               color: AxisColors.textPrimary,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
         ],

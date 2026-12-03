@@ -191,7 +191,7 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
     final isEditing = widget.editing != null;
 
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AxisSpace.lg),
       child: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -206,8 +206,8 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                       isEditing ? 'Editar Lançamento' : 'Novo Lançamento',
                       style: const TextStyle(
                         color: AxisColors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -217,9 +217,7 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-
-              // Seletor Despesa vs Receita
+              const SizedBox(height: AxisSpace.md),
               Row(
                 children: [
                   Expanded(
@@ -236,7 +234,7 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                       },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AxisSpace.md),
                   Expanded(
                     child: _TypeToggleButton(
                       label: 'Receita',
@@ -254,62 +252,67 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-
-              // Descrição e Valor
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextFormField(
-                      controller: _descController,
-                      decoration: const InputDecoration(
-                        labelText: 'Descrição',
-                        hintText: 'Ex: Supermercado, Notebook, Uber...',
-                      ),
-                      validator: (v) =>
-                          (v == null || v.trim().isEmpty) ? 'Informe a descrição' : null,
+              const SizedBox(height: AxisSpace.lg),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final descField = TextFormField(
+                    controller: _descController,
+                    decoration: const InputDecoration(
+                      labelText: 'Descrição',
+                      hintText: 'Ex: Supermercado, Notebook, Uber...',
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: TextFormField(
-                      controller: _amountController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(
-                        labelText: _isInstallment
-                            ? (_amountIsTotal ? 'Valor Total (R\$)' : 'Valor da Parcela')
-                            : 'Valor (R\$)',
-                        hintText: '0,00',
-                      ),
-                      onChanged: (_) => setState(() {}),
-                      validator: (v) {
-                        final val = AxisFormat.parseMoney(v ?? '');
-                        if (val == null || val <= 0) {
-                          return 'Valor inválido';
-                        }
-                        return null;
-                      },
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Informe a descrição'
+                        : null,
+                  );
+                  final amountField = TextFormField(
+                    controller: _amountController,
+                    style: AxisTheme.mono(size: 13.5, weight: FontWeight.w600),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: _isInstallment
+                          ? (_amountIsTotal
+                              ? 'Valor Total (R\$)'
+                              : 'Valor da Parcela')
+                          : 'Valor (R\$)',
+                      hintText: '0,00',
                     ),
-                  ),
-                ],
+                    onChanged: (_) => setState(() {}),
+                    validator: (v) {
+                      final val = AxisFormat.parseMoney(v ?? '');
+                      if (val == null || val <= 0) {
+                        return 'Valor inválido';
+                      }
+                      return null;
+                    },
+                  );
+                  if (constraints.maxWidth >= 400) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 3, child: descField),
+                        const SizedBox(width: AxisSpace.md),
+                        Expanded(flex: 2, child: amountField),
+                      ],
+                    );
+                  }
+                  return Column(
+                    children: [
+                      descField,
+                      const SizedBox(height: AxisSpace.md),
+                      amountField,
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 14),
-
-              // Categoria e Subcategoria
+              const SizedBox(height: AxisSpace.md),
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Categoria & Subcategoria',
-                      style: TextStyle(
-                        color: AxisColors.textSecondary,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      'CATEGORIA & SUBCATEGORIA',
+                      style: AxisTheme.capsLabel(),
                     ),
                   ),
                   TextButton.icon(
@@ -317,7 +320,9 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                       await showAdaptiveAxisSheet(
                         context: context,
                         maxWidth: 680,
-                        child: CategoryManagerDialog(controller: widget.controller),
+                        child: CategoryManagerDialog(
+                          controller: widget.controller,
+                        ),
                       );
                       setState(() {
                         if (!cats.any((c) => c.id == _categoryId)) {
@@ -330,10 +335,10 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AxisSpace.xs),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AxisSpace.sm,
+                runSpacing: AxisSpace.sm,
                 children: cats.map((cat) {
                   final selected = cat.id == _categoryId;
                   final color = AxisColors.fromHex(cat.colorHex);
@@ -347,15 +352,17 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                             newSubs.isNotEmpty ? newSubs.first.id : null;
                       });
                     },
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AxisRadius.md),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 7),
+                        horizontal: AxisSpace.md,
+                        vertical: AxisSpace.sm,
+                      ),
                       decoration: BoxDecoration(
                         color: selected
-                            ? color.withValues(alpha: 0.16)
+                            ? color.withValues(alpha: 0.14)
                             : AxisColors.surface2,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AxisRadius.md),
                         border: Border.all(
                           color: selected ? color : AxisColors.border,
                         ),
@@ -368,7 +375,7 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                             size: 14,
                             color: selected ? color : AxisColors.textSecondary,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AxisSpace.xs),
                           Text(
                             cat.name,
                             style: TextStyle(
@@ -387,9 +394,8 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                   );
                 }).toList(),
               ),
-
               if (subs.isNotEmpty) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AxisSpace.md),
                 DropdownButtonFormField<String?>(
                   initialValue: subs.any((s) => s.id == _subcategoryId)
                       ? _subcategoryId
@@ -401,8 +407,10 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
-                      child: Text('Sem subcategoria específica',
-                          overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        'Sem subcategoria específica',
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     ...subs.map(
                       (s) => DropdownMenuItem<String?>(
@@ -410,10 +418,13 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                         child: Row(
                           children: [
                             Icon(AxisIcons.resolve(s.iconKey), size: 15),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AxisSpace.sm),
                             Expanded(
-                                child: Text(s.name,
-                                    overflow: TextOverflow.ellipsis)),
+                              child: Text(
+                                s.name,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -422,9 +433,7 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                   onChanged: (v) => setState(() => _subcategoryId = v),
                 ),
               ],
-              const SizedBox(height: 14),
-
-              // Conta e Forma de pagamento
+              const SizedBox(height: AxisSpace.md),
               Row(
                 children: [
                   Expanded(
@@ -434,18 +443,21 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                           ? _accountId
                           : null,
                       isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Conta / Cartão'),
+                      decoration:
+                          const InputDecoration(labelText: 'Conta / Cartão'),
                       items: widget.controller.accounts
                           .map((a) => DropdownMenuItem<String?>(
                                 value: a.id,
-                                child: Text(a.name,
-                                    overflow: TextOverflow.ellipsis),
+                                child: Text(
+                                  a.name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ))
                           .toList(),
                       onChanged: (v) => setState(() => _accountId = v),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AxisSpace.md),
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _paymentMethod,
@@ -453,11 +465,26 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                       decoration: const InputDecoration(labelText: 'Pagamento'),
                       items: const [
                         DropdownMenuItem(value: 'pix', child: Text('Pix')),
-                        DropdownMenuItem(value: 'credit', child: Text('Cartão de Crédito', overflow: TextOverflow.ellipsis)),
-                        DropdownMenuItem(value: 'debit', child: Text('Cartão de Débito', overflow: TextOverflow.ellipsis)),
-                        DropdownMenuItem(value: 'boleto', child: Text('Boleto')),
-                        DropdownMenuItem(value: 'benefit', child: Text('VR / VA')),
-                        DropdownMenuItem(value: 'cash', child: Text('Dinheiro')),
+                        DropdownMenuItem(
+                          value: 'credit',
+                          child: Text(
+                            'Cartão de Crédito',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'debit',
+                          child: Text(
+                            'Cartão de Débito',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        DropdownMenuItem(
+                            value: 'boleto', child: Text('Boleto')),
+                        DropdownMenuItem(
+                            value: 'benefit', child: Text('VR / VA')),
+                        DropdownMenuItem(
+                            value: 'cash', child: Text('Dinheiro')),
                       ],
                       onChanged: (v) =>
                           setState(() => _paymentMethod = v ?? 'pix'),
@@ -465,57 +492,87 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-
-              // Datas
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _pickDate(false),
-                      icon: const Icon(LucideIcons.calendar, size: 15),
-                      label: Text('Compra: ${AxisFormat.dateShort(_purchaseDate)}'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _pickDate(true),
-                      icon: const Icon(LucideIcons.clock, size: 15),
-                      label: Text(
-                        _isInstallment
-                            ? '1º Venc.: ${AxisFormat.dateShort(_firstDueDate)}'
-                            : 'Vencimento: ${AxisFormat.dateShort(_firstDueDate)}',
+              const SizedBox(height: AxisSpace.md),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final purchaseBtn = OutlinedButton.icon(
+                    onPressed: () => _pickDate(false),
+                    icon: const Icon(LucideIcons.calendar, size: 15),
+                    label: Text(
+                      'Compra: ${AxisFormat.dateShort(_purchaseDate)}',
+                      style: AxisTheme.mono(
+                        size: 12,
+                        color: AxisColors.textPrimary,
                       ),
                     ),
-                  ),
-                ],
+                  );
+                  final dueBtn = OutlinedButton.icon(
+                    onPressed: () => _pickDate(true),
+                    icon: const Icon(LucideIcons.clock, size: 15),
+                    label: Text(
+                      _isInstallment
+                          ? '1º Venc.: ${AxisFormat.dateShort(_firstDueDate)}'
+                          : 'Venc.: ${AxisFormat.dateShort(_firstDueDate)}',
+                      style: AxisTheme.mono(
+                        size: 12,
+                        color: AxisColors.textPrimary,
+                      ),
+                    ),
+                  );
+                  if (constraints.maxWidth >= 380) {
+                    return Row(
+                      children: [
+                        Expanded(child: purchaseBtn),
+                        const SizedBox(width: AxisSpace.md),
+                        Expanded(child: dueBtn),
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      purchaseBtn,
+                      const SizedBox(height: AxisSpace.sm),
+                      dueBtn,
+                    ],
+                  );
+                },
               ),
-              const SizedBox(height: 12),
-
-              // Opções de Parcelamento, Recorrência e Status Pago
+              const SizedBox(height: AxisSpace.md),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Já foi pago / recebido?',
-                    style: TextStyle(fontSize: 13.5, color: AxisColors.textPrimary)),
+                title: const Text(
+                  'Já foi pago / recebido?',
+                  style: TextStyle(fontSize: 13.5, color: AxisColors.textPrimary),
+                ),
                 subtitle: Text(
                   _isInstallment
                       ? 'Se ativo, apenas a 1ª parcela será marcada como paga'
                       : 'Desmarque para deixar como pendente a pagar',
-                  style: const TextStyle(fontSize: 11.5, color: AxisColors.textMuted),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AxisColors.textMuted,
+                  ),
                 ),
                 value: _isPaid,
                 onChanged: (v) => setState(() => _isPaid = v),
               ),
-
               if (!isEditing && _type == TransactionType.expense) ...[
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Despesa Parcelada (com datas futuras)',
-                      style: TextStyle(fontSize: 13.5, color: AxisColors.textPrimary)),
+                  title: const Text(
+                    'Despesa Parcelada (com datas futuras)',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: AxisColors.textPrimary,
+                    ),
+                  ),
                   subtitle: const Text(
                     'Gera automaticamente todas as parcelas mês a mês com vencimento',
-                    style: TextStyle(fontSize: 11.5, color: AxisColors.textMuted),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: AxisColors.textMuted,
+                    ),
                   ),
                   value: _isInstallment,
                   onChanged: (v) => setState(() {
@@ -525,50 +582,71 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                 ),
                 if (_isInstallment) ...[
                   Container(
-                    padding: const EdgeInsets.all(14),
-                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(AxisSpace.lg),
+                    margin: const EdgeInsets.only(bottom: AxisSpace.md),
                     decoration: BoxDecoration(
                       color: AxisColors.surface2,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AxisRadius.lg),
                       border: Border.all(color: AxisColors.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextFormField(
-                                controller: _installmentsController,
-                                keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(
-                                  labelText: 'Nº de Parcelas',
-                                ),
-                                onChanged: (_) => setState(() {}),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final countField = TextFormField(
+                              controller: _installmentsController,
+                              style: AxisTheme.mono(size: 13),
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                labelText: 'Nº de Parcelas',
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              flex: 2,
-                              child: SegmentedButton<bool>(
-                                segments: const [
-                                  ButtonSegment(value: true, label: Text('Total')),
-                                  ButtonSegment(value: false, label: Text('Por parcela')),
+                              onChanged: (_) => setState(() {}),
+                            );
+                            final segBtn = SegmentedButton<bool>(
+                              segments: const [
+                                ButtonSegment(
+                                    value: true, label: Text('Total')),
+                                ButtonSegment(
+                                    value: false, label: Text('Por parcela')),
+                              ],
+                              selected: {_amountIsTotal},
+                              onSelectionChanged: (s) =>
+                                  setState(() => _amountIsTotal = s.first),
+                            );
+                            if (constraints.maxWidth >= 380) {
+                              return Row(
+                                children: [
+                                  Expanded(child: countField),
+                                  const SizedBox(width: AxisSpace.md),
+                                  Expanded(flex: 2, child: segBtn),
                                 ],
-                                selected: {_amountIsTotal},
-                                onSelectionChanged: (s) =>
-                                    setState(() => _amountIsTotal = s.first),
-                              ),
-                            ),
-                          ],
+                              );
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                countField,
+                                const SizedBox(height: AxisSpace.sm),
+                                segBtn,
+                              ],
+                            );
+                          },
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: AxisSpace.md),
                         Wrap(
-                          spacing: 6,
+                          spacing: AxisSpace.xs,
+                          runSpacing: AxisSpace.xs,
                           children: [2, 3, 6, 10, 12, 18, 24]
                               .map(
                                 (n) => ActionChip(
-                                  label: Text('${n}x'),
+                                  label: Text(
+                                    '${n}x',
+                                    style: AxisTheme.mono(
+                                      size: 12,
+                                      color: AxisColors.textSecondary,
+                                    ),
+                                  ),
                                   onPressed: () {
                                     setState(() {
                                       _installmentsController.text = '$n';
@@ -579,15 +657,15 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                               .toList(),
                         ),
                         if (_parsedAmount > 0) ...[
-                          const SizedBox(height: 10),
+                          const SizedBox(height: AxisSpace.md),
                           Text(
                             'Serão criadas $_installmentCount parcelas de ${AxisFormat.brl(_perInstallmentValue)} '
                             '(total ${AxisFormat.brl(_perInstallmentValue * _installmentCount)}), '
                             'começando em ${AxisFormat.dateShort(_firstDueDate)}.',
-                            style: const TextStyle(
-                              color: AxisColors.emerald,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w500,
+                            style: AxisTheme.mono(
+                              size: 12,
+                              weight: FontWeight.w500,
+                              color: AxisColors.accent,
                             ),
                           ),
                         ],
@@ -598,14 +676,18 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                 if (!_isInstallment)
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Despesa Fixa / Assinatura Mensal',
-                        style: TextStyle(fontSize: 13.5, color: AxisColors.textPrimary)),
+                    title: const Text(
+                      'Despesa Fixa / Assinatura Mensal',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: AxisColors.textPrimary,
+                      ),
+                    ),
                     value: _isRecurring,
                     onChanged: (v) => setState(() => _isRecurring = v),
                   ),
               ],
-
-              const SizedBox(height: 8),
+              const SizedBox(height: AxisSpace.sm),
               TextFormField(
                 controller: _notesController,
                 decoration: const InputDecoration(
@@ -613,14 +695,14 @@ class _QuickTransactionSheetState extends State<QuickTransactionSheet> {
                 ),
                 maxLines: 2,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: AxisSpace.lg),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _saving ? null : _submit,
                   icon: Icon(
                     isEditing ? LucideIcons.check : LucideIcons.plus,
-                    size: 17,
+                    size: 16,
                   ),
                   label: Text(_saving
                       ? 'Salvando...'
@@ -658,12 +740,12 @@ class _TypeToggleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AxisRadius.md),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 11),
+        padding: const EdgeInsets.symmetric(vertical: AxisSpace.md),
         decoration: BoxDecoration(
-          color: selected ? color.withValues(alpha: 0.16) : AxisColors.surface2,
-          borderRadius: BorderRadius.circular(10),
+          color: selected ? color.withValues(alpha: 0.14) : AxisColors.surface2,
+          borderRadius: BorderRadius.circular(AxisRadius.md),
           border: Border.all(
             color: selected ? color : AxisColors.border,
           ),
@@ -671,15 +753,19 @@ class _TypeToggleButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon,
-                size: 16, color: selected ? color : AxisColors.textSecondary),
-            const SizedBox(width: 7),
+            Icon(
+              icon,
+              size: 15,
+              color: selected ? color : AxisColors.textSecondary,
+            ),
+            const SizedBox(width: AxisSpace.sm),
             Text(
               label,
               style: TextStyle(
-                color: selected ? AxisColors.textPrimary : AxisColors.textSecondary,
+                color:
+                    selected ? AxisColors.textPrimary : AxisColors.textSecondary,
                 fontWeight: FontWeight.w600,
-                fontSize: 13.5,
+                fontSize: 13,
               ),
             ),
           ],
